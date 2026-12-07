@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.BasicText
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.Collator
@@ -89,7 +90,7 @@ val CardC = Color(0xFF1C1A17)
 val Mute = Color(0xFF8B847A)
 val Atkinson = FontFamily(Font(R.font.atkinson_regular, FontWeight.Normal), Font(R.font.atkinson_bold, FontWeight.Bold))
 
-enum class Screen { LIB, ADD, PLAY, MOVE }
+enum class Screen { LIB, ADD, PLAY, MOVE, PAY }
 
 sealed class Input {
     data class Img(val uri: Uri) : Input()
@@ -99,6 +100,7 @@ sealed class Input {
 class MainActivity : ComponentActivity() {
     lateinit var store: Store
     lateinit var listener: Listener
+    lateinit var billing: Billing
     var screen by mutableStateOf(Screen.LIB)
     var current by mutableStateOf<Song?>(null)
     val inputs = mutableStateListOf<Input>()
@@ -114,6 +116,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         store = Store(this)
         listener = Listener(this, { heard = it }, { live = it })
+        billing = Billing(this).also { it.connect() }
+        lifecycleScope.launch { Nano.warmUp() }
         handleShare(intent)
         setContent { App() }
     }
@@ -154,6 +158,7 @@ class MainActivity : ComponentActivity() {
     }
 
     fun openSong(s: Song) {
+        if (billing.locked) { current = s; screen = Screen.PAY; return }
         current = s; heard = emptyList(); listener.lang = s.lang; screen = Screen.PLAY
     }
 
@@ -180,6 +185,7 @@ class MainActivity : ComponentActivity() {
                         onTap = { listener.resetHeard(); if (!live) startListening() })
                 }
                 Screen.MOVE -> MoveScreen()
+                Screen.PAY -> PayScreen { current?.let { openSong(it); if (screen == Screen.PLAY) startListening() } }
             }
         }
     }
@@ -327,10 +333,12 @@ class MainActivity : ComponentActivity() {
                     var lines = listOf<String>()
                     for (img in imgs) lines = Lyrics.mergeLines(lines, Ocr.read(ctx, img.uri))
                     val raw = (texts + if (lines.isNotEmpty()) listOf(lines.joinToString("\n")) else emptyList()).joinToString("\n\n")
-                    val secs = withContext(Dispatchers.Default) { Lyrics.toSections(raw) }
+                    val all = raw.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("[") }
+                    val ai = Nano.structure(all)
+                    val secs = ai?.sections ?: withContext(Dispatchers.Default) { Lyrics.toSections(raw) }
                     if (secs.isEmpty()) { Toast.makeText(ctx, "∅", Toast.LENGTH_SHORT).show(); busy = false; return@launch }
                     val now = System.currentTimeMillis()
-                    val song = Song("s$now", secs[0][0], "", secs, here, now, Lyrics.guessLang(raw))
+                    val song = Song("s$now", ai?.title?.ifBlank { null } ?: secs[0][0], ai?.artist ?: "", secs, here, now, Lyrics.guessLang(raw))
                     store.addSong(song)
                     inputs.clear(); pasteText = ""
                     onDone(song)
@@ -398,6 +406,7 @@ class MainActivity : ComponentActivity() {
         val scroll = rememberScrollState()
         var touch by remember { mutableLongStateOf(0L) }
         LaunchedEffect(heard) { tracker.track(heard)?.let { cur = it } }
+        LaunchedEffect(live) { while (live) { kotlinx.coroutines.delay(10_000); billing.addTrial(10_000) } }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val density = LocalDensity.current
@@ -434,13 +443,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // ---------------------------------------------------------------- achat (après les 30 minutes d'essai)
+    @Composable
+    fun PayScreen(onUnlocked: () -> Unit) {
+        LaunchedEffect(billing.unlocked) { if (billing.unlocked) onUnlocked() }
+        Box(Modifier.fillMaxSize().systemBarsPadding()) {
+            IconBtn(Icons.close, "Fermer", Ink, modifier = Modifier.padding(8.dp)) { screen = Screen.LIB }
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Ico(Icons.note, Acc, 90.dp)
+                Spacer(Modifier.height(36.dp))
+                Box(Modifier.clip(RoundedCornerShape(33.dp)).background(Acc).clickable { billing.buy(this@MainActivity) }.padding(horizontal = 40.dp, vertical = 18.dp)) {
+                    BasicText(billing.price ?: "…", style = TextStyle(color = Color(0xFF111111), fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
+                }
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- petits éléments
     @Composable
     fun Ico(v: ImageVector, tint: Color, size: Dp = 26.dp) = Image(rememberVectorPainter(v), null, Modifier.size(size), colorFilter = ColorFilter.tint(tint))
 
     @Composable
-    fun IconBtn(v: ImageVector, label: String, tint: Color, bg: Color = Color.Transparent, size: Dp = 48.dp, onClick: () -> Unit) {
-        Box(Modifier.size(size).clip(CircleShape).background(bg).clickable(onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+    fun IconBtn(v: ImageVector, label: String, tint: Color, bg: Color = Color.Transparent, size: Dp = 48.dp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+        Box(modifier.size(size).clip(CircleShape).background(bg).clickable(onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
             Ico(v, tint)
         }
     }
