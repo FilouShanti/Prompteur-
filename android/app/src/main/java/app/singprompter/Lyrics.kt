@@ -15,7 +15,7 @@ object Lyrics {
 
     fun words(s: String?): List<String> = if (s.isNullOrBlank()) emptyList() else norm(s).split(' ').filter { it.isNotEmpty() }
 
-    const val MAX = 36
+    const val MAX = 30
     private val cutRe = Regex("[,;:!?)]\\s|\\s(?:et|mais|ou|que|qui|quand|comme|and|but|or|when|that|cause|'cause|y|pero|que|e|ma|und|aber)\\s|\\s[-–]\\s", RegexOption.IGNORE_CASE)
 
     /** Coupe une ligne trop longue aux pauses naturelles du chant. */
@@ -43,19 +43,44 @@ object Lyrics {
 
     /** Texte brut -> sections (séparées par des lignes vides ou des repères [Refrain]) de lignes courtes. */
     fun toSections(text: String): List<List<String>> {
-        val secs = mutableListOf<List<String>>()
+        val raw = mutableListOf<List<String>>()
         var cur = mutableListOf<String>()
-        for (raw in text.lines()) {
-            val l = raw.replace(timeTag, "").trim()
+        for (r in text.lines()) {
+            val l = r.replace(timeTag, "").trim()
             if (l.isEmpty() || sectionTag.matches(l)) {
-                if (cur.isNotEmpty()) secs.add(cur)
+                if (cur.isNotEmpty()) raw.add(cur)
                 cur = mutableListOf()
                 continue
             }
-            cur.addAll(splitLine(l))
+            cur.add(l)
         }
-        if (cur.isNotEmpty()) secs.add(cur)
-        return secs
+        if (cur.isNotEmpty()) raw.add(cur)
+        // texte collé sans lignes vides : on retrouve couplets et refrains tout seuls
+        val secs = if (raw.size == 1 && raw[0].size > 8) autoSections(raw[0]) else raw
+        return secs.map { sec -> sec.flatMap { splitLine(it) } }
+    }
+
+    /** Coupe un bloc continu en sections : autour des passages qui se répètent (refrains), sinon par 4 lignes. */
+    fun autoSections(lines: List<String>): List<List<String>> {
+        val n = lines.map(::norm)
+        val pairs = HashMap<String, Int>()
+        for (i in 0 until n.size - 1) pairs.merge(n[i] + "|" + n[i + 1], 1, Int::plus)
+        val rep = BooleanArray(n.size)
+        for (i in 0 until n.size - 1) if ((pairs[n[i] + "|" + n[i + 1]] ?: 0) > 1) { rep[i] = true; rep[i + 1] = true }
+        val cuts = sortedSetOf<Int>()
+        for (i in 1 until n.size) if (rep[i] != rep[i - 1]) cuts.add(i)
+        // un refrain qui suit directement un autre refrain : on coupe là où le premier vers revient
+        val firstRep = n.indices.firstOrNull { rep[it] }
+        if (firstRep != null) for (i in firstRep + 2 until n.size) if (rep[i] && n[i] == n[firstRep]) cuts.add(i)
+        val out = mutableListOf<List<String>>()
+        var start = 0
+        for (c in cuts + n.size) {
+            val block = lines.subList(start, c)
+            // les blocs trop longs sont coupés par 4 lignes
+            if (block.size > 8) block.chunked(4).forEach { out.add(it) } else if (block.isNotEmpty()) out.add(block)
+            start = c
+        }
+        return out
     }
 
     /** Ajoute b à a en retirant le chevauchement (captures d'écran qui se recouvrent). */
@@ -144,7 +169,11 @@ class Tracker(lines: List<String>) {
         if (bj < 0) return null
         pos = bj + 1
         val ln = toks[bj].line
-        val nx = toks.getOrNull(bj + 1)
-        return if (nx != null && nx.line != ln) nx.line else ln
+        // on allume la ligne suivante un peu avant la fin de la ligne chantée
+        var left = 0; var k = bj + 1
+        while (k < toks.size && toks[k].line == ln) { left++; k++ }
+        val size = toks.count { it.line == ln }
+        val next = toks.getOrNull(k)?.line
+        return if (next != null && (left == 0 || (left == 1 && size >= 4))) next else ln
     }
 }

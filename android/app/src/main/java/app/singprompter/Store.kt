@@ -11,7 +11,9 @@ data class Song(
     val sections: List<List<String>>, val folder: String?, val added: Long, val lang: String,
 )
 
-data class Folder(val id: String, val name: String, val parent: String?)
+data class Folder(val id: String, val name: String, val parent: String?) {
+    val added: Long get() = id.drop(1).toLongOrNull() ?: 0L
+}
 
 class Store(ctx: Context) {
     private val file = File(ctx.filesDir, "library.json")
@@ -63,6 +65,7 @@ class Store(ctx: Context) {
     fun addSong(s: Song) { songs.add(s); save() }
     fun deleteSong(id: String) { songs.removeAll { it.id == id }; save() }
     fun moveSong(id: String, folder: String?) { val i = songs.indexOfFirst { it.id == id }; if (i >= 0) { songs[i] = songs[i].copy(folder = folder); save() } }
+    fun renameSong(id: String, title: String) { val i = songs.indexOfFirst { it.id == id }; if (i >= 0) { songs[i] = songs[i].copy(title = title); save() } }
     fun addFolder(name: String, parent: String?) { folders.add(Folder("f" + System.currentTimeMillis(), name, parent)); save() }
     fun renameFolder(id: String, name: String) { val i = folders.indexOfFirst { it.id == id }; if (i >= 0) { folders[i] = folders[i].copy(name = name); save() } }
     /** Supprime un dossier ; son contenu remonte d'un cran, rien n'est perdu. */

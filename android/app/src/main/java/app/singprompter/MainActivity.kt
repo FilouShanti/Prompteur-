@@ -196,51 +196,72 @@ class MainActivity : ComponentActivity() {
     fun LibraryScreen(onPlay: (Song) -> Unit) {
         val prefs = remember { getSharedPreferences("ui", MODE_PRIVATE) }
         var sortAlpha by remember { mutableStateOf(prefs.getBoolean("alpha", false)) }
+        var asc by remember { mutableStateOf(prefs.getBoolean("asc", false)) }
         var q by remember { mutableStateOf("") }
         var sel by remember { mutableStateOf<String?>(null) }
         var editing by remember { mutableStateOf<String?>(null) }
         val coll = remember { Collator.getInstance(Locale.getDefault()).apply { strength = Collator.PRIMARY } }
-        val folders = if (q.isNotBlank()) emptyList() else store.folders.filter { it.parent == here }.sortedWith { a, b -> coll.compare(a.name, b.name) }
-        val songs = (if (q.isNotBlank()) { val k = Lyrics.norm(q); store.songs.filter { Lyrics.norm(it.title + " " + it.artist).contains(k) } }
-            else store.songs.filter { it.folder == here })
-            .let { l -> if (sortAlpha) l.sortedWith { a, b -> coll.compare(a.title, b.title) } else l.sortedByDescending { it.added } }
+        fun <T> order(l: List<T>, name: (T) -> String, date: (T) -> Long): List<T> {
+            val s = if (sortAlpha) l.sortedWith { a, b -> coll.compare(name(a), name(b)) } else l.sortedBy(date)
+            return if (asc) s else s.reversed()
+        }
+        val folders = if (q.isNotBlank()) emptyList() else order(store.folders.filter { it.parent == here }, { it.name }, { it.added })
+        val songs = order(if (q.isNotBlank()) { val k = Lyrics.norm(q); store.songs.filter { Lyrics.norm(it.title + " " + it.artist).contains(k) } }
+            else store.songs.filter { it.folder == here }, { it.title }, { it.added })
+        val goUp = { here = store.folders.firstOrNull { it.id == here }?.parent; sel = null }
 
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp, 8.dp, 8.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (here != null) IconBtn(Icons.back, "Retour", Mute) { here = store.folders.firstOrNull { it.id == here }?.parent; sel = null }
+            // logo
+            Row(Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Ico(Icons.micThin, Acc, 24.dp)
+                Spacer(Modifier.width(8.dp))
+                BasicText("Singer Prompter", style = TextStyle(color = Acc, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson, letterSpacing = 0.3.sp))
+            }
+            Row(Modifier.fillMaxWidth().padding(8.dp, 6.dp, 4.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(CardC).border(1.dp, LineC, RoundedCornerShape(23.dp)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Ico(Icons.search, Dim, 20.dp)
+                    Ico(Icons.search, Dim, 19.dp)
                     Spacer(Modifier.width(8.dp))
                     BasicTextField(q, { q = it; sel = null }, Modifier.weight(1f).semantics { contentDescription = "Rechercher" }, singleLine = true,
                         textStyle = TextStyle(color = Ink, fontSize = 17.sp, fontFamily = Atkinson), cursorBrush = SolidColor(Acc),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
+                    if (q.isNotEmpty()) Box(Modifier.size(28.dp).clip(CircleShape).clickable { q = "" }, contentAlignment = Alignment.Center) { Ico(Icons.close, Dim, 16.dp) }
                 }
-                IconBtn(if (sortAlpha) Icons.az else Icons.clock, "Trier", Mute) { sortAlpha = !sortAlpha; prefs.edit().putBoolean("alpha", sortAlpha).apply() }
-                IconBtn(Icons.folderPlus, "Nouveau dossier", Mute) { q = ""; editing = "new"; sel = null }
+                IconBtn(if (sortAlpha) Icons.az else Icons.clock, "Trier par nom ou par date", Mute, size = 44.dp) { sortAlpha = !sortAlpha; asc = sortAlpha; prefs.edit().putBoolean("alpha", sortAlpha).putBoolean("asc", asc).apply() }
+                IconBtn(if (asc) Icons.up else Icons.down, "Ordre croissant ou décroissant", Mute, size = 36.dp) { asc = !asc; prefs.edit().putBoolean("asc", asc).apply() }
+                IconBtn(Icons.folderPlus, "Nouveau dossier", Mute, size = 44.dp) { q = ""; editing = "new"; sel = null }
             }
-            here?.let { id -> BasicText(store.folders.firstOrNull { it.id == id }?.name ?: "", Modifier.padding(start = 22.dp, top = 2.dp), style = TextStyle(color = Acc, fontSize = 15.sp, fontFamily = Atkinson)) }
+            // dossier ouvert : le toucher (ou la flèche) remonte d'un niveau
+            here?.let { id ->
+                Row(Modifier.fillMaxWidth().clickable { goUp() }.padding(start = 12.dp, end = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Ico(Icons.back, Acc, 22.dp); Spacer(Modifier.width(6.dp))
+                    Ico(Icons.folderOpen, Acc, 24.dp); Spacer(Modifier.width(10.dp))
+                    BasicText(store.folders.firstOrNull { it.id == id }?.name ?: "", style = TextStyle(color = Acc, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             Box(Modifier.weight(1f)) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
                     if (editing == "new") item(key = "new") { NameRow("") { n -> if (n.isNotBlank()) store.addFolder(n.trim(), here); editing = null } }
                     items(folders, key = { "f" + it.id }) { f ->
                         if (editing == f.id) NameRow(f.name) { n -> if (n.isNotBlank()) store.renameFolder(f.id, n.trim()); editing = null }
                         else ListRow(selected = sel == f.id, onClick = { if (sel != null) sel = null else { here = f.id; q = "" } }, onLong = { sel = f.id },
-                            lead = { Ico(Icons.folder, Acc, 28.dp); Spacer(Modifier.width(14.dp)) }, title = f.name, sub = null) {
+                            lead = { Ico(Icons.folder, Acc, 26.dp); Spacer(Modifier.width(14.dp)) }, title = f.name, sub = null) {
                             IconBtn(Icons.pen, "Renommer", Ink, CardC) { editing = f.id; sel = null }
                             IconBtn(Icons.trash, "Supprimer", Color(0xFFFF6B5B), CardC) { store.deleteFolder(f.id); sel = null }
                         }
                     }
                     items(songs, key = { "s" + it.id }) { s ->
-                        ListRow(selected = sel == s.id, onClick = { if (sel != null) sel = null else onPlay(s) }, onLong = { sel = s.id },
+                        if (editing == s.id) NameRow(s.title) { n -> if (n.isNotBlank()) store.renameSong(s.id, n.trim()); editing = null }
+                        else ListRow(selected = sel == s.id, onClick = { if (sel != null) sel = null else onPlay(s) }, onLong = { sel = s.id },
                             lead = {}, title = s.title.ifBlank { "…" }, sub = s.artist.ifBlank { null }) {
+                            IconBtn(Icons.pen, "Renommer", Ink, CardC) { editing = s.id; sel = null }
                             IconBtn(Icons.folder, "Ranger", Ink, CardC) { moving = s.id; sel = null; screen = Screen.MOVE }
                             IconBtn(Icons.trash, "Supprimer", Color(0xFFFF6B5B), CardC) { store.deleteSong(s.id); sel = null }
                         }
                     }
                 }
                 if (folders.isEmpty() && songs.isEmpty() && editing == null)
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Ico(Icons.note, Dim, 90.dp) }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Ico(Icons.micThin, LineC, 96.dp) }
                 Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Acc)
                     .clickable { inputs.clear(); pasteText = ""; screen = Screen.ADD }.semantics { contentDescription = "Ajouter une chanson" }, contentAlignment = Alignment.Center) {
                     Ico(Icons.plus, Color(0xFF111111), 32.dp)
@@ -331,14 +352,22 @@ class MainActivity : ComponentActivity() {
             scope.launch {
                 try {
                     var lines = listOf<String>()
-                    for (img in imgs) lines = Lyrics.mergeLines(lines, Ocr.read(ctx, img.uri))
+                    val hints = mutableListOf<String>()
+                    for ((k, img) in imgs.withIndex()) {
+                        val (rawOcr, clean) = Ocr.read(ctx, img.uri)
+                        if (k == 0) hints += Ocr.titleHints(rawOcr)
+                        lines = Lyrics.mergeLines(lines, clean)
+                    }
                     val raw = (texts + if (lines.isNotEmpty()) listOf(lines.joinToString("\n")) else emptyList()).joinToString("\n\n")
                     val all = raw.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("[") }
-                    val ai = Nano.structure(all)
-                    val secs = ai?.sections ?: withContext(Dispatchers.Default) { Lyrics.toSections(raw) }
+                    val found = Online.find(all, hints)
+                    val ai = if (found == null || found.score < 0.7) Nano.structure(all) else null
+                    val secs = (if (found != null && found.score >= 0.7) Online.reorder(all, found.plain).takeIf { it.isNotEmpty() } else null)
+                        ?: ai?.sections ?: withContext(Dispatchers.Default) { Lyrics.toSections(raw) }
                     if (secs.isEmpty()) { Toast.makeText(ctx, "∅", Toast.LENGTH_SHORT).show(); busy = false; return@launch }
                     val now = System.currentTimeMillis()
-                    val song = Song("s$now", ai?.title?.ifBlank { null } ?: secs[0][0], ai?.artist ?: "", secs, here, now, Lyrics.guessLang(raw))
+                    val song = Song("s$now", found?.title?.ifBlank { null } ?: ai?.title?.ifBlank { null } ?: secs[0][0],
+                        found?.artist?.ifBlank { null } ?: ai?.artist ?: "", secs, here, now, Lyrics.guessLang(raw))
                     store.addSong(song)
                     inputs.clear(); pasteText = ""
                     onDone(song)
@@ -360,7 +389,7 @@ class MainActivity : ComponentActivity() {
                 itemsIndexed(inputs) { i, x ->
                     Box(Modifier.size(80.dp, 104.dp)) {
                         Box(Modifier.align(Alignment.BottomStart).size(72.dp, 96.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, LineC, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                            if (x is Input.Img) Thumb(x.uri) else Ico(Icons.doc, Dim, 26.dp)
+                            if (x is Input.Img) Thumb(x.uri) else Ico(Icons.file, Dim, 26.dp)
                         }
                         Box(Modifier.align(Alignment.TopEnd).size(28.dp).clip(CircleShape).background(LineC).clickable { if (!busy) inputs.removeAt(i) }, contentAlignment = Alignment.Center) { Ico(Icons.close, Ink, 14.dp) }
                     }
@@ -368,7 +397,7 @@ class MainActivity : ComponentActivity() {
             }
             Row(Modifier.padding(16.dp).alpha(if (busy) .35f else 1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 IconBtn(Icons.image, "Ajouter des photos", Ink, CardC, 60.dp) { if (!busy) photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                IconBtn(Icons.clip, "Ajouter un fichier", Ink, CardC, 60.dp) { if (!busy) files.launch(arrayOf("text/*", "image/*")) }
+                IconBtn(Icons.file, "Ajouter un fichier", Ink, CardC, 60.dp) { if (!busy) files.launch(arrayOf("text/*", "image/*")) }
             }
         }
         LaunchedEffect(Unit) { if (inputs.isEmpty() && pasteText.isEmpty()) fr.requestFocus() }
@@ -413,8 +442,9 @@ class MainActivity : ComponentActivity() {
             val mh = maxHeight
             val mw = maxWidth
             val hPx = with(density) { maxHeight.toPx() }
-            val fs = with(density) { (maxWidth * 0.064f).coerceIn(28.dp, 60.dp).toSp() }
-            LaunchedEffect(cur) { scroll.animateScrollTo((ys[cur] - hPx * 0.34f).toInt().coerceAtLeast(0)) }
+            val fs = with(density) { (maxWidth * 0.062f).coerceIn(24.dp, 56.dp).toSp() }
+            val gap = with(density) { (fs * 0.42f).toDp() }
+            LaunchedEffect(cur) { scroll.animateScrollTo((ys[cur] - hPx * 0.34f).toInt().coerceAtLeast(0), androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
             // défilement à la main : la voix reprend à partir de la ligne regardée
             LaunchedEffect(scroll.isScrollInProgress) {
                 if (!scroll.isScrollInProgress && System.currentTimeMillis() - touch < 4000) {
@@ -427,11 +457,11 @@ class MainActivity : ComponentActivity() {
                 .verticalScroll(scroll).padding(horizontal = mw * 0.05f)) {
                 Spacer(Modifier.height(mh * 0.36f))
                 lines.forEachIndexed { i, t ->
-                    if (i in secStart && i > 0) Spacer(Modifier.height(with(density) { (fs * 0.8f).toDp() }))
-                    val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> .6f; i < cur -> .2f; else -> .32f }, label = "a")
+                    if (i in secStart && i > 0) Spacer(Modifier.height(with(density) { (fs * 1.1f).toDp() }))
+                    val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> .6f; i < cur -> .2f; else -> .32f }, androidx.compose.animation.core.tween(140), label = "a")
                     BasicText(t, Modifier.fillMaxWidth().alpha(a).onGloballyPositioned { ys[i] = it.positionInParent().y.toInt() }
-                        .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() }.padding(bottom = 6.dp),
-                        style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.18f, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
+                        .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() }.padding(bottom = gap),
+                        style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
                 }
                 Spacer(Modifier.height(mh * 0.62f))
             }
@@ -450,7 +480,7 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize().systemBarsPadding()) {
             IconBtn(Icons.close, "Fermer", Ink, modifier = Modifier.padding(8.dp)) { screen = Screen.LIB }
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Ico(Icons.note, Acc, 90.dp)
+                Ico(Icons.micThin, Acc, 90.dp)
                 Spacer(Modifier.height(36.dp))
                 Box(Modifier.clip(RoundedCornerShape(33.dp)).background(Acc).clickable { billing.buy(this@MainActivity) }.padding(horizontal = 40.dp, vertical = 18.dp)) {
                     BasicText(billing.price ?: "…", style = TextStyle(color = Color(0xFF111111), fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))

@@ -11,7 +11,8 @@ import kotlinx.coroutines.tasks.await
 object Ocr {
     private val client by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    suspend fun read(ctx: Context, uri: Uri): List<String> {
+    /** Renvoie (toutes les lignes lues, lignes de paroles nettoyées). */
+    suspend fun read(ctx: Context, uri: Uri): Pair<List<String>, List<String>> {
         val img = InputImage.fromFilePath(ctx, uri)
         val text = client.process(img).await()
         val lines = text.textBlocks.flatMap { it.lines }
@@ -26,6 +27,14 @@ object Ocr {
             else out.add(l.text)
             lastTop = top; lastH = hgt
         }
-        return Lyrics.cleanOcr(out)
+        return out to Lyrics.cleanOcr(out)
+    }
+
+    private val noise = Regex("^(\\d{1,2}[:h.]\\d{2}.*|\\d+ ?%|.*(paroles|lyrics|à suivre|up next|similaire|related).*)$", RegexOption.IGNORE_CASE)
+
+    /** Sur une capture YouTube Music, le titre et l'artiste sont en haut : on s'en sert pour chercher la chanson. */
+    fun titleHints(raw: List<String>): List<String> {
+        val top = raw.take(6).map { it.trim() }.filter { it.length in 2..60 && !noise.matches(it) }.take(2)
+        return when (top.size) { 0 -> emptyList(); 1 -> top; else -> listOf(top[0] + " " + top[1], top[0], top[1]) }
     }
 }
