@@ -18,6 +18,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -400,6 +401,8 @@ class MainActivity : ComponentActivity() {
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val density = LocalDensity.current
+            val mh = maxHeight
+            val mw = maxWidth
             val hPx = with(density) { maxHeight.toPx() }
             val fs = with(density) { (maxWidth * 0.064f).coerceIn(28.dp, 60.dp).toSp() }
             LaunchedEffect(cur) { scroll.animateScrollTo((ys[cur] - hPx * 0.34f).toInt().coerceAtLeast(0)) }
@@ -412,8 +415,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Column(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); touch = System.currentTimeMillis() } }
-                .verticalScroll(scroll).padding(horizontal = maxWidth * 0.05f)) {
-                Spacer(Modifier.height(maxHeight * 0.36f))
+                .verticalScroll(scroll).padding(horizontal = mw * 0.05f)) {
+                Spacer(Modifier.height(mh * 0.36f))
                 lines.forEachIndexed { i, t ->
                     if (i in secStart && i > 0) Spacer(Modifier.height(with(density) { (fs * 0.8f).toDp() }))
                     val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> .6f; i < cur -> .2f; else -> .32f }, label = "a")
@@ -421,7 +424,7 @@ class MainActivity : ComponentActivity() {
                         .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() }.padding(bottom = 6.dp),
                         style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.18f, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
                 }
-                Spacer(Modifier.height(maxHeight * 0.62f))
+                Spacer(Modifier.height(mh * 0.62f))
             }
             Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Bg, Bg, Color.Transparent))).statusBarsPadding().padding(6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween) {
