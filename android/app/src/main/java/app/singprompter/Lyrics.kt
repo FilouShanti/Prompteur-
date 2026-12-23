@@ -445,26 +445,26 @@ object Lyrics {
 
     // ------------------------------------------------------------------ langue
 
-    private val fr = setOf("je","tu","il","elle","nous","vous","les","des","est","une","et","pas","que","qui","mon","ma","ton","ta","sur","dans","pour","avec","le","la")
-    private val en = setOf("the","you","and","is","are","my","your","me","i","it","in","on","to","of","we","love","oh")
-    private val es = setOf("el","los","las","y","que","de","mi","tu","yo","con","por","para","una","amor","es")
-    private val de = setOf("ich","du","und","der","die","das","nicht","ist","mein","dein","mit","ein","eine","wir")
-    private val it_ = setOf("il","che","di","non","mi","ti","sono","una","per","con","amore","io","tu")
-    private val pt = setOf("eu","voce","nao","que","de","meu","minha","com","uma","para","amor","os","as")
+    /** Vraisemblance à partir de laquelle la langue des paroles est tenue pour reconnue. */
+    private const val SURE = 0.5f
+
+    /** Le code d'une langue sans son pays, le même pour ses variantes (le norvégien s'écrit « nb », « nn » ou « no »). */
+    private fun tongue(tag: String) = when (val l = tag.substringBefore('-').lowercase()) { "nb", "nn" -> "no"; "iw" -> "he"; "in" -> "id"; else -> l }
 
     /**
-     * Langue d'écoute devinée d'après les petits mots du texte. [fallback] est la langue du téléphone : on la garde
-     * quand aucune langue ne ressort nettement (une langue qu'on ne sait pas reconnaître), et on garde aussi sa
-     * variante régionale quand c'est la même langue (« en-GB » plutôt que « en-US » sur un téléphone britannique :
-     * c'est celle dont le téléphone a le plus de chances d'avoir la reconnaissance vocale installée).
+     * Dans quelle langue écouter une chanson. [found] : les langues possibles pour ses paroles d'après le détecteur de
+     * langue ([Lang]), chacune avec sa vraisemblance de 0 à 1. [mine] : les langues du téléphone, la principale d'abord.
+     *
+     * Quand les paroles sont dans une langue du téléphone, on rend celle du téléphone, avec son pays (« en-GB » plutôt
+     * que « en-US » sur un téléphone britannique) : c'est celle dont il a le plus de chances d'avoir la reconnaissance
+     * vocale. Elle l'emporte aussi sur une langue voisine arrivée un peu devant (le croate et le bosniaque se
+     * confondent). Sinon on rend le code de la langue reconnue (« it »), et la langue principale du téléphone quand
+     * rien ne ressort nettement.
      */
-    fun guessLang(text: String, fallback: String = "fr-FR"): String {
-        val w = words(text)
-        val score = mapOf(
-            "fr-FR" to w.count { it in fr }, "en-US" to w.count { it in en }, "es-ES" to w.count { it in es },
-            "de-DE" to w.count { it in de }, "it-IT" to w.count { it in it_ }, "pt-BR" to w.count { it in pt })
-        val best = score.maxByOrNull { it.value }?.takeIf { it.value >= maxOf(2, w.size / 12) }?.key ?: return fallback
-        return if (best.substringBefore('-') == fallback.substringBefore('-')) fallback else best
+    fun listenLang(found: List<Pair<String, Float>>, mine: List<String>): String {
+        val top = found.filter { it.first != "und" }.maxByOrNull { it.second } ?: return mine.first()
+        return mine.firstOrNull { m -> found.any { tongue(it.first) == tongue(m) && it.second >= top.second / 2 } }
+            ?: if (top.second >= SURE) top.first else mine.first()
     }
 }
 

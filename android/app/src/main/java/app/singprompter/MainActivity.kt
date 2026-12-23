@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
@@ -129,10 +130,16 @@ private const val SAVED_TEXT_MAX = 50_000
 /** Garde un texte en cours de saisie si Android ferme l'appli en arrière-plan. */
 private val TextSaver = Saver<MutableState<String>, String>(save = { it.value.takeIf { t -> t.length <= SAVED_TEXT_MAX } }, restore = { mutableStateOf(it) })
 
-/** La langue du téléphone, sous la forme attendue par la reconnaissance vocale (« fr-FR »). */
-private fun phoneLang(): String = try {
-    Locale.getDefault().let { Locale.Builder().setLanguage(it.language).setRegion(it.country).build().toLanguageTag() }
-} catch (_: Exception) { "en-US" }
+/**
+ * Les langues du téléphone dans l'ordre choisi par son propriétaire, sous la forme attendue par la reconnaissance
+ * vocale (« fr-FR »). On lit la liste entière : Locale.getDefault() seul peut rendre sa deuxième langue quand l'appli
+ * n'est pas traduite dans la première.
+ */
+private fun phoneLangs(): List<String> = LocaleList.getDefault().let { all ->
+    List(all.size()) { all[it] }.mapNotNull {
+        try { Locale.Builder().setLanguage(it.language).setRegion(it.country).build().toLanguageTag() } catch (_: Exception) { null }
+    }
+}.ifEmpty { listOf("en-US") }
 
 class MainActivity : ComponentActivity() {
     lateinit var store: Store
@@ -195,6 +202,17 @@ class MainActivity : ComponentActivity() {
 
     private fun listen() { current?.let { listener.start(it.lang) } }
 
+    /** La langue d'écoute des chansons enregistrées par une version d'avant le détecteur de langue : on la revérifie une fois. */
+    private suspend fun recheckLanguages() {
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        if (prefs.getBoolean("langs", false)) return
+        for (s in store.songs.toList()) {
+            val lang = Lang.listen(s.sections.flatten().joinToString("\n"), phoneLangs())
+            if (lang != s.lang) store.songs.firstOrNull { it.id == s.id }?.let { store.update(it.copy(lang = lang)) }
+        }
+        prefs.edit().putBoolean("langs", true).apply()
+    }
+
     fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     @Suppress("DEPRECATION")
@@ -232,6 +250,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     fun App() {
         val ctx = LocalContext.current
+        LaunchedEffect(Unit) { recheckLanguages() }
         val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() else Toast.makeText(ctx, "🎤 ✕", Toast.LENGTH_SHORT).show() }
         // un téléphone sans reconnaissance vocale sert de prompteur à la main : on ne lui demande pas le micro pour rien
         val startListening: () -> Unit = { wantListen = true; if (hasMic()) listen() else if (listener.available) perm.launch(Manifest.permission.RECORD_AUDIO) }
@@ -452,7 +471,7 @@ class MainActivity : ComponentActivity() {
                     if (secs.isEmpty()) { Toast.makeText(ctx, "∅", Toast.LENGTH_SHORT).show(); busy = false; return@launch }
                     val now = System.currentTimeMillis()
                     val song = Song("s$now", found?.title?.ifBlank { null } ?: top.getOrNull(0) ?: secs[0][0],
-                        found?.artist?.ifBlank { null } ?: top.getOrNull(1) ?: "", secs, here, now, Lyrics.guessLang(flat.joinToString("\n"), phoneLang()))
+                        found?.artist?.ifBlank { null } ?: top.getOrNull(1) ?: "", secs, here, now, Lang.listen(flat.joinToString("\n"), phoneLangs()))
                     store.addSong(song)
                     inputs.clear(); pasteText = ""
                     onDone(song)
@@ -604,14 +623,18 @@ class MainActivity : ComponentActivity() {
     fun EditScreen(song: Song, onClose: (Song) -> Unit) {
         var v by rememberSaveable(song.id, saver = TextSaver) { mutableStateOf(song.sections.joinToString("\n\n") { it.joinToString("\n") }) }
         val lyricsLabel = stringResource(R.string.lyrics)
+        val scope = rememberCoroutineScope()
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { onClose(song) }
                 IconBtn(Icons.ok, stringResource(R.string.save), Color(0xFF111111), Acc) {
                     val secs = Lyrics.fromEdited(v)
                     // tout effacer ne supprime pas la chanson : on la retrouve comme elle était
-                    val saved = if (secs.isEmpty()) song else song.copy(sections = secs, fmt = Song.EDITED).also { store.update(it) }
-                    onClose(saved)
+                    if (secs.isEmpty()) onClose(song) else scope.launch {
+                        // des paroles réécrites peuvent avoir changé de langue
+                        val lang = Lang.listen(secs.flatten().joinToString("\n"), phoneLangs())
+                        onClose(song.copy(sections = secs, fmt = Song.EDITED, lang = lang).also { store.update(it) })
+                    }
                 }
             }
             BasicTextField(v, { v = it }, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 8.dp)

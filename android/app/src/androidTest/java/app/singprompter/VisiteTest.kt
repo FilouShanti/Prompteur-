@@ -105,7 +105,11 @@ class VisiteTest {
             val typed = ui.onNode(NAME_FIELD).fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text
             ui.onNode(NAME_FIELD).performImeAction()
             ui.waitForIdle()
-            if (!ui.has(hasText("Tournée d'été"))) problems.add("le dossier « Tournée d'été » n'a pas été créé (texte dans le champ avant de valider : « $typed »)")
+            var made = false
+            app.onActivity { a -> made = a.store.folders.any { it.name == "Tournée d'été" } }
+            if (!made) problems.add("le dossier « Tournée d'été » n'a pas été créé (texte dans le champ avant de valider : « $typed »)")
+            // tant que le clavier se referme, un petit écran ne montre pas toute la liste : on va jusqu'au dossier
+            else row("Tournée d'été")
             row("Concert du samedi").performClick()
             ui.text("Калинка")
             ui.shot("04-dans-un-dossier")

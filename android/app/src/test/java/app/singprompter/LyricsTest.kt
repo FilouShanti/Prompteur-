@@ -326,20 +326,29 @@ class LyricsTest {
         assertTrue(Lyrics.fromShots(listOf(a, b)).any { "river band" in it })
     }
 
-    @Test fun `la langue d'écoute est devinée, sinon c'est celle du téléphone`() {
-        assertEquals("en-US", Lyrics.guessLang("I think I see my father coming, riding many a mile", "fr-FR"))
-        assertEquals("fr-FR", Lyrics.guessLang("Je pense à toi dans les rues de la ville", "en-US"))
-        assertEquals("ja-JP", Lyrics.guessLang("さくら さくら", "ja-JP"))
+    @Test fun `la langue des paroles l'emporte sur celle du téléphone quand elle est nette`() {
+        assertEquals("it", Lyrics.listenLang(listOf("it" to .98f, "fr" to .01f), listOf("fr-FR")))
+        assertEquals("id", Lyrics.listenLang(listOf("id" to .7f, "ms" to .3f), listOf("en-US")))
+        // quelques mots d'anglais dans une chanson française ne font pas une chanson anglaise
+        assertEquals("fr", Lyrics.listenLang(listOf("fr" to .8f, "en" to .15f), listOf("en-US")))
     }
 
-    @Test fun `la variante régionale du téléphone est gardée quand c'est la même langue`() {
-        assertEquals("en-GB", Lyrics.guessLang("I think I see my father coming, riding many a mile", "en-GB"))
-        assertEquals("fr-CA", Lyrics.guessLang("Je pense à toi dans les rues de la ville", "fr-CA"))
+    @Test fun `des paroles dans une langue du téléphone sont écoutées dans cette langue, avec son pays`() {
+        assertEquals("en-GB", Lyrics.listenLang(listOf("en" to .99f), listOf("en-GB")))
+        assertEquals("fr-CA", Lyrics.listenLang(listOf("fr" to .97f), listOf("fr-CA")))
+        // la deuxième langue du téléphone compte aussi
+        assertEquals("es-US", Lyrics.listenLang(listOf("es" to .99f), listOf("en-US", "es-US")))
+        // le norvégien du téléphone s'écrit « nb », celui du détecteur « no »
+        assertEquals("nb-NO", Lyrics.listenLang(listOf("no" to .9f), listOf("nb-NO")))
+        // une langue voisine arrivée un peu devant ne chasse pas celle du téléphone
+        assertEquals("hr-HR", Lyrics.listenLang(listOf("bs" to .5f, "hr" to .45f), listOf("hr-HR")))
+        assertEquals("hr-HR", Lyrics.listenLang(listOf("bs" to .5f, "hr" to .45f), listOf("de-DE", "hr-HR")))
     }
 
-    @Test fun `une langue qu'on ne sait pas reconnaître reste celle du téléphone`() {
-        // du néerlandais : « de » et « in » existent aussi en espagnol et en anglais, ça ne suffit pas
-        assertEquals("nl-NL", Lyrics.guessLang("Ik hou van jou, de zon schijnt in mijn hart vandaag en morgen weer opnieuw voor altijd samen", "nl-NL"))
+    @Test fun `quand la langue des paroles ne ressort pas, on écoute dans la langue principale du téléphone`() {
+        assertEquals("ja-JP", Lyrics.listenLang(emptyList(), listOf("ja-JP", "en-US")))
+        assertEquals("ja-JP", Lyrics.listenLang(listOf("und" to 1f), listOf("ja-JP")))
+        assertEquals("de-DE", Lyrics.listenLang(listOf("es" to .4f, "pt" to .35f), listOf("de-DE")))
     }
 
     @Test fun `un texte tapé garde ses blancs, même autour de très gros blocs`() {
