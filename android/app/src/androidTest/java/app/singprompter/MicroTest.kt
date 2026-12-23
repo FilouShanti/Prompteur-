@@ -34,7 +34,7 @@ class MicroTest {
         Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
         ActivityScenario.launch(MainActivity::class.java).use { app ->
             var available = false; var embedded = false
-            app.onActivity { available = it.listener.available; embedded = PhoneEar(it).has(true) }
+            app.onActivity { available = it.listener.available; embedded = PhoneEar(it).has(Ear.Way.EMBEDDED) }
             Phone.note("reconnaissance vocale sur ce téléphone : présente=$available, embarquée (sans internet)=$embedded")
             ui.text(TITLE).performClick()
 

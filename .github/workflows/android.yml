@@ -32,6 +32,8 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk SingPrompter.apk
           cp SingPrompter.apk apks/
           cp android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk apks/SingPrompterEssais.apk || true
+      - name: Check Google Play's 16 KB page rule
+        run: python3 android/pages16k.py SingPrompter.apk
       - uses: actions/upload-artifact@v4
         if: github.ref != 'refs/heads/main'
         with: { name: apks, path: apks, retention-days: 3 }
