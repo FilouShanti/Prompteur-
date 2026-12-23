@@ -1,0 +1,147 @@
+[normal] voix de-DE : écoute ON après 1 s
+[normal] voix de-DE, 0 s : vers 0/7, écoute ON, entendu «  »
+[normal] voix de-DE, 4 s : vers 0/7, écoute ON, entendu « gehe morgen kommt »
+[normal] voix de-DE, 5 s : vers 0/7, écoute ON, entendu « gehe morgen kommt uber »
+[normal] voix de-DE, 5 s : vers 1/7, écoute ON, entendu « gehe morgen kommt uber den fluss »
+[normal] voix de-DE, 7 s : vers 1/7, écoute ON, entendu « gehe morgen kommt uber den fluss das »
+[normal] voix de-DE, 8 s : vers 1/7, écoute ON, entendu « morgen kommt uber den fluss das licht tanzt »
+[normal] voix de-DE, 8 s : vers 1/7, écoute ON, entendu « uber den fluss das licht tanzt auf dem »
+[normal] voix de-DE, 9 s : vers 2/7, écoute ON, entendu « den fluss das licht tanzt auf dem wasser »
+[normal] voix de-DE, 11 s : vers 2/7, écoute ON, entendu « das licht tanzt auf dem wasser ich wohne »
+[normal] voix de-DE, 12 s : vers 2/7, écoute ON, entendu « tanzt auf dem wasser ich wohne langsam gegen »
+[normal] voix de-DE, 12 s : vers 2/7, écoute ON, entendu « auf dem wasser ich wohne langsam gegen den »
+[normal] voix de-DE, 13 s : vers 3/7, écoute ON, entendu « dem wasser ich wohne langsam gegen den strom »
+[normal] voix de-DE, 15 s : vers 3/7, écoute ON, entendu « wasser ich wohne langsam gegen den strom und »
+[normal] voix de-DE, 15 s : vers 3/7, écoute ON, entendu « langsam gegen den strom und das dorf wacht »
+[normal] voix de-DE, 16 s : vers 3/7, écoute ON, entendu « gegen den strom und das dorf wacht langsam »
+[normal] voix de-DE, 17 s : vers 4/7, écoute ON, entendu « den strom und das dorf wacht langsam auf »
+[normal] voix de-DE, 20 s : vers 4/7, écoute ON, entendu « das dorf wacht langsam auf bring mich heute »
+[normal] voix de-DE, 21 s : vers 4/7, écoute ON, entendu « dorf wacht langsam auf bring mich heute abend »
+[normal] voix de-DE, 22 s : vers 5/7, écoute ON, entendu « langsam auf bring mich heute abend nach hause »
+[normal] voix de-DE, 23 s : vers 5/7, écoute ON, entendu « auf bring mich heute abend nach hause der »
+[normal] voix de-DE, 24 s : vers 5/7, écoute ON, entendu « bring mich heute abend nach hause der fluss »
+[normal] voix de-DE, 25 s : vers 6/7, écoute ON, entendu « abend nach hause der fluss kampft den weg »
+[normal] voix de-DE, 26 s : vers 6/7, écoute ON, entendu « nach hause der fluss kampft den weg bring »
+[normal] voix de-DE, 27 s : vers 6/7, écoute ON, entendu « fluss kampft den weg bring mich heute abend »
+[normal] voix de-DE, 27 s : vers 6/7, écoute ON, entendu « kampft den weg bring mich heute abend nach »
+[normal] voix de-DE, 28 s : vers 7/7, écoute ON, entendu « den weg bring mich heute abend nach hause »
+[normal] voix de-DE, 30 s : vers 7/7, écoute ON, entendu « weg bring mich heute abend nach hause die »
+[normal] voix de-DE, 31 s : vers 7/7, écoute ON, entendu « mich heute abend nach hause die sterne fuhren »
+[normal] voix de-DE, 31 s : vers 7/7, écoute ON, entendu « abend nach hause die sterne fuhren meine hand »
+[normal] voix en-US : écoute ON après 0 s
+[normal] voix en-US, 0 s : vers 0/7, écoute ON, entendu «  »
+[normal] voix en-US, 4 s : vers 1/7, écoute ON, entendu « morning the »
+[normal] voix en-US, 5 s : vers 1/7, écoute ON, entendu « morning the river »
+[normal] voix en-US, 6 s : vers 2/7, écoute ON, entendu « morning the river the cross the »
+[normal] voix en-US, 8 s : vers 2/7, écoute ON, entendu « morning the river the cross the i m »
+[normal] voix en-US, 10 s : vers 2/7, écoute ON, entendu « i m real against the current and icing »
+[normal] voix en-US, 12 s : vers 3/7, écoute ON, entendu « real against the current and icing the time »
+[normal] voix en-US, 14 s : vers 3/7, écoute ON, entendu « the current and icing the time the valley »
+[normal] voix en-US, 14 s : vers 3/7, écoute ON, entendu « and icing the time the valley wake up »
+[normal] voix en-US, 17 s : vers 4/7, écoute ON, entendu « icing the time the valley wake up slowly »
+[normal] voix en-US, 19 s : vers 4/7, écoute ON, entendu « the time the valley wake up slowly carrie »
+[normal] voix en-US, 19 s : vers 5/7, écoute ON, entendu « the valley wake up slowly carry me home »
+[normal] voix en-US, 21 s : vers 5/7, écoute ON, entendu « valley wake up slowly carry me home creamy »
+[normal] voix en-US, 23 s : vers 5/7, écoute ON, entendu « wake up slowly carry me home creamy my »
+[normal] voix en-US, 25 s : vers 5/7, écoute ON, entendu « slowly carry me home creamy my carry me »
+[normal] voix en-US, 26 s : vers 6/7, écoute ON, entendu « carry me home creamy my carry me home »
+[normal] voix en-US, 29 s : vers 6/7, écoute ON, entendu « home creamy my carry me home first away »
+[normal] voix es-ES : écoute ON après 0 s
+[normal] voix es-ES, 0 s : vers 0/7, écoute ON, entendu «  »
+[normal] voix es-ES, 4 s : vers 0/7, écoute ON, entendu « la manana »
+[normal] voix es-ES, 5 s : vers 0/7, écoute ON, entendu « la manana llega sobre el »
+[normal] voix es-ES, 5 s : vers 1/7, écoute ON, entendu « la manana llega sobre el rio »
+[normal] voix es-ES, 7 s : vers 1/7, écoute ON, entendu « la manana llega sobre el rio la »
+[normal] voix es-ES, 8 s : vers 1/7, écoute ON, entendu « la manana llega sobre el rio la luz »
+[normal] voix es-ES, 8 s : vers 1/7, écoute ON, entendu « llega sobre el rio la luz baila encima »
+[normal] voix es-ES, 9 s : vers 2/7, écoute ON, entendu « el rio la luz baila encima del agua »
+[normal] voix es-ES, 12 s : vers 2/7, écoute ON, entendu « la luz baila encima del agua remo despacio »
+[normal] voix es-ES, 13 s : vers 2/7, écoute ON, entendu « baila encima del agua remo despacio contra la »
+[normal] voix es-ES, 14 s : vers 3/7, écoute ON, entendu « del agua remo de espacio contra la corriente »
+[normal] voix es-ES, 16 s : vers 3/7, écoute ON, entendu « de espacio contra la corriente y el pueblo »
+[normal] voix es-ES, 17 s : vers 3/7, écoute ON, entendu « contra la corriente y el pueblo despierta poco »
+[normal] voix es-ES, 18 s : vers 4/7, écoute ON, entendu « corriente y el pueblo despierta poco a poco »
+[normal] voix es-ES, 22 s : vers 4/7, écoute ON, entendu « el pueblo despierta poco a poco llevame a »
+[normal] voix es-ES, 22 s : vers 5/7, écoute ON, entendu « poco a poco llevame a casa esta noche »
+[normal] voix es-ES, 25 s : vers 5/7, écoute ON, entendu « a poco llevame a casa esta noche el »
+[normal] voix es-ES, 25 s : vers 5/7, écoute ON, entendu « poco llevame a casa esta noche el rio »
+[normal] voix es-ES, 26 s : vers 6/7, écoute ON, entendu « a casa esta noche el rio conoce el »
+[normal] voix es-ES, 27 s : vers 6/7, écoute ON, entendu « casa esta noche el rio conoce el camino »
+[normal] voix es-ES, 29 s : vers 6/7, écoute ON, entendu « el rio conoce el camino llevame a casa »
+[normal] voix es-ES, 30 s : vers 6/7, écoute ON, entendu « rio conoce el camino llevame a casa esta »
+[normal] voix es-ES, 31 s : vers 7/7, écoute ON, entendu « conoce el camino llevame a casa esta noche »
+[normal] voix es-ES, 33 s : vers 7/7, écoute ON, entendu « camino llevame a casa esta noche las estrellas »
+[normal] voix es-ES, 34 s : vers 7/7, écoute ON, entendu « casa esta noche las estrellas guiaran mi mano »
+[normal] voix fr-FR : écoute ON après 0 s
+[normal] voix fr-FR, 0 s : vers 0/7, écoute ON, entendu «  »
+[normal] voix fr-FR, 3 s : vers 0/7, écoute ON, entendu « le »
+[normal] voix fr-FR, 4 s : vers 0/7, écoute ON, entendu « le matin se leve »
+[normal] voix fr-FR, 5 s : vers 1/7, écoute ON, entendu « le matin se leve sur la riviere »
+[normal] voix fr-FR, 8 s : vers 1/7, écoute ON, entendu « matin se leve sur la riviere la lumiere »
+[normal] voix fr-FR, 8 s : vers 1/7, écoute ON, entendu « sur la riviere la lumiere danse au fil »
+[normal] voix fr-FR, 9 s : vers 2/7, écoute ON, entendu « la lumiere danse au fil de l eau »
+[normal] voix fr-FR, 11 s : vers 2/7, écoute ON, entendu « danse au fil de l eau je rentre »
+[normal] voix fr-FR, 12 s : vers 2/7, écoute ON, entendu « de l eau je rentre doucement contre le »
+[normal] voix fr-FR, 13 s : vers 3/7, écoute ON, entendu « l eau je rentre doucement contre le coran »
+[normal] voix fr-FR, 15 s : vers 3/7, écoute ON, entendu « rentre doucement contre le coran et le village »
+[normal] voix fr-FR, 16 s : vers 3/7, écoute ON, entendu « contre le coran et le village s eveilleux »
+[normal] voix fr-FR, 17 s : vers 4/7, écoute ON, entendu « et le village s eveille peu a peu »
+[normal] voix fr-FR, 20 s : vers 4/7, écoute ON, entendu « s eveille peu a peu ramene moi chez »
+[normal] voix fr-FR, 21 s : vers 5/7, écoute ON, entendu « a peu ramene moi chez moi ce soir »
+[normal] voix fr-FR, 24 s : vers 5/7, écoute ON, entendu « ramene moi chez moi ce soir le fleuve »
+[normal] voix fr-FR, 25 s : vers 6/7, écoute ON, entendu « moi ce soir le fleuve connait le chemin »
+[normal] voix fr-FR, 27 s : vers 6/7, écoute ON, entendu « soir le fleuve connait le chemin ramene moi »
+[normal] voix fr-FR, 28 s : vers 6/7, écoute ON, entendu « connait le chemin ramene moi chez moi ce »
+[normal] voix fr-FR, 29 s : vers 7/7, écoute ON, entendu « le chemin ramene moi chez moi ce soir »
+[normal] voix fr-FR, 31 s : vers 7/7, écoute ON, entendu « chemin ramene moi chez moi ce soir les »
+[normal] voix fr-FR, 31 s : vers 7/7, écoute ON, entendu « ramene moi chez moi ce soir les etoiles »
+[normal] voix fr-FR, 32 s : vers 7/7, écoute ON, entendu « moi ce soir les etoiles vivront la main »
+[normal] voix it-IT : écoute ON après 0 s
+[normal] voix it-IT, 0 s : vers 0/7, écoute ON, entendu «  »
+[normal] voix it-IT, 4 s : vers 0/7, écoute ON, entendu « il mattino arriva »
+[normal] voix it-IT, 5 s : vers 0/7, écoute ON, entendu « il mattino arriva sopra »
+[normal] voix it-IT, 5 s : vers 1/7, écoute ON, entendu « il mattino arriva sopra il fiume »
+[normal] voix it-IT, 8 s : vers 1/7, écoute ON, entendu « il mattino arriva sopra il fiume la luce »
+[normal] voix it-IT, 8 s : vers 1/7, écoute ON, entendu « mattino arriva sopra il fiume la luce danza »
+[normal] voix it-IT, 9 s : vers 1/7, écoute ON, entendu « arriva sopra il fiume la luce danza sopra »
+[normal] voix it-IT, 10 s : vers 2/7, écoute ON, entendu « il fiume la luce danza sopra l acqua »
+[normal] voix it-IT, 12 s : vers 2/7, écoute ON, entendu « la luce danza sopra l acqua primo piano »
+[normal] voix it-IT, 13 s : vers 2/7, écoute ON, entendu « luce danza sopra l acqua primo piano contro »
+[normal] voix it-IT, 14 s : vers 3/7, écoute ON, entendu « sopra l acqua primo piano contro la corrente »
+[normal] voix it-IT, 16 s : vers 3/7, écoute ON, entendu « primo piano contro la corrente per il paese »
+[normal] voix it-IT, 17 s : vers 3/7, écoute ON, entendu « contro la corrente per il paese si sveglia »
+[normal] voix it-IT, 18 s : vers 3/7, écoute ON, entendu « la corrente per il paese si sveglia piano »
+[normal] voix it-IT, 19 s : vers 4/7, écoute ON, entendu « corrente per il paese si sveglia piano piano »
+[normal] voix it-IT, 22 s : vers 4/7, écoute ON, entendu « il paese si sveglia piano piano portami a »
+[normal] voix it-IT, 23 s : vers 5/7, écoute ON, entendu « si sveglia piano piano portami a casa stasera »
+[normal] voix it-IT, 26 s : vers 5/7, écoute ON, entendu « piano piano portami a casa stasera il fiume »
+[normal] voix it-IT, 27 s : vers 5/7, écoute ON, entendu « portami a casa stasera il fiume conosca la »
+[normal] voix it-IT, 28 s : vers 6/7, écoute ON, entendu « a casa stasera il fiume conosca la strada »
+[normal] voix it-IT, 30 s : vers 7/7, écoute ON, entendu « il fiume conosca la strada portami a casa »
+[normal] voix it-IT, 31 s : vers 7/7, écoute ON, entendu « fiume conosca la strada portami a casa stasera »
+[normal] voix it-IT, 33 s : vers 7/7, écoute ON, entendu « conosca la strada portami a casa stasera le »
+[normal] voix it-IT, 34 s : vers 7/7, écoute ON, entendu « la strada portami a casa stasera le stelle »
+[normal] voix it-IT, 35 s : vers 7/7, écoute ON, entendu « a casa stasera le stelle guideranno la mia »
+[normal] voix it-IT, 36 s : vers 7/7, écoute ON, entendu « casa stasera le stelle guideranno la mia mano »
+[normal] voix pt-BR : écoute ON après 0 s
+[normal] voix pt-BR, 0 s : vers 0/7, écoute ON, entendu «  »
+[normal] voix pt-BR, 4 s : vers 0/7, écoute ON, entendu « bahia »
+[normal] voix pt-BR, 5 s : vers 0/7, écoute ON, entendu « bahia chega »
+[normal] voix pt-BR, 5 s : vers 0/7, écoute ON, entendu « bahia chega domingo »
+[normal] voix pt-BR, 7 s : vers 0/7, écoute ON, entendu « bahia chega domingo a »
+[normal] voix pt-BR, 9 s : vers 0/7, écoute ON, entendu « bahia chega domingo a luta ai »
+[normal] voix pt-BR, 10 s : vers 2/7, écoute ON, entendu « domingo a luta ai em cima da agua »
+[normal] voix pt-BR, 12 s : vers 2/7, écoute ON, entendu « a luta ai em cima da agua eu »
+[normal] voix pt-BR, 13 s : vers 2/7, écoute ON, entendu « luta ai em cima da agua eu mesmo »
+[normal] voix pt-BR, 13 s : vers 2/7, écoute ON, entendu « ai em cima da agua eu mesmo devagar »
+[normal] voix pt-BR, 18 s : vers 3/7, écoute ON, entendu « da agua eu mesmo devagar e a vila »
+[normal] voix pt-BR, 23 s : vers 4/7, écoute ON, entendu « eu mesmo devagar e a vila me leva »
+[normal] voix pt-BR, 24 s : vers 4/7, écoute ON, entendu « devagar e a vila me leva para casa »
+[normal] voix pt-BR, 24 s : vers 4/7, écoute ON, entendu « e a vila me leva para casa esta »
+[normal] voix pt-BR, 25 s : vers 5/7, écoute ON, entendu « a vila me leva para casa esta noite »
+[normal] voix pt-BR, 31 s : vers 6/7, écoute ON, entendu « me leva para casa esta noite me leva »
+[normal] voix pt-BR, 32 s : vers 6/7, écoute ON, entendu « leva para casa esta noite me leva para »
+[normal] voix pt-BR, 32 s : vers 6/7, écoute ON, entendu « casa esta noite me leva para casa esta »
+[normal] voix pt-BR, 33 s : vers 7/7, écoute ON, entendu « esta noite me leva para casa esta noite »
+[normal] voix pt-BR, 36 s : vers 7/7, écoute ON, entendu « noite me leva para casa esta noite pela »
+[normal] voix, vers atteint par langue : {de-DE=7/7, en-US=6/7, es-ES=7/7, fr-FR=7/7, it-IT=7/7, pt-BR=7/7}

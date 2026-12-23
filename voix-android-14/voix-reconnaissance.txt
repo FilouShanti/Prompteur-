@@ -1,0 +1,300 @@
+12-23 15:33:18.934 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:18.935 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:18.938 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:18.944 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:18.945 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:18.956 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:18.969 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:18.971 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:18.972 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:26.082 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:26.144 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:26.144 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:26.145 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:26.150 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:26.151 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:26.151 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:26.154 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:26.155 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:26.155 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:29.283 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:29.346 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:29.346 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:29.347 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:29.353 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:29.354 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:29.354 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:29.363 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:29.365 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:29.365 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:32.783 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:32.845 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:32.845 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:32.846 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:32.861 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:32.862 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:32.862 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:32.866 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:32.867 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:32.868 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:36.310 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:36.374 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:36.374 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:36.374 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:36.378 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:36.378 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:36.379 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:36.382 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:36.383 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:36.384 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:40.191 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:40.252 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:40.252 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:40.252 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:40.254 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:40.255 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:40.255 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:40.257 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:40.262 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:40.262 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:43.557 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:43.619 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:43.619 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:43.619 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:43.623 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:43.624 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:43.624 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:43.626 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:43.630 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:43.631 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:46.571 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:46.632 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:46.633 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:46.635 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:46.651 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:46.652 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:46.652 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:46.656 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:46.657 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:46.657 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:49.492 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:33:49.554 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:49.554 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: it-IT
+12-23 15:33:49.554 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:49.556 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:49.557 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:49.557 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: it-IT]
+12-23 15:33:49.559 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:49.560 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD has not downloaded this pack yet.
+12-23 15:33:49.560 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 13
+12-23 15:33:52.958 I/RemoteSpeechRecognitionService(  521): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-23 15:33:52.962 I/RecognitionServiceImpl( 2850): RecognitionService#onCancel
+12-23 15:33:52.963 I/NetworkSpeechRecognizer( 2850): #cancel
+12-23 15:33:52.963 I/NetworkSpeechRecognizer( 2850): #failWithException
+12-23 15:33:52.963 I/SodaSpeechRecognizer( 2850): Offline recognizer - stop detection
+12-23 15:33:52.964 W/RecognitionClient( 2850): #onError space agsa_transcription_CANCELLED code -1!
+12-23 15:33:52.964 W/NetworkSpeechRecognizer( 2850): Recognizer network error
+12-23 15:33:52.964 W/NetworkSpeechRecognizer( 2850): hyu: CANCELLED
+12-23 15:33:52.964 W/RecognitionClient( 2850): #onError space agsa_transcription_GRPC_ERROR code 1!
+12-23 15:33:52.964 W/RecognitionClient( 2850): #onError already finished - ignoring
+12-23 15:33:53.164 E/SpeechRecognizer( 4816): not connected to the recognition service
+12-23 15:33:55.142 I/AiAi    ( 1621): AiAiSpeechRecognitionService#onStartListening
+12-23 15:33:55.149 I/RecognitionServiceImpl( 1621): RecognitionService#onStartListening
+12-23 15:33:55.149 I/IntentParsingUtil( 1621): Using language specified in RecognizerIntent: pt-BR
+12-23 15:33:55.150 I/AiAiSpeechRecognition( 1621): [AiAi RecognitionService] session start logged
+12-23 15:33:55.150 I/AiAiSpeechRecognition( 1621): [AiAi RecognitionService] prefer offline logged
+12-23 15:33:55.150 I/SodaSpeechRecognizer( 1621): Offline recognizer - start listening
+12-23 15:33:55.150 I/SodaSpeechRecognizer( 1621): Initialize Soda [locale: pt-BR]
+12-23 15:33:55.191 I/SodaLPDirGenerator( 1621): Found matching installed packs: 
+12-23 15:33:55.197 W/SodaLPDirGenerator( 1621): Returning no LP, as MDD does not support this locale.
+12-23 15:33:55.202 E/SodaSpeechRecognizer( 1621): Failed to get language pack of required locale: error 12
+12-23 15:33:55.202 W/RecognitionClient( 1621): #onError space agsa_transcription_LANGUAGE_PACK_ERROR code 12!
+12-23 15:33:55.202 I/AiAiSpeechRecognition( 1621): [AiAi RecognitionService] mic close logged
+12-23 15:33:55.202 I/AiAiSpeechRecognition( 1621): [AiAi RecognitionService] session end logged
+12-23 15:33:55.202 I/AiAiSpeechRecognition( 1621): jjo: Locale not supported
+12-23 15:33:55.264 E/SpeechRecognizer( 4816): not connected to the recognition service
+12-23 15:33:55.389 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:55.389 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:33:55.391 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:55.416 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:55.416 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:33:55.434 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:55.437 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:33:55.437 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:33:55.437 W/RecognitionClient( 2850): #onError space agsa_transcription_LANGUAGE_PACK_ERROR code 12!
+12-23 15:33:55.446 E/SpeechRecognizer( 4816): not connected to the recognition service
+12-23 15:33:55.705 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:33:55.705 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:33:55.710 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:33:55.717 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:33:55.718 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:33:55.718 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:33:55.742 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:33:55.745 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:33:55.747 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:03.584 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:03.648 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:03.648 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:03.649 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:03.654 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:03.655 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:03.656 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:03.661 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:03.662 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:03.662 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:06.741 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:06.742 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:06.742 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:06.865 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:06.865 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:06.866 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:06.878 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:06.879 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:06.879 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:06.884 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:06.886 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:06.887 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:10.518 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:10.518 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:10.518 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:10.641 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:10.641 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:10.642 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:10.657 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:10.659 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:10.659 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:10.663 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:10.665 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:10.666 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:14.299 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:14.299 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:14.300 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:14.422 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:14.422 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:14.423 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:14.438 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:14.438 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:14.438 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:14.442 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:14.444 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:14.444 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:18.478 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:18.539 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:18.539 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:18.540 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:18.544 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:18.544 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:18.544 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:18.552 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:18.555 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:18.555 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:21.396 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:21.396 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:21.396 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:21.518 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:21.519 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:21.519 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:21.525 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:21.526 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:21.526 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:21.533 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:21.538 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:21.539 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:24.701 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:24.763 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:24.763 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:24.765 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:24.776 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:24.780 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:24.780 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:24.784 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:24.785 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:24.786 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:28.292 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:28.292 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:28.292 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:28.414 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:28.415 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:28.415 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:28.425 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:28.426 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:28.426 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:28.429 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:28.432 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:28.432 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:33.473 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:33.474 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:33.474 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:33.596 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:33.596 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:33.596 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:33.602 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:33.602 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:33.602 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:33.607 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:33.608 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:33.608 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:35.249 I/NetworkRecognitionRnr( 1751): Using pair HTTP connection
+12-23 15:34:35.260 I/NetworkRecognitionRnr( 1751): Using pair HTTP connection
+12-23 15:34:38.677 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:38.677 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:38.677 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:38.800 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:38.800 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:38.800 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:38.805 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:38.805 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:38.805 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:38.809 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:38.810 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:38.811 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:43.877 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:43.877 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:43.877 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:44.000 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:44.000 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:44.000 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:44.006 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:44.006 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:44.006 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:44.011 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:44.012 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:44.013 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:49.088 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:49.088 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:49.088 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:49.211 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:49.212 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:49.212 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:49.224 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:49.225 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:49.226 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:49.232 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:49.233 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:49.233 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:54.293 I/FinalS3ResponseProcesso( 2850): Received the final result for the recognition
+12-23 15:34:54.294 W/RecognitionClient( 2850): #onRecognitionFinished no speech - erroring
+12-23 15:34:54.294 W/RecognitionClient( 2850): #onError space agsa_transcription_NO_SPEECH_DETECTED code -1!
+12-23 15:34:54.416 I/RecognitionServiceImpl( 2850): RecognitionService#onStartListening
+12-23 15:34:54.417 I/IntentParsingUtil( 2850): Using language specified in RecognizerIntent: pt-BR
+12-23 15:34:54.419 I/RecognitionServiceImpl( 2850): Create an attribution context to skip platform permission check
+12-23 15:34:54.422 I/NetworkSpeechRecognizer( 2850): Online recognizer - start listening
+12-23 15:34:54.423 I/SodaSpeechRecognizer( 2850): Offline recognizer - start listening
+12-23 15:34:54.426 I/SodaSpeechRecognizer( 2850): Initialize Soda [locale: pt-BR]
+12-23 15:34:54.429 I/SodaLPDirGenerator( 2850): Found matching installed packs: 
+12-23 15:34:54.430 W/SodaLPDirGenerator( 2850): Returning no LP, as MDD does not support this locale.
+12-23 15:34:54.430 E/SodaSpeechRecognizer( 2850): Failed to get language pack of required locale: error 12
+12-23 15:34:55.814 I/RemoteSpeechRecognitionService(  521): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-23 15:34:55.815 I/RecognitionServiceImpl( 2850): RecognitionService#onCancel
+12-23 15:34:55.825 I/NetworkSpeechRecognizer( 2850): #cancel
+12-23 15:34:55.825 I/NetworkSpeechRecognizer( 2850): #failWithException
+12-23 15:34:55.834 I/SodaSpeechRecognizer( 2850): Offline recognizer - stop detection
+12-23 15:34:55.923 W/RecognitionClient( 2850): #onError space agsa_transcription_CANCELLED code -1!
+12-23 15:34:55.924 W/NetworkSpeechRecognizer( 2850): Recognizer network error
+12-23 15:34:55.924 W/NetworkSpeechRecognizer( 2850): hyv: CANCELLED: Cancelled by client with StreamObserver.onError()
+12-23 15:34:55.924 W/NetworkSpeechRecognizer( 2850): Caused by: hyu: CANCELLED
+12-23 15:34:55.924 W/NetworkSpeechRecognizer( 2850): 	... 15 more
+12-23 15:34:55.924 W/RecognitionClient( 2850): #onError space agsa_transcription_GRPC_ERROR code 1!
+12-23 15:34:55.924 W/RecognitionClient( 2850): #onError already finished - ignoring
+12-23 15:34:56.006 E/SpeechRecognizer( 4816): not connected to the recognition service
+12-23 15:34:56.741 I/A       ( 1664): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)

@@ -1,0 +1,3 @@
+12-23 15:30:43.770 E/AndroidXTracer( 4451): java.lang.NoSuchMethodError: No static method forceEnableAppTracing()V in class Landroidx/tracing/Trace; or its super classes (declaration of 'androidx.tracing.Trace' appears in /data/app/~~o7TTenf6hPkaUXiVmDLn5Q==/app.singprompter-gfA8zdTDyh2-DQZdV7W_tw==/base.apk!classes2.dex)
+12-23 15:32:45.000 E/Finsky  ( 4950): [57] ItemStore: getItems RPC failed for item app.singprompter.test
+12-23 15:32:45.096 E/Finsky  ( 4950): [59] ItemStore: getItems RPC failed for item app.singprompter

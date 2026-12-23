@@ -1,0 +1,2 @@
+12-23 15:30:16.625 E/AndroidXTracer( 4059): java.lang.NoSuchMethodError: No static method forceEnableAppTracing()V in class Landroidx/tracing/Trace; or its super classes (declaration of 'androidx.tracing.Trace' appears in /data/app/~~o7TTenf6hPkaUXiVmDLn5Q==/app.singprompter-gfA8zdTDyh2-DQZdV7W_tw==/base.apk!classes2.dex)
+12-23 15:30:38.553 E/AppOps  (  541): Operation not started: uid=10209 pkg=app.singprompter(null) op=RECORD_AUDIO

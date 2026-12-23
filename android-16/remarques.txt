@@ -1,0 +1,37 @@
+[normal] reconnaissance vocale sur ce téléphone : présente=true, embarquée (sans internet)=true
+[normal] micro : refus touché
+[normal] micro : refusé, la chanson est affichée, bouton d'écoute à l'arrêt
+[normal] micro : une ligne touchée, pas de nouvelle demande
+[normal] micro accepté : état de l'écoute 5 s après = ON
+[normal] captures lues en 23 s : titre=« Carry Me Homne », artiste=« The River Band », 4 couplets
+[normal] Morning on the river
+[normal] Light across the water
+[normal] I row against the current and I sing to keep the time
+[normal] The valley wakes up slowly
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] 
+[normal] Evening on the river
+[normal] Stars across the water
+[normal] The oars are getting heavy but the song is keeping time
+[normal] The valley falls asleep
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] capture 1 : onglets reconnus=true, lu au-dessus=[Carry Me Homne, The River Band]
+[normal] capture 2 : onglets reconnus=true, lu au-dessus=[Carry Me Home, The River Band]
+[normal] langue des anciennes chansons après revérification : {Italiana=it-IT, Chiffres=es-ES}
+[normal] paysage : écran de 2400 px, réservé à gauche=136 px, à droite=0 px
+[normal] écoute : moteur présent=true, état 4 s après l'ouverture=ON
+[normal] texte de 300 lignes : ouvert en 905 ms, saut à la fin en 683 ms
+[normal] texte de 1500 lignes : ouvert en 1791 ms, saut à la fin en 2831 ms
+[normal] langue d'écoute choisie pour douze chansons : de-DE, en-US, es-ES, fr-FR, it-IT, pt-BR, nl-NL, sv-SE, pl-PL, ro-RO, tr-TR, id-ID
+[normal] détecteur de langue sur « 1 2 3 4 / 5 6 7 8 / 1 2 3 4 » : en 16 %, da 12 %, am 7 %, hu 5 % ; langue retenue : null
+[normal] détecteur de langue sur « La la la la / Na na na na / Oh oh oh oh / La la la la » : ar-Latn 31 %, st 10 %, es 8 %, da 8 % ; langue retenue : null
+[normal] détecteur de langue sur « Yeah yeah yeah / Oh oh oh » : en 98 % ; langue retenue : null
+[normal] détecteur de langue sur « Hello » : en 51 %, es 6 %, sv 3 %, haw 2 % ; langue retenue : null

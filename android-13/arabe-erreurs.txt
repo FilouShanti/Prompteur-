@@ -1,0 +1,2 @@
+12-23 15:34:33.790 E/AndroidXTracer( 8715): java.lang.NoSuchMethodError: No static method forceEnableAppTracing()V in class Landroidx/tracing/Trace; or its super classes (declaration of 'androidx.tracing.Trace' appears in /data/app/~~VLrGcqxhg3XgGm8qs3iOTg==/app.singprompter-26VCwZmE-9NSLJyNtFGYyg==/base.apk!classes2.dex)
+12-23 15:35:02.661 E/WindowManager(  479): setOnBackInvokedCallback(): No window state for package:app.singprompter.test

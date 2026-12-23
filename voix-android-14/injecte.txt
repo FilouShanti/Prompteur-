@@ -1,0 +1,13 @@
+voix prêtes : de-DE (25 s), en-US (23 s), es-ES (27 s), fr-FR (26 s), it-IT (28 s), pt-BR (30 s)
+description : /usr/local/lib/android/sdk/emulator/lib/emulator_controller.proto
+réglages du son reconnus : samplingRate, channels, format, mode
+simulateur annoncé dans /run/user/1001/avd/running/pid_3415.ini
+port 8554 sans jeton
+simulateur joint : version: "37.3.10.0 (37.3.10-16970787)" uptime: 71544 booted: true vmConfig {   hypervisorType: KVM   numberOfCpuCores: 4   ramSizeBytes: 4294967296 } hardwareConfig {   entry {     key: "avd.api_level"     value: "34"   }   entry {     key: "requires.emulator.version"   }   entry {     key: "firstb
+micro simulé : prêt
+voix de-DE : envoyée au micro en 25.5 s
+voix en-US : envoyée au micro en 23.0 s
+voix es-ES : envoyée au micro en 27.6 s
+voix fr-FR : envoyée au micro en 26.4 s
+voix it-IT : envoyée au micro en 28.8 s
+voix pt-BR : envoyée au micro en 30.2 s

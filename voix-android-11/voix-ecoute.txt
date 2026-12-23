@@ -1,0 +1,98 @@
+12-23 15:31:34.304 I/SingerPrompter( 5578): écoute OFFLINE en de-DE
+12-23 15:31:34.613 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:31:34.735 I/SingerPrompter( 5578): écoute OFFLINE en de-DE
+12-23 15:31:34.772 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:31:35.024 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:31:40.087 I/SingerPrompter( 5578): écoute ONLINE : erreur 6
+12-23 15:31:40.208 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:31:44.069 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:31:47.731 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:31:51.702 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:31:55.359 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:32:00.202 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:32:03.104 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:32:06.576 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:32:09.861 I/SingerPrompter( 5578): écoute ONLINE en de-DE
+12-23 15:32:15.830 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:21.097 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:32:21.218 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:26.264 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:32:26.385 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:29.799 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:31.489 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:36.539 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:32:36.660 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:39.029 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:40.753 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:45.786 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:32:45.907 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:50.960 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:32:51.081 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:32:56.134 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:32:56.255 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:33:01.301 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:33:01.422 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:33:06.468 I/SingerPrompter( 5578): écoute OFFLINE : erreur 6
+12-23 15:33:06.589 I/SingerPrompter( 5578): écoute OFFLINE en en-US
+12-23 15:33:10.355 I/SingerPrompter( 5578): écoute OFFLINE en es-ES
+12-23 15:33:10.540 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:33:10.662 I/SingerPrompter( 5578): écoute OFFLINE en es-ES
+12-23 15:33:10.704 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:33:10.956 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:16.008 I/SingerPrompter( 5578): écoute ONLINE : erreur 6
+12-23 15:33:16.129 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:19.851 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:23.640 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:28.118 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:32.371 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:37.684 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:40.964 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:44.912 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:48.659 I/SingerPrompter( 5578): écoute ONLINE en es-ES
+12-23 15:33:52.823 I/SingerPrompter( 5578): écoute OFFLINE en fr-FR
+12-23 15:33:52.950 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:33:53.073 I/SingerPrompter( 5578): écoute OFFLINE en fr-FR
+12-23 15:33:53.099 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:33:53.352 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:33:58.410 I/SingerPrompter( 5578): écoute ONLINE : erreur 6
+12-23 15:33:58.531 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:01.559 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:05.677 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:09.394 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:13.099 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:17.765 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:21.544 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:25.108 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:28.566 I/SingerPrompter( 5578): écoute ONLINE en fr-FR
+12-23 15:34:33.340 I/SingerPrompter( 5578): écoute OFFLINE en it-IT
+12-23 15:34:33.465 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:34:33.588 I/SingerPrompter( 5578): écoute OFFLINE en it-IT
+12-23 15:34:33.611 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:34:33.864 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:34:38.927 I/SingerPrompter( 5578): écoute ONLINE : erreur 6
+12-23 15:34:39.048 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:34:42.723 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:34:46.833 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:34:51.344 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:34:55.522 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:35:00.772 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:35:04.600 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:35:08.634 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:35:12.621 I/SingerPrompter( 5578): écoute ONLINE en it-IT
+12-23 15:35:15.590 I/SingerPrompter( 5578): écoute OFFLINE en pt-BR
+12-23 15:35:15.751 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:35:15.872 I/SingerPrompter( 5578): écoute OFFLINE en pt-BR
+12-23 15:35:15.899 I/SingerPrompter( 5578): écoute OFFLINE : erreur 4
+12-23 15:35:16.153 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:21.207 I/SingerPrompter( 5578): écoute ONLINE : erreur 6
+12-23 15:35:21.328 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:25.104 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:29.276 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:34.404 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:38.859 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:44.404 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:48.038 I/SingerPrompter( 5578): écoute ONLINE : erreur 7
+12-23 15:35:48.159 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:52.351 I/SingerPrompter( 5578): écoute ONLINE en pt-BR
+12-23 15:35:57.077 I/SingerPrompter( 5578): écoute ONLINE : erreur 7
+12-23 15:35:57.197 I/SingerPrompter( 5578): écoute ONLINE en pt-BR

@@ -1,0 +1,1 @@
+12-23 15:31:37.245 E/AndroidXTracer( 6971): java.lang.NoSuchMethodError: No static method forceEnableAppTracing()V in class Landroidx/tracing/Trace; or its super classes (declaration of 'androidx.tracing.Trace' appears in /data/app/~~VLrGcqxhg3XgGm8qs3iOTg==/app.singprompter-26VCwZmE-9NSLJyNtFGYyg==/base.apk!classes2.dex)

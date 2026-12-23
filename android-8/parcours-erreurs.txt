@@ -1,0 +1,6 @@
+12-23 15:30:21.494 E/AndroidXTracer( 3103): java.lang.NoSuchMethodError: No static method forceEnableAppTracing()V in class Landroidx/tracing/Trace; or its super classes (declaration of 'androidx.tracing.Trace' appears in /data/app/app.singprompter-_Ov3ZARoHTziqVBG123GQg==/base.apk:classes2.dex)
+12-23 15:30:52.892 E/ViewRootImpl[test]( 1633):   window=android.view.ViewRootImpl@b92835c, title=Splash Screen app.singprompter.test
+12-23 15:30:57.181 E/ViewRootImpl[test]( 1633):   window=android.view.ViewRootImpl@91c4edd, title=Splash Screen app.singprompter.test
+12-23 15:31:12.316 E/SurfaceFlinger( 1401): Failed to find layer (Splash Screen app.singprompter#0) in layer parent (no-parent).
+12-23 15:31:27.820 E/ViewRootImpl[test]( 1633):   window=android.view.ViewRootImpl@9634b1d, title=Splash Screen app.singprompter.test
+12-23 15:32:14.680 E/ViewRootImpl[test]( 1633):   window=android.view.ViewRootImpl@bd2ccd3, title=Splash Screen app.singprompter.test

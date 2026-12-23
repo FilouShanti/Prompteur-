@@ -1,0 +1,8 @@
+
+app.singprompter.VisiteTest:.
+
+Time: 31.406
+
+OK (1 test)
+
+
