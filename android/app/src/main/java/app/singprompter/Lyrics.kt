@@ -19,9 +19,9 @@ object Lyrics {
     private val cutRe = Regex("[,;:!?)]\\s|\\s(?:et|mais|ou|que|qui|quand|comme|and|but|or|when|that|cause|'cause|y|pero|que|e|ma|und|aber)\\s|\\s[-–]\\s", RegexOption.IGNORE_CASE)
 
     /** Coupe une ligne trop longue aux pauses naturelles du chant. */
-    fun splitLine(line: String): List<String> {
+    fun splitLine(line: String, max: Int = MAX): List<String> {
         val t = line.trim()
-        if (t.length <= MAX) return listOf(t)
+        if (t.length <= max) return listOf(t)
         val mid = t.length / 2.0
         var cut = -1
         var best = Double.MAX_VALUE
@@ -35,64 +35,153 @@ object Lyrics {
             if (cut < 8) cut = t.indexOf(' ', mid.toInt())
         }
         if (cut <= 0 || cut >= t.length) return listOf(t)
-        return splitLine(t.substring(0, cut)) + splitLine(t.substring(cut))
+        return splitLine(t.substring(0, cut), max) + splitLine(t.substring(cut), max)
     }
 
     private val timeTag = Regex("^\\s*\\[[0-9:.]+]")
     private val sectionTag = Regex("^\\[.*]$|^\\((refrain|chorus|couplet|verse|pont|bridge|x\\d)\\)$", RegexOption.IGNORE_CASE)
 
-    /** Texte brut -> sections (séparées par des lignes vides ou des repères [Refrain]) de lignes courtes. */
-    fun toSections(text: String): List<List<String>> {
-        val raw = mutableListOf<List<String>>()
-        var cur = mutableListOf<String>()
-        for (r in text.lines()) {
-            val l = r.replace(timeTag, "").trim()
-            if (l.isEmpty() || sectionTag.matches(l)) {
-                if (cur.isNotEmpty()) raw.add(cur)
-                cur = mutableListOf()
-                continue
-            }
-            cur.add(l)
-        }
-        if (cur.isNotEmpty()) raw.add(cur)
-        // texte collé sans lignes vides : on retrouve couplets et refrains tout seuls
-        val secs = if (raw.size == 1 && raw[0].size > 8) autoSections(raw[0]) else raw
-        return secs.map { sec -> sec.flatMap { splitLine(it) } }
+    /** Texte brut -> sections (séparées par des lignes vides ou des repères [Refrain]). Les lignes restent entières : l'écran les coupe à sa largeur. */
+    fun toSections(text: String): List<List<String>> = sectionize(text.lines().map { it.replace(timeTag, "").trim() }.map { if (sectionTag.matches(it)) "" else it })
+
+    /** Texte modifié à la main : on respecte exactement les lignes vides de l'utilisateur. */
+    fun fromEdited(text: String): List<List<String>> {
+        val out = mutableListOf<List<String>>(); var cur = mutableListOf<String>()
+        for (r in text.lines()) { val l = r.trim(); if (l.isEmpty()) { if (cur.isNotEmpty()) out.add(cur); cur = mutableListOf() } else cur.add(l) }
+        if (cur.isNotEmpty()) out.add(cur)
+        return out
     }
 
-    /** Coupe un bloc continu en sections : autour des passages qui se répètent (refrains), sinon par 4 lignes. */
+    /** Lignes avec des "" pour les blancs -> couplets et refrains. */
+    fun sectionize(lines: List<String>): List<List<String>> {
+        val raw = mutableListOf<List<String>>(); var cur = mutableListOf<String>()
+        for (l in lines) { if (l.isBlank()) { if (cur.isNotEmpty()) raw.add(cur); cur = mutableListOf() } else cur.add(l.trim()) }
+        if (cur.isNotEmpty()) raw.add(cur)
+        // des blancs fiables : on les garde, en recoupant seulement les blocs énormes
+        if (raw.size >= 2 && raw.count { it.size <= 10 } * 2 >= raw.size) return raw.flatMap { if (it.size > 10) autoSections(it) else listOf(it) }
+        return autoSections(raw.flatten())
+    }
+
+    /**
+     * Bloc continu -> sections de 4 lignes (le cas le plus courant), en ouvrant une nouvelle section
+     * quand revient le début d'un refrain déjà vu.
+     */
     fun autoSections(lines: List<String>): List<List<String>> {
+        if (lines.size <= 5) return if (lines.isEmpty()) emptyList() else listOf(lines)
         val n = lines.map(::norm)
         val pairs = HashMap<String, Int>()
         for (i in 0 until n.size - 1) pairs.merge(n[i] + "|" + n[i + 1], 1, Int::plus)
-        val rep = BooleanArray(n.size)
-        for (i in 0 until n.size - 1) if ((pairs[n[i] + "|" + n[i + 1]] ?: 0) > 1) { rep[i] = true; rep[i + 1] = true }
-        val cuts = sortedSetOf<Int>()
-        for (i in 1 until n.size) if (rep[i] != rep[i - 1]) cuts.add(i)
-        // un refrain qui suit directement un autre refrain : on coupe là où le premier vers revient
-        val firstRep = n.indices.firstOrNull { rep[it] }
-        if (firstRep != null) for (i in firstRep + 2 until n.size) if (rep[i] && n[i] == n[firstRep]) cuts.add(i)
+        // débuts de passages répétés (au moins deux lignes qui reviennent ensemble)
+        val repStart = BooleanArray(n.size)
+        for (i in 0 until n.size - 1) if ((pairs[n[i] + "|" + n[i + 1]] ?: 0) > 1 && (i == 0 || (pairs[n[i - 1] + "|" + n[i]] ?: 0) <= 1)) repStart[i] = true
         val out = mutableListOf<List<String>>()
-        var start = 0
-        for (c in cuts + n.size) {
-            val block = lines.subList(start, c)
-            // les blocs trop longs sont coupés par 4 lignes
-            if (block.size > 8) block.chunked(4).forEach { out.add(it) } else if (block.isNotEmpty()) out.add(block)
-            start = c
+        var cur = mutableListOf<String>()
+        for (i in lines.indices) {
+            if (cur.size >= 4 || (repStart[i] && cur.size >= 2)) { out.add(cur); cur = mutableListOf() }
+            cur.add(lines[i])
+        }
+        if (cur.isNotEmpty()) { if (cur.size == 1 && out.isNotEmpty()) out[out.size - 1] = out.last() + cur else out.add(cur) }
+        return out
+    }
+
+    private fun lev(a: String, b: String): Int {
+        if (a == b) return 0
+        var p = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val c = IntArray(b.length + 1); c[0] = i
+            for (j in 1..b.length) c[j] = minOf(p[j] + 1, c[j - 1] + 1, p[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            p = c
+        }
+        return p[b.length]
+    }
+
+    /** Deux lignes lues sur deux captures différentes : identiques à quelques erreurs de lecture près. */
+    fun same(a: String, b: String): Boolean {
+        val x = norm(a); val y = norm(b)
+        if (x == y) return x.isNotEmpty()
+        if (x.length < 6 || y.length < 6) return false
+        return lev(x, y) <= maxOf(x.length, y.length) / 6
+    }
+
+    /** Ajoute b à a en retirant le chevauchement (captures d'écran qui se recouvrent). Les "" (blancs) sont gardés. */
+    fun mergeLines(a: List<String>, b: List<String>): List<String> {
+        val ai = a.indices.filter { a[it].isNotBlank() }; val bi = b.indices.filter { b[it].isNotBlank() }
+        for (k in minOf(ai.size, bi.size, 25) downTo 1) {
+            var ok = true
+            for (i in 0 until k) if (!same(a[ai[ai.size - k + i]], b[bi[i]])) { ok = false; break }
+            if (ok) return a + b.drop(bi[k - 1] + 1)
+        }
+        return if (a.isEmpty()) b else a + "" + b
+    }
+
+    /** Lignes collées par la largeur d'écran de l'appli d'origine ("I think I see my father" / "coming") : on les recolle. */
+    fun joinWraps(lines: List<String>): List<String> {
+        val txt = lines.filter { it.isNotBlank() }
+        val lowerStarts = txt.count { it.first().isLowerCase() }
+        if (txt.isEmpty() || lowerStarts * 2 > txt.size) return lines // paroles écrites tout en minuscules : on ne touche à rien
+        val out = mutableListOf<String>()
+        for (l in lines) {
+            val prev = out.lastOrNull()
+            if (l.isNotBlank() && prev != null && prev.isNotBlank() && l.first().isLowerCase() && prev.last() !in ".!?" && prev.length + l.length < 60) out[out.size - 1] = "$prev $l"
+            else out.add(l)
         }
         return out
     }
 
-    /** Ajoute b à a en retirant le chevauchement (captures d'écran qui se recouvrent). */
-    fun mergeLines(a: List<String>, b: List<String>): List<String> {
-        val na = a.map(::norm); val nb = b.map(::norm)
-        for (k in minOf(na.size, nb.size) downTo 1) {
-            var ok = true
-            for (i in 0 until k) if (na[na.size - k + i] != nb[i]) { ok = false; break }
-            if (ok) return a + b.drop(k)
+    private val mixedCase = Regex("\\p{Ll}\\p{Lu}{2,}|\\p{Lu}{2,}\\p{Ll}{2,}\\p{Lu}|\\p{Ll}\\p{Lu}\\b")
+    private val digitWord = Regex("\\p{L}\\d|\\d\\p{L}")
+    private val clock = Regex("\\b\\d{1,2}[:h]\\d{2}\\b")
+    private val glued = Regex("\\p{Ll}\\.\\p{Lu}")
+
+    /** Ressemble à un nom (artiste) : 1 à 4 mots, tous avec une majuscule. */
+    fun nameLike(x: String?): Boolean { if (x.isNullOrBlank()) return false; val w = x.trim().split(' '); return w.size in 1..4 && w.all { it.firstOrNull()?.isUpperCase() == true } }
+
+    /** Ligne illisible (bout d'interface ou texte recouvert, mal lu). */
+    fun garbage(l: String): Boolean = mixedCase.containsMatchIn(l) || digitWord.containsMatchIn(l) || clock.containsMatchIn(l) || glued.containsMatchIn(l)
+
+    /**
+     * Remet au propre des lignes de paroles : enlève les déchets de lecture, le titre et l'artiste
+     * recopiés depuis l'en-tête des captures, recolle les lignes coupées, enlève les répétitions accidentelles.
+     */
+    fun tidy(lines: List<String>, title: String = "", artist: String = ""): List<String> {
+        val nt = norm(title); val na = norm(artist)
+        val src = lines.map { if (it.isBlank()) "" else it.trim() }
+        val keep = mutableListOf<String>()
+        fun header(x: String?) = nameLike(x) && norm(x!!) != nt
+        // une paire "Titre / Artiste" (deux noms courts) qui revient : c'est l'en-tête des captures
+        val pairCount = HashMap<String, Int>()
+        for (i in 0 until src.size - 1) if (nameLike(src[i]) && nameLike(src[i + 1])) pairCount.merge(norm(src[i]) + "|" + norm(src[i + 1]), 1, Int::plus)
+        val drop = HashSet<Int>()
+        for (i in 0 until src.size - 1) if ((pairCount[norm(src[i]) + "|" + norm(src[i + 1])] ?: 0) >= 2) { drop.add(i); drop.add(i + 1) }
+        var skip = -1
+        for ((i, l) in src.withIndex()) {
+            if (i == skip || i in drop) continue
+            if (l.isEmpty()) { keep.add(""); continue }
+            // en-tête "Titre / Artiste" d'une capture recopié au milieu des paroles
+            if (nt.isNotEmpty() && norm(l) == nt && header(src.getOrNull(i + 1))) { skip = i + 1; continue }
+            val n = norm(l)
+            if (garbage(l)) continue
+            if (na.isNotEmpty() && n == na) continue
+            // le titre juste avant l'artiste
+            if (nt.isNotEmpty() && n == nt && na.isNotEmpty() && src.getOrNull(i + 1)?.let { norm(it) == na } == true) continue
+            keep.add(l)
         }
-        val tail = na.takeLast(8).toSet()
-        return a + b.filterIndexed { i, _ -> !(i < 8 && nb[i] in tail) }
+        val joined = joinWraps(keep)
+        val out = mutableListOf<String>()
+        for (l in joined) {
+            if (l.isEmpty()) { if (out.isNotEmpty() && out.last().isNotEmpty()) out.add(""); continue }
+            out.add(l)
+        }
+        while (out.lastOrNull() == "") out.removeAt(out.size - 1)
+        return out
+    }
+
+    /** Remet en forme une chanson déjà enregistrée (avant la V3, les lignes étaient coupées et sans blancs fiables). */
+    fun relayout(sections: List<List<String>>, title: String, artist: String): List<List<String>> {
+        val flat = sections.flatMapIndexed { i, s -> if (i == 0) s else listOf("") + s }
+        val t = tidy(flat, title, artist)
+        // anciennes sections faites par paquets de 4 : pas fiables, on les refait à partir du texte nettoyé
+        return autoSections(t.filter { it.isNotBlank() }).ifEmpty { sections }
     }
 
     private val ui = Regex("^(paroles|lyrics|source|musixmatch|lyricfind|à suivre|up next|connexe|related|suivant|traduire|translate|\\d{1,2}[:h]\\d{2}|\\d+ ?%)", RegexOption.IGNORE_CASE)
@@ -100,7 +189,7 @@ object Lyrics {
 
     fun cleanOcr(lines: List<String>): List<String> = lines
         .map { it.replace(Regex("[|_~«»•·]"), " ").replace(spaces, " ").trim() }
-        .filter { it.length >= 3 && letters.containsMatchIn(it) && !ui.containsMatchIn(it) && !it.lowercase().startsWith("paroles de") }
+        .filter { it.isEmpty() || (it.length >= 3 && letters.containsMatchIn(it) && !ui.containsMatchIn(it) && !it.lowercase().startsWith("paroles de") && !garbage(it)) }
 
     private val fr = setOf("je","tu","il","elle","nous","vous","les","des","est","une","et","pas","que","qui","mon","ma","ton","ta","sur","dans","pour","avec","le","la")
     private val en = setOf("the","you","and","is","are","my","your","me","i","it","in","on","to","of","we","love","oh")

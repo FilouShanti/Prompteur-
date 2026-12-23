@@ -9,6 +9,8 @@ import java.io.File
 data class Song(
     val id: String, val title: String, val artist: String,
     val sections: List<List<String>>, val folder: String?, val added: Long, val lang: String,
+    /** Version de mise en forme : 3 = nettoyée, 4 = vérifiée en ligne, 9 = modifiée à la main (on n'y touche plus). */
+    val fmt: Int = 3,
 )
 
 data class Folder(val id: String, val name: String, val parent: String?) {
@@ -20,7 +22,15 @@ class Store(ctx: Context) {
     val songs = mutableStateListOf<Song>()
     val folders = mutableStateListOf<Folder>()
 
-    init { load() }
+    init {
+        load()
+        // chansons enregistrées avant la V3 : on les remet en forme une fois
+        var changed = false
+        for (i in songs.indices) if (songs[i].fmt < 3) { val s = songs[i]; songs[i] = s.copy(sections = Lyrics.relayout(s.sections, s.title, s.artist), fmt = 3); changed = true }
+        if (changed) save()
+    }
+
+    fun update(s: Song) { val i = songs.indexOfFirst { it.id == s.id }; if (i >= 0) { songs[i] = s; save() } }
 
     private fun load() {
         if (!file.exists()) return
@@ -31,7 +41,7 @@ class Store(ctx: Context) {
                     val s = a.getJSONObject(i)
                     val secs = s.getJSONArray("sections").let { sa -> List(sa.length()) { k -> sa.getJSONArray(k).let { la -> List(la.length()) { la.getString(it) } } } }
                     songs.add(Song(s.getString("id"), s.optString("title"), s.optString("artist"), secs,
-                        if (s.isNull("folder")) null else s.optString("folder"), s.optLong("added"), s.optString("lang", "fr-FR")))
+                        if (s.isNull("folder")) null else s.optString("folder"), s.optLong("added"), s.optString("lang", "fr-FR"), s.optInt("fmt", 0)))
                 }
             }
             o.optJSONArray("folders")?.let { a ->
@@ -49,7 +59,7 @@ class Store(ctx: Context) {
             songs.forEach { s ->
                 put(JSONObject().apply {
                     put("id", s.id); put("title", s.title); put("artist", s.artist)
-                    put("folder", s.folder ?: JSONObject.NULL); put("added", s.added); put("lang", s.lang)
+                    put("folder", s.folder ?: JSONObject.NULL); put("added", s.added); put("lang", s.lang); put("fmt", s.fmt)
                     put("sections", JSONArray().apply { s.sections.forEach { sec -> put(JSONArray(sec)) } })
                 })
             }

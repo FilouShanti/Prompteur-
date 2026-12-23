@@ -13,6 +13,9 @@ import java.net.URLEncoder
  * Aucun coût, aucun serveur à nous ; sans internet, on s'en passe.
  */
 object Online {
+    /** Vrai dès qu'une réponse est arrivée : sans réseau, on retentera plus tard. */
+    @Volatile var reachable = false
+
     data class Match(val title: String, val artist: String, val plain: String, val score: Double)
 
     private fun search(q: String): JSONArray? = try {
@@ -20,7 +23,7 @@ object Online {
         (u.openConnection() as HttpURLConnection).run {
             connectTimeout = 5000; readTimeout = 8000
             setRequestProperty("User-Agent", "SingerPrompter/1.0 (https://github.com/FilouShanti/Prompteur-)")
-            if (responseCode != 200) null else JSONArray(inputStream.bufferedReader().use { it.readText() })
+            if (responseCode != 200) null else JSONArray(inputStream.bufferedReader().use { it.readText() }).also { reachable = true }
         }
     } catch (_: Exception) { null }
 
@@ -62,7 +65,7 @@ object Online {
             val n = Lyrics.norm(l)
             if (n.isEmpty()) { if (cur.isNotEmpty()) secs.add(cur); cur = mutableListOf(); continue }
             val mineLine = mine[n] ?: mine.entries.firstOrNull { (k, _) -> k.length > 10 && n.length > 10 && (k.contains(n) || n.contains(k)) }?.value
-            if (mineLine != null) cur.addAll(Lyrics.splitLine(mineLine))
+            if (mineLine != null) cur.add(mineLine)
         }
         if (cur.isNotEmpty()) secs.add(cur)
         return secs

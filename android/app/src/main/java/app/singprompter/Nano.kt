@@ -43,7 +43,7 @@ $numbered"""
             for (k in 0 until a.length()) {
                 val s = a.getJSONArray(k)
                 val sec = mutableListOf<String>()
-                for (j in 0 until s.length()) { val n = s.optInt(j, -1); if (n in src.indices) { used.add(n); sec.addAll(Lyrics.splitLine(src[n])) } }
+                for (j in 0 until s.length()) { val n = s.optInt(j, -1); if (n in src.indices) { used.add(n); sec.add(src[n]) } }
                 if (sec.isNotEmpty()) secs.add(sec)
             }
             // garde-fou : si l'IA a laissé tomber trop de lignes, on ne lui fait pas confiance

@@ -11,26 +11,54 @@ import kotlinx.coroutines.tasks.await
 object Ocr {
     private val client by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    /** Renvoie (toutes les lignes lues, lignes de paroles nettoyées). */
+    private class Row(var text: String, val top: Int, var bottom: Int, val h: Int)
+
+    /**
+     * Renvoie (toutes les lignes lues, lignes de paroles nettoyées avec "" là où il y a un blanc entre deux couplets).
+     * On se sert de la position des lignes : la barre d'état et la barre de navigation sont ignorées, les lignes
+     * coupées par le bord aussi, et les textes d'une autre taille que les paroles (titre, boutons) sont écartés.
+     */
     suspend fun read(ctx: Context, uri: Uri): Pair<List<String>, List<String>> {
         val img = InputImage.fromFilePath(ctx, uri)
+        val H = img.height.coerceAtLeast(1)
         val text = client.process(img).await()
-        val lines = text.textBlocks.flatMap { it.lines }
-            .sortedWith(compareBy({ it.boundingBox?.top ?: 0 }, { it.boundingBox?.left ?: 0 }))
+        val lines = text.textBlocks.flatMap { it.lines }.filter { it.boundingBox != null }
+            .sortedWith(compareBy({ it.boundingBox!!.top }, { it.boundingBox!!.left }))
         // regroupe les morceaux posés sur la même ligne visuelle
-        val out = mutableListOf<String>()
-        var lastTop = Int.MIN_VALUE; var lastH = 0
+        val rows = mutableListOf<Row>()
         for (l in lines) {
-            val top = l.boundingBox?.top ?: 0
-            val hgt = l.boundingBox?.height() ?: 0
-            if (out.isNotEmpty() && Math.abs(top - lastTop) < maxOf(lastH, hgt) / 2) out[out.size - 1] = out.last() + " " + l.text
-            else out.add(l.text)
-            lastTop = top; lastH = hgt
+            val bb = l.boundingBox!!
+            val last = rows.lastOrNull()
+            if (last != null && Math.abs(bb.top - last.top) < maxOf(last.h, bb.height()) / 2) { last.text += " " + l.text; last.bottom = maxOf(last.bottom, bb.bottom) }
+            else rows.add(Row(l.text, bb.top, bb.bottom, bb.height()))
         }
-        return out to Lyrics.cleanOcr(out)
+        val raw = rows.map { it.text }
+        // barres du système et lignes coupées par le bord
+        val inside = rows.filter { it.top > H * 0.045 && it.bottom < H * 0.955 && it.top > it.h * 0.4 && it.bottom < H - it.h * 0.4 }
+        if (inside.size < 3) return raw to Lyrics.cleanOcr(inside.map { it.text })
+        // taille des paroles = la taille la plus fréquente
+        val hs = inside.map { it.h }.sorted()
+        val med = hs[hs.size / 2]
+        val lyr = inside.filter { it.h >= med * 0.72 && it.h <= med * 1.4 }
+        // un écart nettement plus grand que d'habitude entre deux lignes = un blanc entre deux couplets
+        val gaps = lyr.zipWithNext { x, y -> y.top - x.top }.filter { it > 0 }.sorted()
+        val pitch = if (gaps.isEmpty()) med * 2 else gaps[gaps.size / 3]
+        val out = mutableListOf<String>()
+        lyr.forEachIndexed { i, r ->
+            if (i > 0 && r.top - lyr[i - 1].top > pitch * 1.55) out.add("")
+            out.add(r.text)
+        }
+        return raw to Lyrics.cleanOcr(out)
     }
 
     private val noise = Regex("^(\\d{1,2}[:h.]\\d{2}.*|\\d+ ?%|.*(paroles|lyrics|à suivre|up next|similaire|related).*)$", RegexOption.IGNORE_CASE)
+
+    /** En-tête "Titre / Artiste" en haut d'une capture, seulement s'il en a bien l'air. */
+    fun topLines(raw: List<String>): List<String> {
+        val top = raw.take(6).map { it.trim() }.filter { it.length in 2..60 && !noise.matches(it) }
+        val i = top.indices.firstOrNull { it + 1 < top.size && top[it].split(' ').size <= 6 && Lyrics.nameLike(top[it + 1]) } ?: return emptyList()
+        return listOf(top[i], top[i + 1])
+    }
 
     /** Sur une capture YouTube Music, le titre et l'artiste sont en haut : on s'en sert pour chercher la chanson. */
     fun titleHints(raw: List<String>): List<String> {
