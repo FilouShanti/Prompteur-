@@ -5,10 +5,19 @@ package app.singprompter
  * ce qu'un téléphone fait de travers : service qui ne répond pas, occupé, sans réseau, langue absente.
  */
 interface Ear {
-    /** Le téléphone a-t-il ce moteur de reconnaissance ? [onDevice] : l'embarqué, qui marche sans internet. */
-    fun has(onDevice: Boolean): Boolean
-    /** Ouvre un moteur ; il raconte ce qui lui arrive à [to]. */
-    fun open(onDevice: Boolean, to: Events): Engine
+    /**
+     * Les façons d'écouter, de la préférée à la dernière : sans internet d'abord.
+     * [EMBEDDED] : la reconnaissance embarquée du téléphone (Android 13 et plus), qui n'en sort jamais.
+     * [OFFLINE] : son service de reconnaissance habituel, à qui l'on demande de travailler sans internet.
+     * [ONLINE] : le même service, libre de passer par internet. Sur bien des téléphones, c'est la seule façon
+     * d'écouter une langue qu'ils n'ont pas en mémoire.
+     */
+    enum class Way { EMBEDDED, OFFLINE, ONLINE }
+
+    /** Le téléphone sait-il écouter de cette façon ? */
+    fun has(way: Way): Boolean
+    /** Ouvre un moteur qui écoute de cette façon ; il raconte ce qui lui arrive à [to]. */
+    fun open(way: Way, to: Events): Engine
     /** Lance [what] dans [ms] millisecondes ; ce qui est renvoyé sert à l'annuler. */
     fun later(ms: Long, what: () -> Unit): () -> Unit
     /** L'heure, en millisecondes. */
@@ -40,7 +49,8 @@ interface Ear {
  *
  * Android coupe l'écoute après chaque phrase : on la relance aussitôt. Et un téléphone peut ne jamais démarrer
  * l'écoute sans rien dire (service endormi, langue en cours de téléchargement) : un chien de garde s'en aperçoit,
- * repart d'un moteur neuf et, s'il le faut, essaie l'autre moteur. Personne n'a plus à faire pause puis lecture.
+ * repart d'un moteur neuf et, s'il le faut, essaie une autre façon d'écouter ([Ear.Way]). Personne n'a plus à faire
+ * pause puis lecture.
  */
 class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit, private val onState: (State) -> Unit) {
     /** OFF : à l'arrêt. STARTING : le micro se prépare, ou n'arrive pas à écouter. ON : il écoute vraiment. */
@@ -70,18 +80,18 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
         const val MEMORY = 30
     }
 
-    val available get() = ear.has(true) || ear.has(false)
+    val available get() = Ear.Way.entries.any { ear.has(it) }
 
     private var want = false
     private var lang = ""
     private var state = State.OFF
 
     private var engine: Ear.Engine? = null
-    private var onDevice = false          // le moteur ouvert est-il l'embarqué ?
+    private var way = Ear.Way.EMBEDDED    // la façon d'écouter du moteur ouvert
     private var serial = 0                // numéro du moteur ouvert : un moteur fermé ne peut plus rien nous dire
-    private val works = HashMap<String, Boolean>()   // langue -> moteur qui a marché la dernière fois (true : l'embarqué)
-    private val refused = HashSet<String>()          // langues que le moteur embarqué n'a pas
-    private val barred = HashSet<Boolean>()          // moteurs à qui le téléphone refuse le micro (true : l'embarqué)
+    private val works = HashMap<String, Ear.Way>()   // langue -> façon d'écouter qui a marché la dernière fois
+    private val refused = HashSet<String>()          // langues que la reconnaissance embarquée n'a pas
+    private val barred = HashSet<Boolean>()          // services à qui le téléphone refuse le micro (true : l'embarqué)
 
     // l'écoute en cours
     private var began = 0L                // heure de la demande d'écoute
@@ -92,7 +102,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
     private var checkedMusic = false
 
     private var fails = 0                 // écoutes d'affilée qui n'ont servi à rien : espace les essais
-    private var faults = 0                // pannes du moteur d'affilée : à la deuxième, on essaie l'autre moteur
+    private var faults = 0                // pannes du moteur d'affilée : toutes les deux pannes, on change de façon d'écouter
     private var muteStarts = 0            // démarrages d'affilée sans aucun signe de vie
     private var cancel: (() -> Unit)? = null
     private var musicMuted = false
@@ -129,11 +139,11 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
 
     private fun begin() {
         if (!want) return
-        val embedded = pick()
-        if (engine != null && embedded != onDevice) close()
+        val next = pick()
+        if (engine != null && next != way) close()
         began = ear.now(); aliveAt = null; lastSign = began; endAt = null; heardNow = false; checkedMusic = false; skip = 0
         try {
-            val e = engine ?: ear.open(embedded, Events(++serial)).also { engine = it; onDevice = embedded }
+            val e = engine ?: ear.open(next, Events(++serial)).also { engine = it; way = next }
             e.listen(lang)
         } catch (_: Exception) {
             end(worked = false, engineFault = true, wait = 500, reopen = true); return
@@ -145,19 +155,21 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
         }
     }
 
-    /** Ce moteur existe, a le droit d'écouter et connaît la langue de la chanson. */
-    private fun usable(embedded: Boolean) = ear.has(embedded) && embedded !in barred && !(embedded && lang in refused)
+    private fun embedded(w: Ear.Way) = w == Ear.Way.EMBEDDED
+
+    /** Le téléphone sait écouter de cette façon, en a le droit et connaît la langue de la chanson. */
+    private fun usable(w: Ear.Way) = ear.has(w) && embedded(w) !in barred && !(embedded(w) && lang in refused)
 
     /**
-     * Quel moteur essayer : l'embarqué d'abord (il marche sans internet), puis celui qui a marché la dernière fois.
-     * Une panne : on réessaie le même, à neuf. Deux d'affilée : on passe à l'autre, et ainsi de suite.
+     * Quelle façon d'écouter essayer : celle qui a marché la dernière fois pour cette langue, sinon la préférée
+     * (sans internet d'abord). Une panne : on réessaie la même, à neuf. Deux d'affilée : on passe à la suivante,
+     * et ainsi de suite, en boucle.
      */
-    private fun pick(): Boolean {
-        val embedded = usable(true); val other = usable(false)
-        if (embedded != other) return embedded      // un seul des deux peut servir
-        if (!embedded) return ear.has(true)          // aucun pour l'instant : on insiste, la langue finira peut-être d'arriver
-        val liked = works[lang] ?: true
-        return if (faults / 2 % 2 == 0) liked else !liked
+    private fun pick(): Ear.Way {
+        val can = Ear.Way.entries.filter { usable(it) }
+        // aucune pour l'instant : on insiste, la langue finira peut-être d'arriver
+        if (can.isEmpty()) return Ear.Way.entries.firstOrNull { ear.has(it) } ?: Ear.Way.ONLINE
+        return can[(can.indexOf(works[lang]).coerceAtLeast(0) + faults / 2) % can.size]
     }
 
     /**
@@ -166,7 +178,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
      */
     private fun end(worked: Boolean, engineFault: Boolean, wait: Long, reopen: Boolean) {
         if (partial.isNotEmpty()) { finals = (finals + partial).takeLast(MEMORY); partial = emptyList() }
-        if (worked) { fails = 0; faults = 0; works[lang] = onDevice } else { fails++; if (engineFault) faults++ }
+        if (worked) { fails = 0; faults = 0; works[lang] = way } else { fails++; if (engineFault) faults++ }
         // deux essais d'affilée pour rien : quelle que soit la raison, on repart d'un moteur neuf, comme un pause puis lecture
         if (reopen || fails >= 2) close()
         if (fails >= 2) show(State.STARTING)
@@ -223,14 +235,16 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
         override fun error(code: Int) {
             if (!mine) return
             val listened = aliveAt != null && ear.now() - began >= TOO_SHORT
+            // le moteur répond aussitôt, sans avoir écouté : il refuse, d'habitude faute d'avoir la langue en mémoire
+            val flat = aliveAt == null && ear.now() - began < TOO_SHORT
             when (code) {
-                // le téléphone refuse le micro à ce moteur : on essaie l'autre s'il peut servir, sinon on s'arrête
-                PERMISSION -> { barred.add(onDevice); if (usable(true) || usable(false)) end(worked = false, engineFault = false, wait = 120, reopen = true) else stop() }
+                // le téléphone refuse le micro à ce service : on essaie l'autre s'il peut servir, sinon on s'arrête
+                PERMISSION -> { barred.add(embedded(way)); if (Ear.Way.entries.any { usable(it) }) end(worked = false, engineFault = false, wait = 120, reopen = true) else stop() }
                 // rien entendu : c'est le cas normal entre deux phrases ou pendant un passage sans paroles
-                SPEECH_TIMEOUT, NO_MATCH -> end(worked = heardNow || listened, engineFault = false, wait = 120, reopen = false)
+                SPEECH_TIMEOUT, NO_MATCH -> end(worked = heardNow || listened, engineFault = flat, wait = 120, reopen = false)
                 AUDIO -> end(worked = heardNow, engineFault = false, wait = 120, reopen = false)
                 BUSY -> end(worked = heardNow, engineFault = false, wait = 400, reopen = true)
-                LANG_UNSUPPORTED, LANG_UNAVAILABLE -> { if (onDevice) refused.add(lang); end(worked = false, engineFault = true, wait = 120, reopen = true) }
+                LANG_UNSUPPORTED, LANG_UNAVAILABLE -> { if (embedded(way)) refused.add(lang); end(worked = false, engineFault = true, wait = 120, reopen = true) }
                 NETWORK, NETWORK_TIMEOUT -> end(worked = heardNow, engineFault = true, wait = 120, reopen = false)
                 TOO_MANY -> end(worked = false, engineFault = true, wait = 2000, reopen = true)
                 else -> end(worked = heardNow, engineFault = true, wait = 120, reopen = true)

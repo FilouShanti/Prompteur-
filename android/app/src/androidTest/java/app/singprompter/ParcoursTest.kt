@@ -348,11 +348,8 @@ class ParcoursTest {
     @Test fun la_langue_des_paroles_est_reconnue() {
         // la même chanson inventée dans douze langues, sur un téléphone réglé en japonais : seules les paroles disent la langue
         val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
-        val songs = listOf("en-US", "fr-FR").associateWith { assets.open("voix-$it.txt").bufferedReader().use { r -> r.readText() } } + mapOf(
-            "es-ES" to "La mañana llega sobre el río\nLa luz baila encima del agua\nRemo despacio contra la corriente\nY el pueblo despierta poco a poco\n\nLlévame a casa esta noche\nEl río conoce el camino\nLlévame a casa esta noche\nLas estrellas guiarán mi mano",
-            "de-DE" to "Der Morgen kommt über den Fluss\nDas Licht tanzt auf dem Wasser\nIch rudere langsam gegen den Strom\nUnd das Dorf wacht langsam auf\n\nBring mich heute Abend nach Hause\nDer Fluss kennt den Weg\nBring mich heute Abend nach Hause\nDie Sterne führen meine Hand",
-            "it-IT" to "Il mattino arriva sopra il fiume\nLa luce danza sopra l'acqua\nRemo piano contro la corrente\nE il paese si sveglia piano piano\n\nPortami a casa stasera\nIl fiume conosce la strada\nPortami a casa stasera\nLe stelle guideranno la mia mano",
-            "pt-BR" to "A manhã chega sobre o rio\nA luz dança em cima da água\nEu remo devagar contra a corrente\nE a vila acorda pouco a pouco\n\nMe leva para casa esta noite\nO rio conhece o caminho\nMe leva para casa esta noite\nAs estrelas vão guiar a minha mão",
+        val voices = (assets.list("") ?: emptyArray()).filter { it.startsWith("voix-") && it.endsWith(".txt") }
+        val songs = voices.associate { it.removePrefix("voix-").removeSuffix(".txt") to assets.open(it).bufferedReader().use { r -> r.readText() } } + mapOf(
             "nl-NL" to "De zon komt op boven de rivier\nHet licht danst op het water\nIk roei langzaam tegen de stroom in\nEn het dorp wordt langzaam wakker\n\nBreng me vanavond naar huis\nDe rivier kent de weg\nBreng me vanavond naar huis\nDe sterren leiden mijn hand",
             "sv-SE" to "Morgonen kommer över floden\nLjuset dansar i vattnet\nJag ror sakta mot strömmen\nOch byn vaknar sakta i gryningen\n\nTa mig hem i kväll\nFloden vet vägen hem\nTa mig hem i kväll\nStjärnorna leder min hand i natten",
             "pl-PL" to "Poranek wstaje nad rzeką\nI światło tańczy na wodzie\nWiosłuję powoli pod prąd\nA wioska budzi się powoli\n\nZabierz mnie dziś do domu\nRzeka zna drogę do domu\nZabierz mnie dziś do domu\nI gwiazdy poprowadzą moją dłoń",
@@ -360,6 +357,7 @@ class ParcoursTest {
             "tr-TR" to "Sabah nehrin üstüne geliyor\nIşık suyun üstünde dans ediyor\nAkıntıya karşı yavaşça kürek çekiyorum\nVe köy yavaş yavaş uyanıyor\n\nBu gece beni eve götür\nNehir yolu biliyor\nBu gece beni eve götür\nYıldızlar elime yol gösterecek",
             "id-ID" to "Pagi datang di atas sungai\nCahaya menari di atas air\nAku mendayung pelan melawan arus\nDan desa terbangun pelan pelan\n\nBawa aku pulang malam ini\nSungai tahu jalan pulang\nBawa aku pulang malam ini\nBintang di langit menuntun tanganku")
         val got = songs.mapValues { (_, text) -> runBlocking { Lang.listen(text, listOf("ja-JP")) } }
+        assertEquals("douze langues à l'essai", 12, songs.size)
         Phone.note("langue d'écoute choisie pour douze chansons : " + got.entries.joinToString(", ") { (lang, g) -> if (g == lang) lang else "$lang pris pour $g" })
         // l'indonésien et le malais sont si proches que l'un peut passer pour l'autre
         val wrong = got.filter { (lang, g) -> g != lang && !(lang == "id-ID" && g == "ms-MY") }

@@ -62,8 +62,9 @@ jobs:
           - { name: android-15, api: 35, target: google_apis_playstore, variantes: '' }
           # la version visée, avec la mémoire en pages de 16 Ko qu'exige Google Play, et une tablette
           - { name: android-16, api: 36, target: google_apis_ps16k, variantes: 'tablette' }
-          # une voix de synthèse dit les paroles au téléphone simulé (essai en cours de mise au point)
+          # une voix de synthèse dit les paroles au téléphone simulé, dans six langues : l'appli doit suivre
           - { name: voix-android-11, api: 30, target: google_apis, variantes: 'voix', voix: true }
+          - { name: voix-android-14, api: 34, target: google_apis, variantes: 'voix', voix: true }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -73,30 +74,13 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Give the simulated phone a way to hear a voice
+      - name: Get ready to send a voice into the simulated microphone
         if: matrix.voix
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq pulseaudio pulseaudio-utils libpulse-dev vorbis-tools
-          # première façon : la sortie son du téléphone simulé revient dans son micro (boucle PulseAudio)
-          pulseaudio -D --exit-idle-time=-1
-          sleep 2
-          pactl load-module module-null-sink sink_name=boucle
-          pactl set-default-sink boucle
-          pactl set-default-source boucle.monitor
-          # une prise à un endroit fixe et sans mot de passe, au cas où le simulateur ne trouve pas celle par défaut
-          pactl load-module module-native-protocol-unix socket=/tmp/pulse-socket auth-anonymous=1 || true
-          pactl info
-          if [ -S /tmp/pulse-socket ]; then
-            echo "PULSE_SERVER=unix:/tmp/pulse-socket" >> "$GITHUB_ENV"
-            echo "QEMU_PA_SERVER=unix:/tmp/pulse-socket" >> "$GITHUB_ENV"
-          fi
-          echo "PULSE_LOG=4" >> "$GITHUB_ENV"
-          # deuxième façon : envoyer la voix droit dans le micro simulé, par la commande à distance du simulateur
-          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q grpcio grpcio-tools || echo "pas de client pour la commande à distance"
+          sudo apt-get install -y -qq vorbis-tools
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q grpcio grpcio-tools
       - uses: reactivecircus/android-emulator-runner@v2
-        env:
-          QEMU_AUDIO_DRV: pa
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}

@@ -1,5 +1,8 @@
 package app.singprompter
 
+import app.singprompter.Ear.Way.EMBEDDED
+import app.singprompter.Ear.Way.OFFLINE
+import app.singprompter.Ear.Way.ONLINE
 import app.singprompter.Listener.State.OFF
 import app.singprompter.Listener.State.ON
 import app.singprompter.Listener.State.STARTING
@@ -10,7 +13,7 @@ import org.junit.Test
 
 /** Un faux téléphone : on y rejoue, à la milliseconde, ce qu'un vrai service de reconnaissance fait de travers. */
 private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true) : Ear {
-    class Opened(val onDevice: Boolean, val to: Ear.Events) { var listens = 0; var closed = false }
+    class Opened(val way: Ear.Way, val to: Ear.Events) { var listens = 0; var closed = false; val onDevice get() = way == EMBEDDED }
     private class Job(val at: Long, val what: () -> Unit) { var off = false }
 
     val opened = mutableListOf<Opened>()
@@ -21,10 +24,10 @@ private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true
     var beepsMuted = false; var musicMuted = false
     var refuseToOpen = false
 
-    override fun has(onDevice: Boolean) = if (onDevice) embedded else standard
-    override fun open(onDevice: Boolean, to: Ear.Events): Ear.Engine {
+    override fun has(way: Ear.Way) = if (way == EMBEDDED) embedded else standard
+    override fun open(way: Ear.Way, to: Ear.Events): Ear.Engine {
         if (refuseToOpen) throw IllegalStateException("service absent")
-        val o = Opened(onDevice, to); opened.add(o)
+        val o = Opened(way, to); opened.add(o)
         return object : Ear.Engine {
             override fun listen(lang: String) { o.listens++ }
             override fun close() { o.closed = true }
@@ -88,8 +91,8 @@ class ListenerTest {
         val ear = FakeEar(); val l = listener(ear)
         l.start("en-US")
         ear.pass(4000); ear.pass(6000 + 250)
-        assertEquals(listOf(true, true, false), ear.opened.map { it.onDevice })
-        ear.pass(300); ear.last.to.alive(); ear.pass(3000); ear.last.to.words("hangman hangman", true)
+        assertEquals(listOf(EMBEDDED, EMBEDDED, OFFLINE), ear.opened.map { it.way })
+        ear.pass(300); ear.last.to.alive(); ear.pass(3000); ear.last.to.words("the river knows", true)
         ear.pass(60); assertEquals(3, ear.opened.size); assertEquals(2, ear.last.listens)
         // chanson suivante dans la même langue : directement le moteur qui marche
         l.stop(); l.start("en-US")
@@ -97,6 +100,54 @@ class ListenerTest {
         // une autre langue retente l'embarqué
         l.stop(); l.start("fr-FR")
         assertTrue(ear.last.onDevice)
+    }
+
+    @Test fun `langue absente de la mémoire du téléphone, il refuse aussitôt et on passe par internet`() {
+        // un téléphone d'avant Android 13 : pas de reconnaissance embarquée, et son service n'a que l'anglais en mémoire
+        val ear = FakeEar(embedded = false); val l = listener(ear)
+        l.start("fr-FR")
+        assertEquals(OFFLINE, ear.last.way)
+        ear.pass(10); ear.last.to.error(Listener.NO_MATCH)
+        ear.pass(120); assertEquals(OFFLINE, ear.last.way)
+        ear.pass(10); ear.last.to.error(Listener.NO_MATCH)
+        ear.pass(250)
+        assertEquals(ONLINE, ear.last.way); assertEquals(1, ear.last.listens)
+        ear.pass(300); ear.last.to.alive()
+        assertEquals(ON, states.last())
+        ear.pass(2000); ear.last.to.words("le fleuve connaît le chemin", true); ear.pass(60)
+        assertEquals(ONLINE, ear.last.way); assertEquals(2, ear.last.listens)
+        // la chanson suivante dans cette langue passe tout de suite par internet
+        l.stop(); l.start("fr-FR")
+        assertEquals(ONLINE, ear.last.way)
+        // une autre langue retente d'abord sans internet
+        l.stop(); l.start("en-US")
+        assertEquals(OFFLINE, ear.last.way)
+    }
+
+    @Test fun `un téléphone récent sans la langue, ni embarquée ni en mémoire, finit par écouter par internet`() {
+        val ear = FakeEar(); val l = listener(ear)
+        l.start("it-IT")
+        ear.pass(5); ear.last.to.error(Listener.LANG_UNAVAILABLE)
+        ear.pass(120); assertEquals(OFFLINE, ear.last.way)
+        ear.pass(5); ear.last.to.error(Listener.NO_MATCH)
+        ear.pass(250)
+        assertEquals(listOf(EMBEDDED, OFFLINE, ONLINE), ear.opened.map { it.way })
+        ear.pass(300); ear.last.to.alive()
+        assertEquals(ON, states.last())
+    }
+
+    @Test fun `sans réseau non plus, les façons d'écouter sont essayées tour à tour`() {
+        val ear = FakeEar(embedded = false); val l = listener(ear)
+        l.start("fr-FR")
+        val ways = mutableListOf<Ear.Way>()
+        repeat(8) {
+            ways.add(ear.last.way)
+            val n = ear.opened.sumOf { it.listens }
+            ear.pass(5); ear.last.to.error(if (ear.last.way == ONLINE) Listener.NETWORK else Listener.NO_MATCH)
+            while (ear.opened.sumOf { it.listens } == n) ear.pass(10)
+        }
+        assertEquals(listOf(OFFLINE, OFFLINE, ONLINE, ONLINE, OFFLINE, OFFLINE, ONLINE, ONLINE), ways)
+        assertEquals(STARTING, states.last())
     }
 
     @Test fun `un moteur qui ne prévient jamais qu'il écoute finit par être laissé tranquille`() {

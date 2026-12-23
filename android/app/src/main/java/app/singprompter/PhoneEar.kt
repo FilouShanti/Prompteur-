@@ -11,6 +11,7 @@ import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 
 /** L'oreille du vrai téléphone : son service de reconnaissance vocale, ses minuteurs et son volume. */
 class PhoneEar(private val ctx: Context) : Ear {
@@ -23,12 +24,12 @@ class PhoneEar(private val ctx: Context) : Ear {
         for (s in STREAMS) if (prefs.getBoolean("muted$s", false)) unmute(s)
     }
 
-    override fun has(onDevice: Boolean): Boolean = try {
-        if (onDevice) Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx) else SpeechRecognizer.isRecognitionAvailable(ctx)
+    override fun has(way: Ear.Way): Boolean = try {
+        if (way == Ear.Way.EMBEDDED) Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx) else SpeechRecognizer.isRecognitionAvailable(ctx)
     } catch (_: Exception) { false }
 
-    override fun open(onDevice: Boolean, to: Ear.Events): Ear.Engine {
-        val r = if (onDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx) else SpeechRecognizer.createSpeechRecognizer(ctx)
+    override fun open(way: Ear.Way, to: Ear.Events): Ear.Engine {
+        val r = if (way == Ear.Way.EMBEDDED && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx) else SpeechRecognizer.createSpeechRecognizer(ctx)
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) = to.alive()
             override fun onBeginningOfSpeech() = to.alive()
@@ -36,12 +37,12 @@ class PhoneEar(private val ctx: Context) : Ear {
             override fun onPartialResults(b: Bundle?) = to.words(text(b), false)
             override fun onResults(b: Bundle?) = to.words(text(b), true)
             override fun onEndOfSpeech() = to.endOfSpeech()
-            override fun onError(error: Int) = to.error(error)
+            override fun onError(error: Int) { Log.i(TAG, "écoute $way : erreur $error"); to.error(error) }
             override fun onBufferReceived(b: ByteArray?) {}
             override fun onEvent(t: Int, p: Bundle?) {}
         })
         return object : Ear.Engine {
-            override fun listen(lang: String) = r.startListening(request(lang))
+            override fun listen(lang: String) { Log.i(TAG, "écoute $way en $lang"); r.startListening(request(lang, offline = way != Ear.Way.ONLINE)) }
             override fun close() {
                 try { r.cancel() } catch (_: Exception) {}
                 try { r.destroy() } catch (_: Exception) {}
@@ -51,12 +52,15 @@ class PhoneEar(private val ctx: Context) : Ear {
 
     private fun text(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
 
-    /** Dictée longue, résultats au fil de l'eau, sans internet si le téléphone a la langue. */
-    private fun request(lang: String) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+    /**
+     * Dictée longue, résultats au fil de l'eau. [offline] : on demande au service de se passer d'internet. Certains
+     * refusent alors net une langue qu'ils n'ont pas en mémoire, au lieu de passer par internet : d'où [Ear.Way.ONLINE].
+     */
+    private fun request(lang: String, offline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        if (offline) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 8000L)
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 8000L)
@@ -95,5 +99,9 @@ class PhoneEar(private val ctx: Context) : Ear {
         prefs.edit().putBoolean("muted$stream", false).apply()
     }
 
-    private companion object { val STREAMS = intArrayOf(AudioManager.STREAM_SYSTEM, AudioManager.STREAM_MUSIC) }
+    private companion object {
+        val STREAMS = intArrayOf(AudioManager.STREAM_SYSTEM, AudioManager.STREAM_MUSIC)
+        /** Dans le journal du téléphone : la façon d'écouter, la langue et les refus du service. Jamais ce qui est chanté. */
+        const val TAG = "SingerPrompter"
+    }
 }

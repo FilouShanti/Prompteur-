@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Fabrique les voix d'essai (assets/voix-<langue>.ogg et .txt) : les paroles d'une chanson inventée, dites vers après
 # vers par une voix de synthèse, avec un silence entre les vers. VoixTest les fait entendre à l'appli.
-# À relancer avec « python3 voix.py » quand on change un texte. Il faut pico2wave (paquet libttspico-utils) et ffmpeg.
+# À relancer avec « python3 voix.py » quand on change un texte. Il faut pico2wave (paquet libttspico-utils), espeak-ng
+# et ffmpeg.
 import os, subprocess, tempfile, wave
 
 SONGS = {
@@ -23,7 +24,45 @@ Ramène-moi chez moi ce soir
 Le fleuve connaît le chemin
 Ramène-moi chez moi ce soir
 Les étoiles guideront ma main""",
+    'es-ES': """La mañana llega sobre el río
+La luz baila encima del agua
+Remo despacio contra la corriente
+Y el pueblo despierta poco a poco
+
+Llévame a casa esta noche
+El río conoce el camino
+Llévame a casa esta noche
+Las estrellas guiarán mi mano""",
+    'de-DE': """Der Morgen kommt über den Fluss
+Das Licht tanzt auf dem Wasser
+Ich rudere langsam gegen den Strom
+Und das Dorf wacht langsam auf
+
+Bring mich heute Abend nach Hause
+Der Fluss kennt den Weg
+Bring mich heute Abend nach Hause
+Die Sterne führen meine Hand""",
+    'it-IT': """Il mattino arriva sopra il fiume
+La luce danza sopra l'acqua
+Remo piano contro la corrente
+E il paese si sveglia piano piano
+
+Portami a casa stasera
+Il fiume conosce la strada
+Portami a casa stasera
+Le stelle guideranno la mia mano""",
+    'pt-BR': """A manhã chega sobre o rio
+A luz dança em cima da água
+Eu remo devagar contra a corrente
+E a vila acorda pouco a pouco
+
+Me leva para casa esta noite
+O rio conhece o caminho
+Me leva para casa esta noite
+As estrelas vão guiar a minha mão""",
 }
+# pico2wave ne parle pas toutes les langues : pour les autres, la voix plus rêche d'espeak-ng
+ESPEAK = {'pt-BR': 'pt-br'}
 RATE = 16000
 
 
@@ -40,7 +79,13 @@ for lang, text in SONGS.items():
             continue
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
             tmp = f.name
-        subprocess.run(['pico2wave', '-l', lang, '-w', tmp, line], check=True)
+        if lang in ESPEAK:
+            raw = tmp + '.raw.wav'
+            subprocess.run(['espeak-ng', '-v', ESPEAK[lang], '-s', '135', '-w', raw, line], check=True)
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-ar', str(RATE), '-ac', '1', '-c:a', 'pcm_s16le', tmp], check=True)
+            os.remove(raw)
+        else:
+            subprocess.run(['pico2wave', '-l', lang, '-w', tmp, line], check=True)
         with wave.open(tmp) as w:
             assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (RATE, 1, 2)
             pcm += w.readframes(w.getnframes())
