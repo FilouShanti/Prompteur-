@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -81,6 +82,8 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -156,6 +159,9 @@ class MainActivity : ComponentActivity() {
         billing = Billing(this).also { it.connect() }
         if (savedInstanceState != null) restore(savedInstanceState) else handleShare(intent)
         setContent { App() }
+        // Android 8 donne d'office la main au premier champ de l'écran, au lancement et chaque fois qu'un champ se ferme :
+        // le clavier s'ouvrait tout seul sur la recherche. On lui offre le fond de la fenêtre à la place.
+        if (Build.VERSION.SDK_INT < 28) findViewById<ViewGroup>(android.R.id.content)?.apply { isFocusableInTouchMode = true; descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS }
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleShare(intent) }
@@ -193,7 +199,8 @@ class MainActivity : ComponentActivity() {
 
     @Suppress("DEPRECATION")
     private fun handleShare(i: Intent?) {
-        if (i == null) return
+        // rouverte depuis les applis récentes, l'appli reçoit de nouveau le partage qui l'avait lancée : on ne le reprend pas
+        if (i == null || i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val got = mutableListOf<Input>()
         fun uri(u: Uri?) { if (u != null) got.add(Input.Img(u)) }
         when (i.action) {
@@ -212,7 +219,6 @@ class MainActivity : ComponentActivity() {
         got.forEach { if (it is Input.Txt && pasteText.isBlank()) pasteText = it.text else inputs.add(it) }
         listener.stop()
         screen = Screen.ADD
-        i.action = null
     }
 
     /** Affiche une chanson à l'écran de chant, au début ou, avec [resume], au vers où on en était. */
@@ -284,8 +290,8 @@ class MainActivity : ComponentActivity() {
         val list = rememberLazyListState()
         // le champ du nouveau dossier s'ouvre en haut de la liste : on l'y amène, même si elle était déroulée plus bas
         LaunchedEffect(editing) { if (editing == "new") list.scrollToItem(0) }
-        // imePadding : la liste s'arrête au-dessus du clavier, le nom qu'on est en train de taper reste visible
-        Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+        // la liste s'arrête au-dessus du clavier (le nom qu'on est en train de taper reste visible) et à côté de l'encoche de la caméra
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             // logo
             Row(Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Logo(30.dp)
@@ -314,7 +320,7 @@ class MainActivity : ComponentActivity() {
                     BasicText(store.folders.firstOrNull { it.id == id }?.name ?: "", style = TextStyle(color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Box(Modifier.weight(1f)) {
+            BoxWithConstraints(Modifier.weight(1f)) {
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 120.dp)) {
                     if (editing == "new") item(key = "new") { NameRow("") { n -> if (n.isNotBlank()) store.addFolder(n.trim(), here); editing = null } }
                     items(folders, key = { "f" + it.id }) { f ->
@@ -337,7 +343,8 @@ class MainActivity : ComponentActivity() {
                 }
                 if (folders.isEmpty() && songs.isEmpty() && editing == null)
                     Box(Modifier.fillMaxSize().alpha(.25f), contentAlignment = Alignment.Center) { Logo(110.dp, big = true) }
-                Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Acc)
+                // le bouton + s'efface quand il gênerait : sur les actions de la ligne choisie, ou quand le clavier ne laisse presque rien
+                if (sel == null && maxHeight >= 150.dp) Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Acc)
                     .clickable { inputs.clear(); pasteText = ""; screen = Screen.ADD }.semantics { contentDescription = addLabel }, contentAlignment = Alignment.Center) {
                     Ico(Icons.plus, Color(0xFF111111), 32.dp)
                 }
@@ -383,7 +390,7 @@ class MainActivity : ComponentActivity() {
             walk(null, 0); out
         }
         fun pick(id: String?) { moving?.let { store.moveSong(it, id) }; moving = null; screen = Screen.LIB }
-        Column(Modifier.fillMaxSize().systemBarsPadding()) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.padding(8.dp)) { IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { moving = null; screen = Screen.LIB } }
             LazyColumn {
                 item { MoveRow(Icons.home, "", 0) { pick(null) } }
@@ -429,11 +436,11 @@ class MainActivity : ComponentActivity() {
                     // ce qui est tapé ou collé reste tel quel ; ce qui est lu sur des captures est nettoyé
                     val typed = texts.flatMapIndexed { i, t -> (if (i > 0) listOf("") else emptyList()) + Lyrics.typedLines(t) }
                     val shots = imgs.map { Ocr.read(ctx, it.uri) }
-                    val top = shots.firstOrNull()?.let { Ocr.topLines(it.raw) } ?: emptyList()
+                    val top = shots.firstOrNull()?.let { Ocr.topLines(it) } ?: emptyList()
                     fun lines(title: String = "", artist: String = "") =
                         typed + (if (typed.isNotEmpty() && shots.isNotEmpty()) listOf("") else emptyList()) + Lyrics.fromShots(shots.map { it.lines }, title, artist)
                     // la chanson est-elle connue ? Sa version officielle donne le titre, l'artiste et les couplets
-                    val found = Online.find(lines().filter { it.isNotBlank() }, shots.firstOrNull()?.let { Ocr.titleHints(it.raw) } ?: emptyList())
+                    val found = Online.find(lines().filter { it.isNotBlank() }, shots.firstOrNull()?.let { Ocr.titleHints(it) } ?: emptyList())
                     val all = lines(found?.title ?: "", found?.artist ?: "")
                     val sure = found?.takeIf { it.score >= Online.SURE }
                     val flat = all.filter { it.isNotBlank() }
@@ -457,14 +464,14 @@ class MainActivity : ComponentActivity() {
         }
         val lyricsLabel = stringResource(R.string.lyrics)
         val removeLabel = stringResource(R.string.remove)
-        Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { inputs.clear(); pasteText = ""; screen = Screen.LIB }
                 if (busy) Spinner() else IconBtn(Icons.ok, stringResource(R.string.done), Color(0xFF111111), Acc) { process() }
             }
             BasicTextField(pasteText, { pasteText = it }, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).focusRequester(fr)
                 .semantics { contentDescription = lyricsLabel }.alpha(if (busy) .35f else 1f),
-                enabled = !busy, textStyle = TextStyle(color = Ink, fontSize = 18.sp, fontFamily = Atkinson, lineHeight = 27.sp), cursorBrush = SolidColor(Acc))
+                enabled = !busy, textStyle = TextStyle(color = Ink, fontSize = 18.sp, fontFamily = Atkinson, lineHeight = 27.sp, textDirection = TextDirection.Content), cursorBrush = SolidColor(Acc))
             if (inputs.isNotEmpty()) LazyRow(Modifier.padding(start = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(inputs) { i, x ->
                     Box(Modifier.size(80.dp, 104.dp)) {
@@ -512,7 +519,8 @@ class MainActivity : ComponentActivity() {
         val live = mic != Listener.State.OFF
         LaunchedEffect(live) { while (live) { delay(10_000); billing.addTrial(10_000) } }
 
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // téléphone couché : ni paroles ni boutons sous les touches du téléphone ou l'encoche de la caméra
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
             val density = LocalDensity.current
             val mh = maxHeight
             val mw = maxWidth
@@ -557,7 +565,9 @@ class MainActivity : ComponentActivity() {
                     BasicText(ln.text, Modifier.fillMaxWidth().alpha(a)
                         .onGloballyPositioned { ys[i] = it.positionInParent().y.toInt(); if (i == lines.lastIndex) laid = true }
                         .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() },
-                        style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
+                        // l'arabe et l'hébreu s'alignent à droite ; une ligne qui déborde quand même se replie en morceaux égaux
+                        style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson,
+                            textDirection = TextDirection.Content, lineBreak = LineBreak.Heading))
                 }
                 Spacer(Modifier.height(mh * 0.62f))
             }
@@ -592,7 +602,7 @@ class MainActivity : ComponentActivity() {
     fun EditScreen(song: Song, onClose: (Song) -> Unit) {
         var v by rememberSaveable(song.id, saver = TextSaver) { mutableStateOf(song.sections.joinToString("\n\n") { it.joinToString("\n") }) }
         val lyricsLabel = stringResource(R.string.lyrics)
-        Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { onClose(song) }
                 IconBtn(Icons.ok, stringResource(R.string.save), Color(0xFF111111), Acc) {
@@ -604,7 +614,7 @@ class MainActivity : ComponentActivity() {
             }
             BasicTextField(v, { v = it }, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 8.dp)
                 .semantics { contentDescription = lyricsLabel },
-                textStyle = TextStyle(color = Ink, fontSize = 19.sp, fontFamily = Atkinson, lineHeight = 29.sp), cursorBrush = SolidColor(Acc))
+                textStyle = TextStyle(color = Ink, fontSize = 19.sp, fontFamily = Atkinson, lineHeight = 29.sp, textDirection = TextDirection.Content), cursorBrush = SolidColor(Acc))
         }
     }
 
@@ -614,7 +624,7 @@ class MainActivity : ComponentActivity() {
         // le réseau manquait peut-être au lancement : on redemande le prix et les achats déjà faits
         LaunchedEffect(Unit) { billing.refresh() }
         LaunchedEffect(billing.unlocked) { if (billing.unlocked) onUnlocked() }
-        Box(Modifier.fillMaxSize().systemBarsPadding()) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             IconBtn(Icons.close, stringResource(R.string.close), Ink, modifier = Modifier.padding(8.dp)) { screen = Screen.LIB }
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Logo(120.dp, big = true)

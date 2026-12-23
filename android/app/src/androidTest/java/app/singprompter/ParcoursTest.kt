@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
@@ -90,10 +91,12 @@ class ParcoursTest {
     @Test fun coller_des_paroles_chanter_corriger() {
         val app = open()
         onLibrary()
-        Phone.shot("01-premier-lancement")
+        ui.waitForIdle()
+        assertFalse("au lancement aucun champ n'a la main : le clavier ne s'ouvre pas tout seul", ui.has(NAME_FIELD))
+        ui.shot("01-premier-lancement")
         ui.button(R.string.add_song).performClick()
         ui.button(R.string.lyrics).performTextInput(SONG)
-        Phone.shot("02-paroles-collees")
+        ui.shot("02-paroles-collees")
         ui.button(R.string.done).performClick()
         onPlayScreen()
 
@@ -103,7 +106,7 @@ class ParcoursTest {
         assertEquals("les couplets tapés sont gardés", 4, song.sections.size)
         assertEquals(TITLE, song.title)
         assertEquals("l'anglais est reconnu", "en", song.lang.take(2))
-        Phone.shot("03-chant")
+        ui.shot("03-chant")
 
         // l'écoute : selon le téléphone elle marche, n'existe pas, ou échoue ; dans tous les cas l'appli tient debout
         Thread.sleep(4000)
@@ -116,7 +119,7 @@ class ParcoursTest {
         ui.waitForIdle()
         val place = app.read { it.place }
         assertEquals("le vers touché est retenu", 4, place)
-        Phone.shot("04-chant-apres-un-toucher")
+        ui.shot("04-chant-apres-un-toucher")
 
         // corriger les paroles : un mot changé, un couplet coupé en deux
         ui.button(R.string.edit_lyrics).performClick()
@@ -124,19 +127,19 @@ class ParcoursTest {
         assertEquals(SONG, field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text)
         val edited = SONG.replace("The valley wakes up slowly", "The valley wakes, and so do I").replace("Carry me home tonight\nOh, carry me home\nThe river knows the way\n\nEvening", "Carry me home tonight\n\nOh, carry me home\nThe river knows the way\n\nEvening")
         field.performTextReplacement(edited)
-        Phone.shot("05-correction")
+        ui.shot("05-correction")
         ui.button(R.string.save).performClick()
         onPlayScreen()
         assertEquals(wordsOf(edited), ui.lines().flatMap { wordsOf(it) })
         assertEquals(5, app.read { it.current!!.sections.size })
         assertEquals(Song.EDITED, app.read { it.current!!.fmt })
         assertEquals("on revient au vers où l'on était", place, app.read { it.place })
-        Phone.shot("06-apres-correction")
+        ui.shot("06-apres-correction")
 
         // retour : la chanson est dans la bibliothèque, et elle y est encore après avoir fermé l'appli
         ui.button(R.string.back).performClick()
         ui.text(TITLE)
-        Phone.shot("07-bibliotheque")
+        ui.shot("07-bibliotheque")
         app.close()
         open()
         ui.text(TITLE).performClick()
@@ -167,18 +170,23 @@ class ParcoursTest {
         ui.await("le champ du nom", NAME_FIELD).performTextInput("Concert")
         ui.onNode(NAME_FIELD).performImeAction()
         ui.text("Concert")
+        ui.waitForIdle()
+        assertFalse("le dossier nommé, le clavier se referme : aucun champ ne reprend la main", ui.has(NAME_FIELD))
 
-        // appui long sur une chanson : la ranger dans le dossier
+        // appui long sur une chanson : ses actions apparaissent, et le bouton + s'efface pour ne pas les recouvrir
         ui.text("Black is the colour").performTouchInput { longClick() }
-        Phone.shot("10-appui-long")
+        ui.button(R.string.move)
+        assertFalse("le bouton + ne recouvre pas les actions", ui.has(label(R.string.add_song)))
+        ui.shot("10-appui-long")
         ui.button(R.string.move).performClick()
-        Phone.shot("11-choisir-un-dossier")
+        ui.button(R.string.cancel)
+        ui.shot("11-choisir-un-dossier")
         ui.text("Concert").performClick()
         onLibrary()
         ui.awaitGone("la chanson rangée", hasText("Black is the colour"))
         ui.text("Concert").performClick()
         ui.text("Black is the colour")
-        Phone.shot("12-dans-le-dossier")
+        ui.shot("12-dans-le-dossier")
         ui.text("Concert").performClick() // toucher le dossier ouvert : on remonte
         ui.text(TITLE)
 
@@ -193,7 +201,7 @@ class ParcoursTest {
         ui.button(R.string.search).performTextInput("BLACK")
         ui.text("Black is the colour")
         assertFalse(ui.has(hasText(TITLE)))
-        Phone.shot("13-recherche")
+        ui.shot("13-recherche")
         ui.button(R.string.clear).performClick()
         ui.text(TITLE)
 
@@ -236,7 +244,13 @@ class ParcoursTest {
         onPlayScreen()
         assertEquals(wordsOf(SONG), ui.lines().flatMap { wordsOf(it) })
         assertEquals("même vers après la rotation", place, app.read { it.place })
-        Phone.shot("20-chant-en-paysage")
+        // téléphone couché : ni bouton ni parole sous les touches du téléphone ou l'encoche de la caméra
+        val (left, _, right, _) = app.read { it.reserved() }
+        val width = ui.onRoot().fetchSemanticsNode().size.width
+        Phone.note("paysage : écran de $width px, réservé à gauche=$left px, à droite=$right px")
+        val onScreen = listOf(R.string.back, R.string.edit_lyrics).map { ui.button(it).fetchSemanticsNode().boundsInRoot } + ui.onAllNodes(LINE)[9].fetchSemanticsNode().boundsInRoot
+        for (b in onScreen) assertTrue("rien sous les bords réservés par le téléphone : $b", b.left >= left && b.right <= width - right)
+        ui.shot("20-chant-en-paysage")
         Phone.device.setOrientationNatural()
         Thread.sleep(2500)
         onPlayScreen()
@@ -294,20 +308,21 @@ class ParcoursTest {
         onLibrary()
         app.onActivity { a -> a.inputs.clear(); shots.forEach { a.inputs.add(Input.Img(it)) }; a.pasteText = ""; a.screen = Screen.ADD }
         ui.button(R.string.done)
-        Thread.sleep(1500) // les vignettes
-        Phone.shot("30-captures-choisies")
+        Thread.sleep(2500) // les vignettes
+        ui.shot("30-captures-choisies")
         val t0 = System.currentTimeMillis()
         ui.button(R.string.done).performClick()
         onPlayScreen(90_000)
         val song = app.read { it.current!! }
         Phone.note("captures lues en ${(System.currentTimeMillis() - t0) / 1000} s : titre=« ${song.title} », artiste=« ${song.artist} », ${song.sections.size} couplets")
         Phone.note(song.sections.joinToString("\n\n") { it.joinToString("\n") })
-        Phone.shot("31-chanson-lue")
+        ui.shot("31-chanson-lue")
 
         val got = song.sections.flatten().map { Lyrics.norm(it) }
         val want = SONG.lines().filter { it.isNotBlank() }.map { Lyrics.norm(it) }
-        assertEquals("le titre vient du haut de la capture", "Carry Me Home", song.title)
-        assertEquals("The River Band", song.artist)
+        // (à une lettre près : la lecture d'image du téléphone n'est pas parfaite sur ce titre en gras)
+        assertTrue("le titre vient du haut de la capture : « ${song.title} »", Lyrics.same("Carry Me Home", song.title))
+        assertTrue("l'artiste aussi : « ${song.artist} »", Lyrics.same("The River Band", song.artist))
         // ni l'heure, ni les onglets, ni l'en-tête dans les paroles
         for (junk in listOf("12 13", "12 14", "up next", "related", "lyrics", "river band"))
             assertFalse("« $junk » ne fait pas partie des paroles : $got", got.any { junk in it })
@@ -327,7 +342,7 @@ class ParcoursTest {
         ui.text(TITLE).performClick()
         ui.button(R.string.close)
         assertFalse("la chanson ne s'ouvre pas", ui.has(label(R.string.edit_lyrics)))
-        Phone.shot("40-achat")
+        ui.shot("40-achat")
         // sans Google Play ou sans réseau, toucher le prix ne fait rien de mal
         ui.text("…").performClick()
         Thread.sleep(1500)
@@ -388,7 +403,7 @@ class ParcoursTest {
             ui.waitForIdle()
             val jump = System.currentTimeMillis() - t0
             Phone.note("texte de $n lignes : ouvert en $opening ms, saut à la fin en $jump ms")
-            if (n == 1500) Phone.shot("50-fin-d-un-tres-long-texte")
+            if (n == 1500) ui.shot("50-fin-d-un-tres-long-texte")
             assertTrue("ouverture en $opening ms", opening < 60_000)
             app.close()
         }

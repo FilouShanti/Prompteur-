@@ -40,21 +40,41 @@ object Lyrics {
     const val MAX = 30
     private val cutRe = Regex("[,;:!?)]\\s|\\s(?:et|mais|ou|que|qui|quand|comme|and|but|or|when|that|cause|'cause|y|pero|e|ma|und|aber)\\s|\\s[-–]\\s", RegexOption.IGNORE_CASE)
 
+    /** Idéogrammes, kanas, syllabes coréennes : des signes presque deux fois plus larges qu'une lettre latine. */
+    private fun wide(c: Char) = c.code.let { it in 0x1100..0x115F || it in 0x2E80..0xA4CF || it in 0xAC00..0xD7A3 || it in 0xF900..0xFAFF || it in 0xFE30..0xFE4F || it in 0xFF00..0xFF60 || it in 0xFFE0..0xFFE6 }
+
+    /**
+     * Place que prend une ligne à l'écran, comptée en lettres latines ordinaires : un signe chinois, japonais ou
+     * coréen en vaut presque deux, et une ligne écrite tout en capitales prend un quart de place en plus.
+     */
+    fun width(line: String): Int {
+        var w = 0.0; var upper = 0; var lower = 0
+        for (c in line) {
+            w += if (wide(c)) 1.8 else 1.0
+            if (c.isUpperCase()) upper++ else if (c.isLowerCase()) lower++
+        }
+        if (upper >= 4 && upper > lower * 2) w *= 1.25
+        return Math.ceil(w).toInt()
+    }
+
+    /** Peut-on couper à cet espace ? Pas juste après un guillemet ouvrant ni juste avant une ponctuation (« reviens », déjà ?). */
+    private fun cuttable(t: String, i: Int) = i > 0 && i < t.length - 1 && t[i] == ' ' && t[i - 1] !in "«([{¿¡“‘„" && t[i + 1] !in "»)]}?!:;,.…”’"
+
     /** Coupe une ligne trop longue pour l'écran, aux pauses naturelles du chant. */
     fun splitLine(line: String, max: Int = MAX): List<String> {
         val t = line.trim()
-        if (t.length <= max) return listOf(t)
+        if (width(t) <= max) return listOf(t)
         val mid = t.length / 2.0
         var cut = -1
         var best = Double.MAX_VALUE
         for (m in cutRe.findAll(t)) {
             val at = if (m.value.trim().firstOrNull()?.let { it in ",;:!?)" } == true) m.range.first + 1 else m.range.first
             val d = Math.abs(at - mid)
-            if (d < best && at > 8 && t.length - at > 8) { best = d; cut = at }
+            if (d < best && at > 8 && t.length - at > 8 && cuttable(t, at)) { best = d; cut = at }
         }
         if (cut < 0 || best > t.length * 0.3) {
-            cut = t.lastIndexOf(' ', (mid + 4).toInt())
-            if (cut < 8) cut = t.indexOf(' ', mid.toInt())
+            cut = (minOf((mid + 4).toInt(), t.length - 1) downTo 8).firstOrNull { cuttable(t, it) }
+                ?: (mid.toInt() until t.length).firstOrNull { cuttable(t, it) } ?: -1
         }
         if (cut <= 0 || cut >= t.length) return listOf(t)
         return splitLine(t.substring(0, cut), max) + splitLine(t.substring(cut), max)
@@ -246,6 +266,17 @@ object Lyrics {
     private val junkChars = Regex("[|_~«»•·]")
     /** Libellés des applis de musique (onglets, crédits des paroles), comparés en minuscules. */
     private val uiLabel = Regex("^(?:(?:paroles|lyrics|à suivre|up next|connexe|related|suivant|traduire|translate)\\s*)+$|^source\\s*:|^paroles de |musixmatch|lyricfind")
+    private val tabLabel = Regex("[àa] suivre|up next|paroles|lyrics|similaires?|connexes?|related")
+
+    /**
+     * La rangée d'onglets d'une appli de musique (« À SUIVRE  PAROLES  SIMILAIRES ») : au moins deux libellés
+     * différents et rien d'autre. Ce qui est au-dessus est l'en-tête (titre, artiste), les paroles sont en dessous.
+     */
+    fun tabBar(line: String): Boolean {
+        val l = line.replace(junkChars, " ").replace(spaces, " ").trim().lowercase()
+        return tabLabel.findAll(l).map { it.value }.toSet().size >= 2 && tabLabel.replace(l, "").isBlank()
+    }
+
     /** Heure ou batterie de la barre d'état. */
     private val statusBar = Regex("^\\d{1,2}[:h]\\d{2}(?!\\d)|\\d ?%")
     private val letters = Regex("\\p{L}{2}")

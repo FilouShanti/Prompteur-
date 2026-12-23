@@ -1,6 +1,8 @@
 package app.singprompter
 
 import android.Manifest
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -15,6 +17,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,6 +67,9 @@ class VisiteTest {
         Kâtibimin setresi uzun, eteği çamur
     """.trimIndent()
 
+    /** Ce qui cloche en chemin : on le note et on continue la visite, pour avoir quand même toutes les photos. */
+    private val problems = mutableListOf<String>()
+
     private val longTitle = "Une très longue chanson dont le titre ne tient vraiment pas sur une seule ligne"
 
     /** Une ligne de la bibliothèque, qu'on fait venir à l'écran si la liste est plus longue que lui. */
@@ -89,46 +95,51 @@ class VisiteTest {
         ActivityScenario.launch(MainActivity::class.java).use { app ->
             // la bibliothèque
             ui.await("la bibliothèque", label(R.string.add_song))
-            Phone.shot("01-bibliotheque")
+            ui.shot("01-bibliotheque")
             row(TITLE).performTouchInput { longClick() }
-            Phone.shot("02-appui-long")
+            ui.shot("02-appui-long")
             row(TITLE).performClick()
             ui.button(R.string.new_folder).performClick()
             ui.await("le champ du nom", NAME_FIELD).performTextInput("Tournée d'été")
-            Phone.shot("03-nouveau-dossier")
+            ui.shot("03-nouveau-dossier")
+            val typed = ui.onNode(NAME_FIELD).fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text
             ui.onNode(NAME_FIELD).performImeAction()
+            ui.waitForIdle()
+            if (!ui.has(hasText("Tournée d'été"))) problems.add("le dossier « Tournée d'été » n'a pas été créé (texte dans le champ avant de valider : « $typed »)")
             row("Concert du samedi").performClick()
             ui.text("Калинка")
-            Phone.shot("04-dans-un-dossier")
+            ui.shot("04-dans-un-dossier")
             Phone.device.pressBack() // le bouton retour du téléphone remonte d'un dossier
             if (!ui.has(hasText("Répétitions"))) Phone.device.pressBack() // (le premier appui n'a fait que fermer le clavier)
             ui.text("Répétitions")
             ui.button(R.string.search).performTextInput("chanson")
             ui.text(longTitle)
-            Phone.shot("05-recherche")
+            ui.shot("05-recherche")
             ui.button(R.string.clear).performClick()
 
-            // ajouter une chanson
+            // ajouter une chanson (sur un très petit écran le clavier ne laisse pas de place au bouton + : on le referme d'abord)
+            ui.waitForIdle()
+            if (!ui.has(label(R.string.add_song))) Phone.device.pressBack()
             ui.button(R.string.add_song).performClick()
             ui.button(R.string.lyrics).performTextInput(SONG)
-            Phone.shot("06-ajout-clavier-ouvert")
+            ui.shot("06-ajout-clavier-ouvert")
             ui.button(R.string.cancel).performClick()
 
             // chanter
             row(TITLE).performClick()
             onPlayScreen()
-            Phone.shot("07-chant-debut")
+            ui.shot("07-chant-debut")
             ui.tapLine(6); ui.waitForIdle()
-            Phone.shot("08-chant-milieu")
+            ui.shot("08-chant-milieu")
             Phone.device.setOrientationLeft()
             Thread.sleep(2500)
             onPlayScreen()
-            Phone.shot("09-chant-paysage")
+            ui.shot("09-chant-paysage")
             Phone.device.setOrientationNatural()
             Thread.sleep(2500)
             ui.button(R.string.edit_lyrics).performClick()
             ui.button(R.string.save)
-            Phone.shot("10-correction")
+            ui.shot("10-correction")
             ui.button(R.string.cancel).performClick()
             onPlayScreen()
             ui.button(R.string.back).performClick()
@@ -136,25 +147,28 @@ class VisiteTest {
             // d'autres écritures, de longues lignes
             row("Chansons du monde").performClick()
             onPlayScreen()
-            Phone.shot("11-ecritures-du-monde-debut")
+            ui.shot("11-ecritures-du-monde-debut")
             ui.tapLine(ui.lines().size * 2 / 3); ui.waitForIdle()
-            Phone.shot("12-ecritures-du-monde-suite")
+            ui.shot("12-ecritures-du-monde-suite")
             ui.button(R.string.back).performClick()
             row(longTitle).performClick()
             onPlayScreen()
-            Phone.shot("13-francais-longues-lignes")
+            ui.shot("13-francais-longues-lignes")
             ui.button(R.string.back).performClick()
 
             // ranger, acheter
             row(TITLE).performTouchInput { longClick() }
             ui.button(R.string.move).performClick()
             ui.button(R.string.cancel)
-            Phone.shot("14-ranger-dans-un-dossier")
+            if (ui.has(label(R.string.lyrics))) problems.add("toucher « ranger » a ouvert l'écran d'ajout : le bouton + recouvrait les actions de la chanson")
+            ui.shot("14-ranger-dans-un-dossier")
             ui.button(R.string.cancel).performClick()
             ui.await("la bibliothèque", label(R.string.add_song))
             app.onActivity { it.screen = Screen.PAY }
             ui.button(R.string.close)
-            Phone.shot("15-achat")
+            ui.shot("15-achat")
         }
+        problems.forEach { Phone.note("PROBLÈME : $it") }
+        assertTrue(problems.joinToString(" ; "), problems.isEmpty())
     }
 }

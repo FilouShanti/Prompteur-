@@ -45,7 +45,7 @@ class MicroTest {
                 assertFalse("pas de bouton d'écoute", ui.has(label(R.string.listen)) || ui.has(label(R.string.pause)))
                 ui.tapLine(3); ui.waitForIdle()
                 assertEquals(wordsOf(SONG), ui.lines().flatMap { wordsOf(it) })
-                Phone.shot("60-sans-reconnaissance-vocale")
+                ui.shot("60-sans-reconnaissance-vocale")
                 return
             }
 
@@ -53,13 +53,16 @@ class MicroTest {
             assertNotNull("Android demande l'accès au micro à la première chanson", no)
             Phone.shot("60-demande-du-micro")
             no.click()
+            Phone.note("micro : refus touché")
             ui.await("le bouton d'écoute, à l'arrêt", label(R.string.listen))
+            Phone.note("micro : refusé, la chanson est affichée, bouton d'écoute à l'arrêt")
 
             // la chanson reste utilisable à la main, et toucher une ligne ne redemande rien
             ui.tapLine(3); ui.waitForIdle()
             assertNull("toucher une ligne ne redemande pas le micro", Phone.device.wait(Until.findObject(anyButton), 2500))
             assertEquals(wordsOf(SONG), ui.lines().flatMap { wordsOf(it) })
-            Phone.shot("61-micro-refuse")
+            Phone.note("micro : une ligne touchée, pas de nouvelle demande")
+            ui.shot("61-micro-refuse")
 
             // le bouton d'écoute, lui, redemande : cette fois on accepte
             ui.button(R.string.listen).performClick()
@@ -72,7 +75,7 @@ class MicroTest {
             app.onActivity { state = it.mic; granted = it.hasMic() }
             assertTrue("le micro est accordé", granted)
             Phone.note("micro accepté : état de l'écoute 5 s après = $state")
-            Phone.shot("62-micro-accepte")
+            ui.shot("62-micro-accepte")
         }
     }
 }

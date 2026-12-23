@@ -16,6 +16,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import org.json.JSONArray
@@ -117,3 +119,12 @@ fun ComposeTestRule.lines(): List<String> =
 fun ComposeTestRule.tapLine(i: Int) { onAllNodes(LINE)[i].performSemanticsAction(SemanticsActions.OnClick) }
 
 fun wordsOf(text: String): List<String> = text.split(Regex("\\s+")).filter { it.isNotEmpty() }
+
+/** Photographie l'écran une fois que l'appli a fini de se redessiner (sans cette attente, la photo montre l'écran d'avant). */
+fun ComposeTestRule.shot(name: String) { waitForIdle(); Phone.shot(name) }
+
+/** Ce que le téléphone se réserve sur les bords (barres du système, encoche de la caméra), en pixels : gauche, haut, droite, bas. */
+fun MainActivity.reserved(): List<Int> {
+    val i = ViewCompat.getRootWindowInsets(window.decorView)?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+    return if (i == null) listOf(0, 0, 0, 0) else listOf(i.left, i.top, i.right, i.bottom)
+}
