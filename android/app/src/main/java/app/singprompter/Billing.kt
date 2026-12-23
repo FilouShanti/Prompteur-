@@ -8,47 +8,53 @@ import androidx.compose.runtime.setValue
 import com.android.billingclient.api.*
 
 /**
- * Achat unique « unlock » (3 €) via Google Play, avec 30 minutes d'essai comptées pendant l'écoute.
+ * Achat unique « unlock » via Google Play, après 30 minutes d'essai comptées pendant l'écoute.
  * Tant que le produit n'existe pas sur Play (versions de test), rien n'est bloqué.
+ * Un achat reconnu une fois reste acquis sur ce téléphone : on ne risque jamais de bloquer en plein concert,
+ * sans réseau, quelqu'un qui a payé.
  */
-class Billing(private val ctx: Context) : PurchasesUpdatedListener {
+class Billing(ctx: Context) : PurchasesUpdatedListener {
     companion object { const val PRODUCT = "unlock"; const val TRIAL_MS = 30 * 60 * 1000L }
 
     private val prefs = ctx.getSharedPreferences("billing", Context.MODE_PRIVATE)
     var unlocked by mutableStateOf(prefs.getBoolean("unlocked", false)); private set
     var price by mutableStateOf<String?>(null); private set
-    private var details: ProductDetails? = null
+    @Volatile private var details: ProductDetails? = null
+    /** Le produit a été vu en vente au moins une fois : l'essai compte alors même sans réseau. */
+    @Volatile private var onSale = prefs.getBoolean("onSale", false)
     var trialMs = prefs.getLong("trial", 0L); private set
 
     private val client = BillingClient.newBuilder(ctx).setListener(this)
-        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build()
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+        .enableAutoServiceReconnection().build()
 
-    val locked get() = !unlocked && details != null && trialMs >= TRIAL_MS
+    val locked get() = !unlocked && onSale && trialMs >= TRIAL_MS
 
     fun addTrial(ms: Long) { if (!unlocked) { trialMs += ms; prefs.edit().putLong("trial", trialMs).apply() } }
 
     fun connect() {
         client.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(r: BillingResult) {
-                if (r.responseCode != BillingClient.BillingResponseCode.OK) return
-                refreshPurchases()
-                val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(
-                    QueryProductDetailsParams.Product.newBuilder().setProductId(PRODUCT).setProductType(BillingClient.ProductType.INAPP).build())).build()
-                client.queryProductDetailsAsync(params) { _, res ->
-                    details = res.productDetailsList.firstOrNull()
-                    price = details?.oneTimePurchaseOfferDetails?.formattedPrice
-                }
-            }
-            override fun onBillingServiceDisconnected() {}
+            override fun onBillingSetupFinished(r: BillingResult) { if (r.responseCode == BillingClient.BillingResponseCode.OK) refresh() }
+            override fun onBillingServiceDisconnected() {} // la bibliothèque se reconnecte toute seule
         })
     }
 
-    private fun refreshPurchases() {
+    /** Achats déjà faits et prix du produit. Rappelé à l'ouverture de l'écran d'achat, au cas où le réseau manquait au lancement. */
+    fun refresh() {
         client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()) { _, list -> handle(list) }
+        if (details != null) return
+        val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(
+            QueryProductDetailsParams.Product.newBuilder().setProductId(PRODUCT).setProductType(BillingClient.ProductType.INAPP).build())).build()
+        client.queryProductDetailsAsync(params) { _, res ->
+            val d = res.productDetailsList.firstOrNull() ?: return@queryProductDetailsAsync
+            details = d
+            price = d.oneTimePurchaseOfferDetails?.formattedPrice
+            if (!onSale) { onSale = true; prefs.edit().putBoolean("onSale", true).apply() }
+        }
     }
 
     fun buy(a: Activity) {
-        val d = details ?: return
+        val d = details ?: return refresh()
         client.launchBillingFlow(a, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(
             BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build())).build())
     }

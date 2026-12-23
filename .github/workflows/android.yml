@@ -1,7 +1,8 @@
 name: Android
+# main : teste, compile et publie la version. Les branches claude/** : testent et compilent seulement.
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
@@ -15,12 +16,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
-      - name: Build
+      # les tests automatiques d'abord : s'il y en a un qui échoue, aucune version n'est publiée
+      - name: Test and build
         working-directory: android
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon testReleaseUnitTest assembleRelease
       - name: Rename
         run: cp android/app/build/outputs/apk/release/app-release.apk SingPrompter.apk
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: build-${{ github.run_number }}
           name: Version de test ${{ github.run_number }}

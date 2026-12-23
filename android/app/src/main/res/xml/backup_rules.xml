@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sauvegarde Android (jusqu'à Android 11) : les chansons et les réglages suivent l'utilisateur sur son nouveau
+     téléphone, pas l'état du son, qui n'a de sens que sur ce téléphone-ci. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="ear.xml" />
+</full-backup-content>

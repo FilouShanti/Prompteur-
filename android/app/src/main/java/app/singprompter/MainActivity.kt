@@ -17,8 +17,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,6 +47,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -54,6 +63,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,6 +72,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -74,8 +85,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.BasicText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.Collator
@@ -97,6 +109,27 @@ sealed class Input {
     data class Txt(val text: String) : Input()
 }
 
+/** Une ligne de l'écran de chant. [verse] : numéro du vers dans la chanson ; [stanza] : ouvre un couplet ; [rest] : suite d'un vers trop long pour l'écran. */
+private data class Shown(val text: String, val verse: Int, val stanza: Boolean, val rest: Boolean)
+
+private fun shown(song: Song, maxChars: Int): List<Shown> {
+    var verse = 0
+    return song.sections.flatMapIndexed { si, sec ->
+        sec.flatMapIndexed { li, v -> val n = verse++; Lyrics.splitLine(v, maxChars).mapIndexed { k, part -> Shown(part, n, si > 0 && li == 0 && k == 0, k > 0) } }
+    }
+}
+
+/** Au-delà, un texte en cours de saisie n'est pas confié à Android quand l'appli passe en arrière-plan (limite du système). */
+private const val SAVED_TEXT_MAX = 50_000
+
+/** Garde un texte en cours de saisie si Android ferme l'appli en arrière-plan. */
+private val TextSaver = Saver<MutableState<String>, String>(save = { it.value.takeIf { t -> t.length <= SAVED_TEXT_MAX } }, restore = { mutableStateOf(it) })
+
+/** La langue du téléphone, sous la forme attendue par la reconnaissance vocale (« fr-FR »). */
+private fun phoneLang(): String = try {
+    Locale.getDefault().let { Locale.Builder().setLanguage(it.language).setRegion(it.country).build().toLanguageTag() }
+} catch (_: Exception) { "en-US" }
+
 class MainActivity : ComponentActivity() {
     lateinit var store: Store
     lateinit var listener: Listener
@@ -107,19 +140,20 @@ class MainActivity : ComponentActivity() {
     var pasteText by mutableStateOf("")
     var here by mutableStateOf<String?>(null)
     var moving by mutableStateOf<String?>(null)
-    var live by mutableStateOf(false)
+    var mic by mutableStateOf(Listener.State.OFF)
     var heard by mutableStateOf<List<String>>(emptyList())
+    /** Le chanteur veut l'écoute. Faux après un appui sur pause, jusqu'au prochain appui sur lecture. */
     var wantListen = true
+    /** Le vers où en est le chanteur : on y revient après une correction des paroles ou quand l'écran change de taille. */
+    var place = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         store = Store(this)
-        listener = Listener(this, { heard = it }, { live = it })
+        listener = Listener(PhoneEar(this), { heard = it }, { mic = it })
         billing = Billing(this).also { it.connect() }
-        lifecycleScope.launch { Nano.warmUp() }
-        lifecycleScope.launch { checkOnline() }
-        handleShare(intent)
+        if (savedInstanceState != null) restore(savedInstanceState) else handleShare(intent)
         setContent { App() }
     }
 
@@ -129,22 +163,30 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (screen == Screen.PLAY && wantListen && hasMic()) listener.start()
+        if (screen == Screen.PLAY && wantListen && hasMic()) listen()
     }
 
-    /** Chansons remises en forme hors ligne : on vérifie l'ordre et les couplets dans LRCLIB, une fois, sans rien bloquer. */
-    private suspend fun checkOnline() {
-        for (s in store.songs.filter { it.fmt == 3 && it.title.isNotBlank() }) {
-            val lines = s.sections.flatten()
-            val found = Online.find(lines, listOf((s.title + " " + s.artist).trim(), s.title))
-            if (!Online.reachable) return
-            val secs = if (found != null && found.score >= 0.7) Online.reorder(lines, found.plain).takeIf { r -> r.sumOf { it.size } >= lines.size * 0.6 } else null
-            val now = store.songs.firstOrNull { it.id == s.id } ?: continue
-            if (now.fmt != 3) continue
-            store.update(now.copy(sections = secs ?: now.sections, artist = now.artist.ifBlank { found?.artist ?: "" }, fmt = 4))
-            if (current?.id == s.id) current = store.songs.firstOrNull { it.id == s.id }
+    // Android peut fermer l'appli en arrière-plan : au retour on retrouve l'écran, la chanson, le vers et le texte en cours
+    // de saisie (pas les photos choisies : l'autorisation de les lire ne survit pas à la fermeture).
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("screen", screen.name); outState.putString("song", current?.id); outState.putString("here", here)
+        outState.putString("paste", pasteText.takeIf { it.length <= SAVED_TEXT_MAX }); outState.putInt("place", place); outState.putBoolean("listen", wantListen)
+    }
+
+    private fun restore(b: Bundle) {
+        here = b.getString("here")?.takeIf { id -> store.folders.any { it.id == id } }
+        pasteText = b.getString("paste") ?: ""
+        place = b.getInt("place"); wantListen = b.getBoolean("listen", true)
+        val song = b.getString("song")?.let { id -> store.songs.firstOrNull { it.id == id } }
+        when (b.getString("screen")) {
+            Screen.ADD.name -> screen = Screen.ADD
+            Screen.EDIT.name -> if (song != null) { current = song; screen = Screen.EDIT }
+            Screen.PLAY.name, Screen.PAY.name -> if (song != null) openSong(song, resume = true)
         }
     }
+
+    private fun listen() { current?.let { listener.start(it.lang) } }
 
     fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
@@ -172,38 +214,43 @@ class MainActivity : ComponentActivity() {
         i.action = null
     }
 
-    fun openSong(s: Song) {
-        if (billing.locked) { current = s; screen = Screen.PAY; return }
-        current = s; heard = emptyList(); listener.lang = s.lang; screen = Screen.PLAY
+    /** Affiche une chanson à l'écran de chant, au début ou, avec [resume], au vers où on en était. */
+    fun openSong(s: Song, resume: Boolean = false) {
+        current = s
+        if (billing.locked) { screen = Screen.PAY; return }
+        if (!resume) place = 0
+        heard = emptyList(); screen = Screen.PLAY
     }
 
     @Composable
     fun App() {
         val ctx = LocalContext.current
-        val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listener.start() else Toast.makeText(ctx, "🎤 ✕", Toast.LENGTH_SHORT).show() }
-        val startListening = { wantListen = true; if (hasMic()) listener.start() else perm.launch(Manifest.permission.RECORD_AUDIO) }
+        val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() else Toast.makeText(ctx, "🎤 ✕", Toast.LENGTH_SHORT).show() }
+        val startListening: () -> Unit = { wantListen = true; if (hasMic()) listen() else perm.launch(Manifest.permission.RECORD_AUDIO) }
+        // ouvrir une chanson lance l'écoute ; au retour d'une correction, seulement si le chanteur ne l'avait pas mise en pause
+        val play: (Song, Boolean) -> Unit = { s, resume -> openSong(s, resume); if (screen == Screen.PLAY && (wantListen || !resume)) startListening() }
         BackHandler(enabled = screen != Screen.LIB || here != null) {
             when (screen) {
                 Screen.PLAY -> { listener.stop(); screen = Screen.LIB }
-                Screen.EDIT -> openSong(current ?: return@BackHandler)
+                Screen.EDIT -> current?.let { play(it, true) }
                 Screen.LIB -> here = store.folders.firstOrNull { it.id == here }?.parent
                 else -> screen = Screen.LIB
             }
         }
         Box(Modifier.fillMaxSize().background(Bg)) {
             when (screen) {
-                Screen.LIB -> LibraryScreen(onPlay = { openSong(it); startListening() })
-                Screen.ADD -> AddScreen(onDone = { openSong(it); startListening() })
+                Screen.LIB -> LibraryScreen(onPlay = { play(it, false) })
+                Screen.ADD -> AddScreen(onDone = { play(it, false) })
                 Screen.PLAY -> current?.let { s ->
-                    PlayScreen(s, heard, live,
+                    PlayScreen(s, heard, mic,
                         onBack = { listener.stop(); screen = Screen.LIB },
                         onEdit = { listener.stop(); screen = Screen.EDIT },
-                        onToggle = { if (live) { wantListen = false; listener.stop() } else startListening() },
-                        onTap = { listener.resetHeard(); if (!live) startListening() })
+                        onToggle = { if (mic != Listener.State.OFF) { wantListen = false; listener.stop() } else startListening() },
+                        onTap = { listener.resetHeard(); if (mic == Listener.State.OFF) startListening() })
                 }
                 Screen.MOVE -> MoveScreen()
-                Screen.EDIT -> current?.let { s -> EditScreen(s) }
-                Screen.PAY -> PayScreen { current?.let { openSong(it); if (screen == Screen.PLAY) startListening() } }
+                Screen.EDIT -> current?.let { s -> EditScreen(s) { play(it, true) } }
+                Screen.PAY -> PayScreen { current?.let { play(it, false) } }
             }
         }
     }
@@ -227,6 +274,8 @@ class MainActivity : ComponentActivity() {
         val songs = order(if (q.isNotBlank()) { val k = Lyrics.norm(q); store.songs.filter { Lyrics.norm(it.title + " " + it.artist).contains(k) } }
             else store.songs.filter { it.folder == here }, { it.title }, { it.added })
         val goUp = { here = store.folders.firstOrNull { it.id == here }?.parent; sel = null }
+        val searchLabel = stringResource(R.string.search)
+        val addLabel = stringResource(R.string.add_song)
 
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             // logo
@@ -240,14 +289,14 @@ class MainActivity : ComponentActivity() {
                     verticalAlignment = Alignment.CenterVertically) {
                     Ico(Icons.search, Dim, 19.dp)
                     Spacer(Modifier.width(8.dp))
-                    BasicTextField(q, { q = it; sel = null }, Modifier.weight(1f).semantics { contentDescription = "Rechercher" }, singleLine = true,
+                    BasicTextField(q, { q = it; sel = null }, Modifier.weight(1f).semantics { contentDescription = searchLabel }, singleLine = true,
                         textStyle = TextStyle(color = Ink, fontSize = 17.sp, fontFamily = Atkinson), cursorBrush = SolidColor(Acc),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
                     if (q.isNotEmpty()) Box(Modifier.size(28.dp).clip(CircleShape).clickable { q = "" }, contentAlignment = Alignment.Center) { Ico(Icons.close, Dim, 16.dp) }
                 }
-                IconBtn(if (sortAlpha) Icons.az else Icons.clock, "Trier par nom ou par date", Mute, size = 44.dp) { sortAlpha = !sortAlpha; asc = sortAlpha; prefs.edit().putBoolean("alpha", sortAlpha).putBoolean("asc", asc).apply() }
-                IconBtn(if (asc) Icons.up else Icons.down, "Ordre croissant ou décroissant", Dim, size = 30.dp) { asc = !asc; prefs.edit().putBoolean("asc", asc).apply() }
-                IconBtn(Icons.folderPlus, "Nouveau dossier", Mute, size = 44.dp) { q = ""; editing = if (editing == "new") null else "new"; sel = null }
+                IconBtn(if (sortAlpha) Icons.az else Icons.clock, stringResource(R.string.sort), Mute, size = 44.dp) { sortAlpha = !sortAlpha; asc = sortAlpha; prefs.edit().putBoolean("alpha", sortAlpha).putBoolean("asc", asc).apply() }
+                IconBtn(if (asc) Icons.up else Icons.down, stringResource(R.string.order), Dim, size = 30.dp) { asc = !asc; prefs.edit().putBoolean("asc", asc).apply() }
+                IconBtn(Icons.folderPlus, stringResource(R.string.new_folder), Mute, size = 44.dp) { q = ""; editing = if (editing == "new") null else "new"; sel = null }
             }
             // dossier ouvert : le toucher (ou la flèche) remonte d'un niveau
             here?.let { id ->
@@ -264,24 +313,24 @@ class MainActivity : ComponentActivity() {
                         if (editing == f.id) NameRow(f.name) { n -> if (n.isNotBlank()) store.renameFolder(f.id, n.trim()); editing = null }
                         else ListRow(selected = sel == f.id, onClick = { if (sel != null) sel = null else { here = f.id; q = "" } }, onLong = { sel = f.id },
                             lead = { Ico(Icons.folder, Mute, 26.dp); Spacer(Modifier.width(14.dp)) }, title = f.name, sub = null) {
-                            IconBtn(Icons.pen, "Renommer", Ink, CardC) { editing = f.id; sel = null }
-                            IconBtn(Icons.trash, "Supprimer", Color(0xFFFF6B5B), CardC) { store.deleteFolder(f.id); sel = null }
+                            IconBtn(Icons.pen, stringResource(R.string.rename), Ink, CardC) { editing = f.id; sel = null }
+                            IconBtn(Icons.trash, stringResource(R.string.delete), Color(0xFFFF6B5B), CardC) { store.deleteFolder(f.id); sel = null }
                         }
                     }
                     items(songs, key = { "s" + it.id }) { s ->
                         if (editing == s.id) NameRow(s.title) { n -> if (n.isNotBlank()) store.renameSong(s.id, n.trim()); editing = null }
                         else ListRow(selected = sel == s.id, onClick = { if (sel != null) sel = null else onPlay(s) }, onLong = { sel = s.id },
                             lead = {}, title = s.title.ifBlank { "…" }, sub = s.artist.ifBlank { null }) {
-                            IconBtn(Icons.pen, "Renommer", Ink, CardC) { editing = s.id; sel = null }
-                            IconBtn(Icons.folder, "Ranger", Ink, CardC) { moving = s.id; sel = null; screen = Screen.MOVE }
-                            IconBtn(Icons.trash, "Supprimer", Color(0xFFFF6B5B), CardC) { store.deleteSong(s.id); sel = null }
+                            IconBtn(Icons.pen, stringResource(R.string.rename), Ink, CardC) { editing = s.id; sel = null }
+                            IconBtn(Icons.folder, stringResource(R.string.move), Ink, CardC) { moving = s.id; sel = null; screen = Screen.MOVE }
+                            IconBtn(Icons.trash, stringResource(R.string.delete), Color(0xFFFF6B5B), CardC) { store.deleteSong(s.id); sel = null }
                         }
                     }
                 }
                 if (folders.isEmpty() && songs.isEmpty() && editing == null)
                     Box(Modifier.fillMaxSize().alpha(.25f), contentAlignment = Alignment.Center) { Logo(110.dp, big = true) }
                 Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Acc)
-                    .clickable { inputs.clear(); pasteText = ""; screen = Screen.ADD }.semantics { contentDescription = "Ajouter une chanson" }, contentAlignment = Alignment.Center) {
+                    .clickable { inputs.clear(); pasteText = ""; screen = Screen.ADD }.semantics { contentDescription = addLabel }, contentAlignment = Alignment.Center) {
                     Ico(Icons.plus, Color(0xFF111111), 32.dp)
                 }
             }
@@ -327,7 +376,7 @@ class MainActivity : ComponentActivity() {
         }
         fun pick(id: String?) { moving?.let { store.moveSong(it, id) }; moving = null; screen = Screen.LIB }
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            Row(Modifier.padding(8.dp)) { IconBtn(Icons.close, "Annuler", Ink) { moving = null; screen = Screen.LIB } }
+            Row(Modifier.padding(8.dp)) { IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { moving = null; screen = Screen.LIB } }
             LazyColumn {
                 item { MoveRow(Icons.home, "", 0) { pick(null) } }
                 items(rows) { (f, d) -> MoveRow(Icons.folder, f.name, d) { pick(f.id) } }
@@ -369,43 +418,43 @@ class MainActivity : ComponentActivity() {
             busy = true
             scope.launch {
                 try {
-                    var lines = listOf<String>()
-                    val hints = mutableListOf<String>()
-                    var top = listOf<String>()
-                    for ((k, img) in imgs.withIndex()) {
-                        val (rawOcr, clean) = Ocr.read(ctx, img.uri)
-                        if (k == 0) { hints += Ocr.titleHints(rawOcr); top = Ocr.topLines(rawOcr) }
-                        lines = Lyrics.mergeLines(lines, clean)
-                    }
-                    val raw = (texts + if (lines.isNotEmpty()) listOf(lines.joinToString("\n")) else emptyList()).joinToString("\n\n")
-                    val first = Lyrics.tidy(raw.lines(), top.getOrElse(0) { "" }).filter { it.isNotBlank() && !it.startsWith("[") }
-                    val found = Online.find(first, hints)
-                    val tidy = Lyrics.tidy(raw.lines(), found?.title ?: top.getOrElse(0) { "" }, found?.artist ?: "")
-                    val all = tidy.filter { it.isNotBlank() && !it.startsWith("[") }
-                    val ai = if (found == null || found.score < 0.7) Nano.structure(all) else null
-                    val secs = (if (found != null && found.score >= 0.7) Online.reorder(all, found.plain).takeIf { r -> r.sumOf { it.size } >= all.size * 0.6 } else null)
-                        ?: ai?.sections ?: withContext(Dispatchers.Default) { Lyrics.sectionize(tidy) }
+                    // ce qui est tapé ou collé reste tel quel ; ce qui est lu sur des captures est nettoyé
+                    val typed = texts.flatMapIndexed { i, t -> (if (i > 0) listOf("") else emptyList()) + Lyrics.typedLines(t) }
+                    val shots = imgs.map { Ocr.read(ctx, it.uri) }
+                    val top = shots.firstOrNull()?.let { Ocr.topLines(it.raw) } ?: emptyList()
+                    fun lines(title: String = "", artist: String = "") =
+                        typed + (if (typed.isNotEmpty() && shots.isNotEmpty()) listOf("") else emptyList()) + Lyrics.fromShots(shots.map { it.lines }, title, artist)
+                    // la chanson est-elle connue ? Sa version officielle donne le titre, l'artiste et les couplets
+                    val found = Online.find(lines().filter { it.isNotBlank() }, shots.firstOrNull()?.let { Ocr.titleHints(it.raw) } ?: emptyList())
+                    val all = lines(found?.title ?: "", found?.artist ?: "")
+                    val sure = found?.takeIf { it.score >= Online.SURE }
+                    val flat = all.filter { it.isNotBlank() }
+                    // ni version officielle ni couplets dans le texte : sur les téléphones qui en ont une, l'IA embarquée propose où couper
+                    val ai = if (sure == null && Lyrics.blocks(all).size <= 1) Nano.stanzas(flat) else null
+                    val secs = withContext(Dispatchers.Default) { ai?.let { Lyrics.cut(flat, it) } ?: Lyrics.layout(all, sure?.plain, typed = shots.isEmpty()) }
                     if (secs.isEmpty()) { Toast.makeText(ctx, "∅", Toast.LENGTH_SHORT).show(); busy = false; return@launch }
                     val now = System.currentTimeMillis()
-                    val song = Song("s$now", found?.title?.ifBlank { null } ?: ai?.title?.ifBlank { null } ?: top.getOrNull(0) ?: secs[0][0],
-                        found?.artist?.ifBlank { null } ?: ai?.artist?.ifBlank { null } ?: top.getOrNull(1) ?: "", secs, here, now, Lyrics.guessLang(raw),
-                        fmt = if (found != null || Online.reachable) 4 else 3)
+                    val song = Song("s$now", found?.title?.ifBlank { null } ?: top.getOrNull(0) ?: secs[0][0],
+                        found?.artist?.ifBlank { null } ?: top.getOrNull(1) ?: "", secs, here, now, Lyrics.guessLang(flat.joinToString("\n"), phoneLang()))
                     store.addSong(song)
                     inputs.clear(); pasteText = ""
                     onDone(song)
+                } catch (e: CancellationException) {
+                    throw e // l'écran a été quitté pendant le travail
                 } catch (e: Exception) {
                     busy = false
                     Toast.makeText(ctx, e.message ?: "✕", Toast.LENGTH_LONG).show()
                 }
             }
         }
+        val lyricsLabel = stringResource(R.string.lyrics)
         Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(Icons.close, "Annuler", Ink) { inputs.clear(); pasteText = ""; screen = Screen.LIB }
-                if (busy) Spinner() else IconBtn(Icons.ok, "Valider", Color(0xFF111111), Acc) { process() }
+                IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { inputs.clear(); pasteText = ""; screen = Screen.LIB }
+                if (busy) Spinner() else IconBtn(Icons.ok, stringResource(R.string.done), Color(0xFF111111), Acc) { process() }
             }
             BasicTextField(pasteText, { pasteText = it }, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).focusRequester(fr)
-                .semantics { contentDescription = "Paroles" }.alpha(if (busy) .35f else 1f),
+                .semantics { contentDescription = lyricsLabel }.alpha(if (busy) .35f else 1f),
                 enabled = !busy, textStyle = TextStyle(color = Ink, fontSize = 18.sp, fontFamily = Atkinson, lineHeight = 27.sp), cursorBrush = SolidColor(Acc))
             if (inputs.isNotEmpty()) LazyRow(Modifier.padding(start = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(inputs) { i, x ->
@@ -418,8 +467,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Row(Modifier.padding(16.dp).alpha(if (busy) .35f else 1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                IconBtn(Icons.image, "Ajouter des photos", Ink, CardC, 60.dp) { if (!busy) photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                IconBtn(Icons.file, "Ajouter un fichier", Ink, CardC, 60.dp) { if (!busy) files.launch(arrayOf("text/*", "image/*")) }
+                IconBtn(Icons.image, stringResource(R.string.add_photos), Ink, CardC, 60.dp) { if (!busy) photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                IconBtn(Icons.file, stringResource(R.string.add_file), Ink, CardC, 60.dp) { if (!busy) files.launch(arrayOf("text/*", "image/*")) }
             }
         }
         LaunchedEffect(Unit) { if (inputs.isEmpty() && pasteText.isEmpty()) fr.requestFocus() }
@@ -443,15 +492,16 @@ class MainActivity : ComponentActivity() {
 
     // ---------------------------------------------------------------- lecture
     @Composable
-    fun PlayScreen(song: Song, heard: List<String>, live: Boolean, onBack: () -> Unit, onEdit: () -> Unit, onToggle: () -> Unit, onTap: () -> Unit) {
-        val ctx = LocalContext.current
+    fun PlayScreen(song: Song, heard: List<String>, mic: Listener.State, onBack: () -> Unit, onEdit: () -> Unit, onToggle: () -> Unit, onTap: () -> Unit) {
         DisposableEffect(Unit) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
         }
         val scroll = rememberScrollState()
         var touch by remember { mutableLongStateOf(0L) }
-        LaunchedEffect(live) { while (live) { kotlinx.coroutines.delay(10_000); billing.addTrial(10_000) } }
+        // l'essai gratuit se compte en temps d'écoute
+        val live = mic != Listener.State.OFF
+        LaunchedEffect(live) { while (live) { delay(10_000); billing.addTrial(10_000) } }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val density = LocalDensity.current
@@ -462,33 +512,40 @@ class MainActivity : ComponentActivity() {
             val fs = with(density) { fsDp.toSp() }
             // autant de lettres que la largeur en laisse passer en grand : chaque vers tient sur une ligne
             val maxChars = ((mw.value * 0.9f) / (fsDp.value * 0.56f)).toInt().coerceIn(14, 40)
-            // lignes à l'écran : (texte, début de couplet, suite du même vers)
-            data class L(val t: String, val sec: Boolean, val cont: Boolean)
-            val lines = remember(song, maxChars) {
-                song.sections.flatMapIndexed { si, sec -> sec.flatMapIndexed { li, v -> Lyrics.splitLine(v, maxChars).mapIndexed { k, part -> L(part, si > 0 && li == 0 && k == 0, k > 0) } } }
-            }
-            val tracker = remember(lines) { Tracker(lines.map { it.t }) }
-            var cur by remember(lines) { mutableIntStateOf(0) }
-            val ys = remember(lines) { IntArray(lines.size) }
+            val lines = remember(song, maxChars) { shown(song, maxChars) }
+            // on reprend au vers où l'on en était : retour d'une correction, écran qui change de taille
+            val start = remember(lines) { lines.indexOfFirst { it.verse >= place }.let { if (it < 0) lines.lastIndex.coerceAtLeast(0) else it } }
+            val tracker = remember(lines) { Tracker(lines.map { it.text }).apply { jumpToLine(start) } }
+            var cur by remember(lines) { mutableIntStateOf(start) }
+            // hauteur de chaque ligne dans la page, connue une fois la page mise en place (à refaire si l'écran change de taille)
+            val ys = remember(lines, mw, mh) { IntArray(lines.size) }
+            var laid by remember(lines, mw, mh) { mutableStateOf(false) }
+            fun target(i: Int) = ((ys.getOrNull(i) ?: 0) - hPx * 0.34f).toInt().coerceAtLeast(0)
             LaunchedEffect(heard, tracker) { tracker.track(heard)?.let { cur = it } }
-            LaunchedEffect(cur) { scroll.animateScrollTo((ys[cur] - hPx * 0.34f).toInt().coerceAtLeast(0), androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+            // quand on reprend en cours de chanson, on se pose directement au bon vers ; ensuite la page glisse avec la voix
+            LaunchedEffect(laid) { if (laid && cur > 0) scroll.scrollTo(target(cur)) }
+            LaunchedEffect(cur) {
+                lines.getOrNull(cur)?.let { place = it.verse }
+                if (laid) scroll.animateScrollTo(target(cur), tween(260, easing = FastOutSlowInEasing))
+            }
             // défilement à la main : la voix reprend à partir de la ligne regardée
             LaunchedEffect(scroll.isScrollInProgress) {
-                if (!scroll.isScrollInProgress && System.currentTimeMillis() - touch < 4000) {
+                if (!scroll.isScrollInProgress && laid && System.currentTimeMillis() - touch < 4000) {
                     val y = scroll.value + hPx * 0.34f
                     var best = 0; for (i in ys.indices) if (ys[i] <= y) best = i
                     tracker.jumpToLine(best); touch = 0
+                    lines.getOrNull(best)?.let { place = it.verse }
                 }
             }
             Column(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); touch = System.currentTimeMillis() } }
                 .verticalScroll(scroll).padding(horizontal = mw * 0.05f)) {
                 Spacer(Modifier.height(mh * 0.36f))
                 lines.forEachIndexed { i, ln ->
-                    val t = ln.t
                     // blanc franc entre couplets, petit écart entre vers, presque rien dans un vers coupé en deux
-                    Spacer(Modifier.height(fsDp * when { i == 0 -> 0f; ln.sec -> 1.5f; ln.cont -> 0.05f; else -> 0.38f }))
-                    val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> .6f; i < cur -> .2f; else -> .32f }, androidx.compose.animation.core.tween(140), label = "a")
-                    BasicText(t, Modifier.fillMaxWidth().alpha(a).onGloballyPositioned { ys[i] = it.positionInParent().y.toInt() }
+                    Spacer(Modifier.height(fsDp * when { i == 0 -> 0f; ln.stanza -> 1.5f; ln.rest -> 0.05f; else -> 0.38f }))
+                    val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> .6f; i < cur -> .2f; else -> .32f }, tween(140), label = "a")
+                    BasicText(ln.text, Modifier.fillMaxWidth().alpha(a)
+                        .onGloballyPositioned { ys[i] = it.positionInParent().y.toInt(); if (i == lines.lastIndex) laid = true }
                         .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() },
                         style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
                 }
@@ -496,32 +553,47 @@ class MainActivity : ComponentActivity() {
             }
             Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Bg, Bg, Color.Transparent))).statusBarsPadding().padding(6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                IconBtn(Icons.back, "Retour", Mute) { onBack() }
+                IconBtn(Icons.back, stringResource(R.string.back), Mute) { onBack() }
                 Row {
-                    IconBtn(Icons.pen, "Modifier les paroles", Color(0xFF5E5850)) { onEdit() }
-                    if (listener.available) IconBtn(if (live) Icons.pause else Icons.play, "Lecture", Color(0xFF5E5850)) { onToggle() }
+                    IconBtn(Icons.pen, stringResource(R.string.edit_lyrics), Color(0xFF5E5850)) { onEdit() }
+                    if (listener.available) MicButton(mic, onToggle)
                 }
             }
         }
     }
 
+    /**
+     * Lecture / pause. Un démarrage normal ne se voit pas ; si le micro tarde à écouter, l'icône se met à respirer
+     * jusqu'à ce qu'il écoute vraiment : on sait alors que le défilement ne suit pas encore.
+     */
+    @Composable
+    fun MicButton(mic: Listener.State, onToggle: () -> Unit) {
+        val off = mic == Listener.State.OFF
+        var slow by remember { mutableStateOf(false) }
+        LaunchedEffect(mic) { slow = false; if (mic == Listener.State.STARTING) { delay(800); slow = true } }
+        val alpha = if (!slow) 1f
+            else rememberInfiniteTransition(label = "mic").animateFloat(1f, .3f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pulse").value
+        IconBtn(if (off) Icons.play else Icons.pause, stringResource(if (off) R.string.listen else R.string.pause), Color(0xFF5E5850), modifier = Modifier.alpha(alpha), onClick = onToggle)
+    }
+
     // ---------------------------------------------------------------- modifier les paroles
     /** Le texte de la chanson, un couplet par paragraphe : on corrige, on coupe ou on recolle, une ligne vide = un nouveau couplet. */
     @Composable
-    fun EditScreen(song: Song) {
-        var v by remember(song.id) { mutableStateOf(song.sections.joinToString("\n\n") { it.joinToString("\n") }) }
-        fun close() = openSong(store.songs.firstOrNull { it.id == song.id } ?: song)
+    fun EditScreen(song: Song, onClose: (Song) -> Unit) {
+        var v by rememberSaveable(song.id, saver = TextSaver) { mutableStateOf(song.sections.joinToString("\n\n") { it.joinToString("\n") }) }
+        val lyricsLabel = stringResource(R.string.lyrics)
         Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(Icons.close, "Annuler", Ink) { close() }
-                IconBtn(Icons.ok, "Enregistrer", Color(0xFF111111), Acc) {
+                IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { onClose(song) }
+                IconBtn(Icons.ok, stringResource(R.string.save), Color(0xFF111111), Acc) {
                     val secs = Lyrics.fromEdited(v)
-                    if (secs.isNotEmpty()) store.update(song.copy(sections = secs, fmt = 9))
-                    close()
+                    // tout effacer ne supprime pas la chanson : on la retrouve comme elle était
+                    val saved = if (secs.isEmpty()) song else song.copy(sections = secs, fmt = Song.EDITED).also { store.update(it) }
+                    onClose(saved)
                 }
             }
             BasicTextField(v, { v = it }, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 8.dp)
-                .semantics { contentDescription = "Paroles" },
+                .semantics { contentDescription = lyricsLabel },
                 textStyle = TextStyle(color = Ink, fontSize = 19.sp, fontFamily = Atkinson, lineHeight = 29.sp), cursorBrush = SolidColor(Acc))
         }
     }
@@ -529,9 +601,11 @@ class MainActivity : ComponentActivity() {
     // ---------------------------------------------------------------- achat (après les 30 minutes d'essai)
     @Composable
     fun PayScreen(onUnlocked: () -> Unit) {
+        // le réseau manquait peut-être au lancement : on redemande le prix et les achats déjà faits
+        LaunchedEffect(Unit) { billing.refresh() }
         LaunchedEffect(billing.unlocked) { if (billing.unlocked) onUnlocked() }
         Box(Modifier.fillMaxSize().systemBarsPadding()) {
-            IconBtn(Icons.close, "Fermer", Ink, modifier = Modifier.padding(8.dp)) { screen = Screen.LIB }
+            IconBtn(Icons.close, stringResource(R.string.close), Ink, modifier = Modifier.padding(8.dp)) { screen = Screen.LIB }
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Logo(120.dp, big = true)
                 Spacer(Modifier.height(36.dp))
@@ -558,11 +632,10 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     fun Spinner() {
-        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "s")
-        val r by t.animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)), label = "r")
-        androidx.compose.foundation.Canvas(Modifier.size(48.dp).padding(6.dp)) {
-            drawCircle(Color(0xFF3A352D), style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
-            drawArc(Acc, r, 90f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
+        val r by rememberInfiniteTransition(label = "s").animateFloat(0f, 360f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "r")
+        Canvas(Modifier.size(48.dp).padding(6.dp)) {
+            drawCircle(Color(0xFF3A352D), style = Stroke(4.dp.toPx()))
+            drawArc(Acc, r, 90f, false, style = Stroke(4.dp.toPx()))
         }
     }
 }

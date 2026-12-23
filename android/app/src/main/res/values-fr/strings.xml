@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Rechercher</string>
+    <string name="sort">Trier par nom ou par date</string>
+    <string name="order">Ordre croissant ou décroissant</string>
+    <string name="new_folder">Nouveau dossier</string>
+    <string name="add_song">Ajouter une chanson</string>
+    <string name="rename">Renommer</string>
+    <string name="move">Ranger dans un dossier</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="close">Fermer</string>
+    <string name="done">Valider</string>
+    <string name="save">Enregistrer</string>
+    <string name="back">Retour</string>
+    <string name="lyrics">Paroles</string>
+    <string name="add_photos">Ajouter des photos</string>
+    <string name="add_file">Ajouter un fichier</string>
+    <string name="edit_lyrics">Modifier les paroles</string>
+    <string name="listen">Suivre ma voix</string>
+    <string name="pause">Pause</string>
+</resources>

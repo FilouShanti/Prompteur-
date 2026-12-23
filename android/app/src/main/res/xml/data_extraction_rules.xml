@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Même règle à partir d'Android 12, pour la sauvegarde en ligne et pour le transfert d'un téléphone à l'autre. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="ear.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="ear.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,1 +1,24 @@
-<resources><string name="app_name">Singer Prompter</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'appli n'affiche aucun texte : ces libellés sont lus à voix haute par le lecteur d'écran (TalkBack). -->
+<resources>
+    <string name="app_name" translatable="false">Singer Prompter</string>
+    <string name="search">Search</string>
+    <string name="sort">Sort by name or by date</string>
+    <string name="order">Ascending or descending order</string>
+    <string name="new_folder">New folder</string>
+    <string name="add_song">Add a song</string>
+    <string name="rename">Rename</string>
+    <string name="move">Move to a folder</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="back">Back</string>
+    <string name="lyrics">Lyrics</string>
+    <string name="add_photos">Add photos</string>
+    <string name="add_file">Add a file</string>
+    <string name="edit_lyrics">Edit the lyrics</string>
+    <string name="listen">Follow my voice</string>
+    <string name="pause">Pause</string>
+</resources>
