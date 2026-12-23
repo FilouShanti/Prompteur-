@@ -241,6 +241,44 @@ class LyricsTest {
         assertEquals(listOf("Court"), Lyrics.splitLine("Court", 30))
     }
 
+    @Test fun `on ne coupe ni après un guillemet ouvrant ni avant une ponctuation`() {
+        val lines = listOf("Le vent me dit « reviens, reviens »", "Mais où es-tu donc passée ce soir ?", "Il m'a dit ( tout bas ) de partir")
+        for (max in listOf(14, 19, 22, 23, 30)) for (l in lines) {
+            val parts = Lyrics.splitLine(l, max)
+            assertTrue("$max : $parts", parts.none { it.endsWith("«") || it.endsWith("(") || it.startsWith("»") || it.startsWith("?") || it.startsWith(")") })
+            assertEquals(Lyrics.words(l), parts.flatMap { Lyrics.words(it) })
+        }
+        assertEquals(listOf("Le vent me dit", "« reviens,", "reviens »"), Lyrics.splitLine("Le vent me dit « reviens, reviens »", 23))
+    }
+
+    @Test fun `une ligne ordinaire est coupée comme avant`() {
+        assertEquals(listOf("I row against", "the current", "and I sing to", "keep the time"), Lyrics.splitLine("I row against the current and I sing to keep the time", 23))
+        assertEquals(listOf("The valley wakes", "up slowly"), Lyrics.splitLine("The valley wakes up slowly", 23))
+        assertEquals(listOf("The river knows the way"), Lyrics.splitLine("The river knows the way", 23))
+    }
+
+    @Test fun `les signes larges et les capitales comptent pour la place qu'ils prennent`() {
+        assertEquals(26, Lyrics.width("The valley wakes up slowly"))
+        // douze signes japonais prennent plus de place que vingt-trois lettres
+        val japanese = "あおい そらの したで うたう"
+        assertTrue(Lyrics.width(japanese) > 23)
+        val parts = Lyrics.splitLine(japanese, 23)
+        assertEquals(2, parts.size)
+        assertTrue(parts.all { Lyrics.width(it) <= 23 })
+        assertEquals(japanese.split(' '), parts.flatMap { it.split(' ') })
+        assertEquals(listOf("오늘 밤 우리는 노래해요"), Lyrics.splitLine("오늘 밤 우리는 노래해요", 23))
+        // tout en capitales : un quart de place en plus
+        assertEquals(listOf("LE FLEUVE CONNAIT", "LE CHEMIN"), Lyrics.splitLine("LE FLEUVE CONNAIT LE CHEMIN", 23))
+        assertEquals(listOf("Le Chemin Du Fleuve"), Lyrics.splitLine("Le Chemin Du Fleuve", 23))
+    }
+
+    @Test fun `la rangée d'onglets d'une appli de musique est reconnue, pas une parole`() {
+        assertTrue(Lyrics.tabBar("UP NEXT LYRICS RELATED"))
+        assertTrue(Lyrics.tabBar("À SUIVRE  PAROLES  SIMILAIRES"))
+        assertTrue(Lyrics.tabBar("A SUIVRE | PAROLES"))
+        for (l in listOf("Lyrics", "Lyrics lyrics", "Paroles", "These lyrics are related to you", "Morning on the river")) assertFalse(l, Lyrics.tabBar(l))
+    }
+
     @Test fun `la langue d'écoute est devinée, sinon c'est celle du téléphone`() {
         assertEquals("en-US", Lyrics.guessLang("I think I see my father coming, riding many a mile", "fr-FR"))
         assertEquals("fr-FR", Lyrics.guessLang("Je pense à toi dans les rues de la ville", "en-US"))
