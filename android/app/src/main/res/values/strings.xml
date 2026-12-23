@@ -3,6 +3,7 @@
 <resources>
     <string name="app_name" translatable="false">Singer Prompter</string>
     <string name="search">Search</string>
+    <string name="clear">Clear the search</string>
     <string name="sort">Sort by name or by date</string>
     <string name="order">Ascending or descending order</string>
     <string name="new_folder">New folder</string>
@@ -18,6 +19,7 @@
     <string name="lyrics">Lyrics</string>
     <string name="add_photos">Add photos</string>
     <string name="add_file">Add a file</string>
+    <string name="remove">Remove</string>
     <string name="edit_lyrics">Edit the lyrics</string>
     <string name="listen">Follow my voice</string>
     <string name="pause">Pause</string>

@@ -12,7 +12,8 @@ import java.text.Normalizer
 object Lyrics {
     private val marks = Regex("\\p{Mn}+")
     private val apos = Regex("[’'`\\-]")
-    private val nonWord = Regex("[^\\p{L}\\p{N} ]+")
+    // \\p{Mc} : les signes voyelles des écritures indiennes font partie du mot
+    private val nonWord = Regex("[^\\p{L}\\p{N}\\p{Mc} ]+")
     private val spaces = Regex("\\s+")
 
     /** Texte comparable : minuscules, sans accents ni ponctuation (toutes les écritures, pas seulement a-z). */

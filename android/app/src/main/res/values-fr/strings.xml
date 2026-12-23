@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search">Rechercher</string>
+    <string name="clear">Effacer la recherche</string>
     <string name="sort">Trier par nom ou par date</string>
     <string name="order">Ordre croissant ou décroissant</string>
     <string name="new_folder">Nouveau dossier</string>
@@ -16,6 +17,7 @@
     <string name="lyrics">Paroles</string>
     <string name="add_photos">Ajouter des photos</string>
     <string name="add_file">Ajouter un fichier</string>
+    <string name="remove">Retirer</string>
     <string name="edit_lyrics">Modifier les paroles</string>
     <string name="listen">Suivre ma voix</string>
     <string name="pause">Pause</string>

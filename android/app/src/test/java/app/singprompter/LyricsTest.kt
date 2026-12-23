@@ -328,3 +328,95 @@ class TrackerTest {
         assertNull(Tracker(emptyList()).track(listOf("rien")))
     }
 }
+
+/**
+ * Le suivi dans d'autres langues, sans téléphone ni chanteur : on rejoue ce qu'envoie la reconnaissance vocale
+ * (les mots un par un, sans ponctuation, un mot sur cinq mal entendu, un sur neuf avalé) et on vérifie qu'à la fin
+ * de chaque vers la page est bien sur ce vers ou sur le suivant. Chansons traditionnelles ou vers écrits pour l'essai.
+ */
+class LanguagesTest {
+    /** Ligne affichée à la fin de chaque vers chanté. */
+    private fun sing(lines: List<String>, heardAs: (String) -> String = { it }): List<Int?> {
+        val t = Tracker(lines)
+        val heard = ArrayList<String>()
+        var n = 0
+        return lines.map { line ->
+            var shown: Int? = null
+            for (w in Lyrics.words(heardAs(line))) {
+                n++
+                if (n % 9 == 0) continue                               // mot avalé
+                heard.add(if (n % 5 == 0) "zzz" + w.reversed() else w) // mot mal entendu
+                t.track(heard.takeLast(Listener.MEMORY))?.let { shown = it }
+            }
+            shown
+        }
+    }
+
+    private fun follows(vararg lines: String, heardAs: (String) -> String = { it }) {
+        val l = lines.toList()
+        val shown = sing(l, heardAs)
+        // le premier vers peut ne pas suffire à s'y retrouver ; ensuite, jamais en retard, jamais plus d'un vers d'avance
+        for (i in 1 until l.size) assertTrue("vers $i : page sur ${shown[i]} — $shown", shown[i] == i || shown[i] == minOf(i + 1, l.lastIndex))
+    }
+
+    @Test fun `espagnol`() = follows(
+        "De la Sierra Morena, cielito lindo, vienen bajando", "Un par de ojitos negros, cielito lindo, de contrabando",
+        "Ay, ay, ay, ay, canta y no llores", "Porque cantando se alegran, cielito lindo, los corazones",
+        "Ese lunar que tienes, cielito lindo, junto a la boca", "No se lo des a nadie, cielito lindo, que a mí me toca")
+
+    @Test fun `allemand`() = follows(
+        "Die Gedanken sind frei, wer kann sie erraten", "Sie fliehen vorbei wie nächtliche Schatten",
+        "Kein Mensch kann sie wissen, kein Jäger erschießen", "Es bleibet dabei: die Gedanken sind frei",
+        "Ich denke, was ich will und was mich beglücket", "Doch alles in der Still und wie es sich schicket")
+
+    @Test fun `italien`() = follows(
+        "La luna sopra il fiume questa sera", "Io canto piano per non svegliarti", "Il vento porta via la mia canzone",
+        "E la riporta a casa domattina", "Dormi, amore mio, che il giorno è lontano", "Io resto qui a guardare le stelle")
+
+    @Test fun `portugais`() = follows(
+        "Eu vou cantar para o mar esta noite", "A lua cheia ilumina o caminho", "Não há estrada sem pedra nem saudade",
+        "O meu coração conhece a canção", "Vem comigo até ao fim da madrugada", "Que o rio sabe sempre onde vai")
+
+    @Test fun `russe`() = follows(
+        "Калинка, калинка, калинка моя", "В саду ягода малинка, малинка моя", "Под сосною, под зелёною",
+        "Спать положите вы меня", "Ай-люли, люли, ай-люли", "Спать положите вы меня")
+
+    @Test fun `grec`() = follows(
+        "Το φεγγάρι πάνω από τη θάλασσα", "Τραγουδώ για σένα απόψε", "Ο άνεμος φέρνει τη φωνή σου",
+        "Και η νύχτα γίνεται φως", "Μείνε κοντά μου ως το πρωί", "Να δούμε μαζί την αυγή")
+
+    @Test fun `turc`() = follows(
+        "Üsküdar'a gider iken aldı da bir yağmur", "Kâtibimin setresi uzun, eteği çamur",
+        "Kâtip uykudan uyanmış, gözleri mahmur", "Kâtip benim, ben kâtibin, el ne karışır",
+        "Kâtibime kolalı da gömlek ne güzel yaraşır", "Üsküdar'a gider iken bir mendil buldum")
+
+    @Test fun `coréen`() = follows(
+        "아리랑 아리랑 아라리요", "아리랑 고개로 넘어간다", "나를 버리고 가시는 님은", "십리도 못가서 발병난다",
+        "청천 하늘엔 잔별도 많고", "우리네 가슴엔 희망도 많다")
+
+    @Test fun `vietnamien`() = follows(
+        "Trăng lên trên dòng sông đêm nay", "Em hát cho anh nghe một bài", "Gió mang lời ca bay về xa",
+        "Qua bao cánh đồng và núi cao", "Mai này ta về thăm quê cũ", "Nghe tiếng mẹ ru bên hiên nhà")
+
+    @Test fun `arabe, paroles écrites avec les voyelles, reconnues sans`() = follows(
+        "القَمَرُ فَوْقَ النَّهْرِ هذِهِ اللَّيْلَة", "أُغَنِّي لِلْبَحْرِ أُغْنِيَةً قَدِيمَة", "وَالرِّيحُ تَحْمِلُ صَوْتِي إِلَى البَعِيد",
+        "إِلَى بَيْتِنَا الصَّغِيرِ عَلَى التَّلّ", "يَا لَيْلُ طُلْ وَيَا نَجْمُ اسْهَرْ", "حَتَّى يَعُودَ الحَبِيبُ مِنَ السَّفَر",
+        heardAs = { it.replace(Regex("[\\u064B-\\u0652]"), "") })
+
+    @Test fun `hébreu, paroles écrites avec les points-voyelles, reconnues sans`() = follows(
+        "הִנֵּה מַה טּוֹב וּמַה נָּעִים", "שֶׁבֶת אַחִים גַּם יָחַד", "הַלַּיְלָה יוֹרֵד עַל הָעִיר", "וְהָרוּחַ שָׁרָה בָּעֵצִים",
+        "אֲנִי שָׁר לָךְ שִׁיר יָשָׁן", "עַד שֶׁיַּעֲלֶה הַבֹּקֶר",
+        heardAs = { it.replace(Regex("[\\u0591-\\u05C7]"), "") })
+
+    @Test fun `hindi, les signes voyelles ne coupent pas les mots`() {
+        assertEquals(listOf("रघपति", "राघव", "राजा", "राम"), Lyrics.words("रघुपति राघव राजा राम"))
+        follows("रघुपति राघव राजा राम", "पतित पावन सीता राम", "ईश्वर अल्लाह तेरो नाम", "सब को सन्मति दे भगवान",
+            "चाँद नदी के ऊपर आज की रात", "मैं गाता हूँ सागर के लिए पुराना गीत")
+    }
+
+    @Test fun `japonais, chinois, thaï, limite connue, des langues sans espaces ne sont pas suivies`() {
+        // toute la ligne ne fait qu'un « mot » : la page ne bouge pas toute seule, on avance en touchant les lignes
+        assertEquals(1, Lyrics.words("さくらさくら弥生の空は").size)
+        assertEquals(listOf(null, null), sing(listOf("さくらさくら弥生の空は", "見渡すかぎり"), heardAs = { it.take(4) }))
+    }
+}

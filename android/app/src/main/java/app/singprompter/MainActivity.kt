@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -226,7 +227,8 @@ class MainActivity : ComponentActivity() {
     fun App() {
         val ctx = LocalContext.current
         val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() else Toast.makeText(ctx, "🎤 ✕", Toast.LENGTH_SHORT).show() }
-        val startListening: () -> Unit = { wantListen = true; if (hasMic()) listen() else perm.launch(Manifest.permission.RECORD_AUDIO) }
+        // un téléphone sans reconnaissance vocale sert de prompteur à la main : on ne lui demande pas le micro pour rien
+        val startListening: () -> Unit = { wantListen = true; if (hasMic()) listen() else if (listener.available) perm.launch(Manifest.permission.RECORD_AUDIO) }
         // ouvrir une chanson lance l'écoute ; au retour d'une correction, seulement si le chanteur ne l'avait pas mise en pause
         val play: (Song, Boolean) -> Unit = { s, resume -> openSong(s, resume); if (screen == Screen.PLAY && (wantListen || !resume)) startListening() }
         BackHandler(enabled = screen != Screen.LIB || here != null) {
@@ -246,7 +248,8 @@ class MainActivity : ComponentActivity() {
                         onBack = { listener.stop(); screen = Screen.LIB },
                         onEdit = { listener.stop(); screen = Screen.EDIT },
                         onToggle = { if (mic != Listener.State.OFF) { wantListen = false; listener.stop() } else startListening() },
-                        onTap = { listener.resetHeard(); if (mic == Listener.State.OFF) startListening() })
+                        // toucher une ligne relance l'écoute, mais ne redemande pas le micro à qui l'a refusé : le bouton lecture sert à ça
+                        onTap = { listener.resetHeard(); if (mic == Listener.State.OFF && hasMic()) startListening() })
                 }
                 Screen.MOVE -> MoveScreen()
                 Screen.EDIT -> current?.let { s -> EditScreen(s) { play(it, true) } }
@@ -276,8 +279,13 @@ class MainActivity : ComponentActivity() {
         val goUp = { here = store.folders.firstOrNull { it.id == here }?.parent; sel = null }
         val searchLabel = stringResource(R.string.search)
         val addLabel = stringResource(R.string.add_song)
+        val clearLabel = stringResource(R.string.clear)
 
-        Column(Modifier.fillMaxSize().systemBarsPadding()) {
+        val list = rememberLazyListState()
+        // le champ du nouveau dossier s'ouvre en haut de la liste : on l'y amène, même si elle était déroulée plus bas
+        LaunchedEffect(editing) { if (editing == "new") list.scrollToItem(0) }
+        // imePadding : la liste s'arrête au-dessus du clavier, le nom qu'on est en train de taper reste visible
+        Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             // logo
             Row(Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Logo(30.dp)
@@ -292,7 +300,7 @@ class MainActivity : ComponentActivity() {
                     BasicTextField(q, { q = it; sel = null }, Modifier.weight(1f).semantics { contentDescription = searchLabel }, singleLine = true,
                         textStyle = TextStyle(color = Ink, fontSize = 17.sp, fontFamily = Atkinson), cursorBrush = SolidColor(Acc),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
-                    if (q.isNotEmpty()) Box(Modifier.size(28.dp).clip(CircleShape).clickable { q = "" }, contentAlignment = Alignment.Center) { Ico(Icons.close, Dim, 16.dp) }
+                    if (q.isNotEmpty()) Box(Modifier.size(28.dp).clip(CircleShape).clickable { q = "" }.semantics { contentDescription = clearLabel }, contentAlignment = Alignment.Center) { Ico(Icons.close, Dim, 16.dp) }
                 }
                 IconBtn(if (sortAlpha) Icons.az else Icons.clock, stringResource(R.string.sort), Mute, size = 44.dp) { sortAlpha = !sortAlpha; asc = sortAlpha; prefs.edit().putBoolean("alpha", sortAlpha).putBoolean("asc", asc).apply() }
                 IconBtn(if (asc) Icons.up else Icons.down, stringResource(R.string.order), Dim, size = 30.dp) { asc = !asc; prefs.edit().putBoolean("asc", asc).apply() }
@@ -307,7 +315,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Box(Modifier.weight(1f)) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 120.dp)) {
                     if (editing == "new") item(key = "new") { NameRow("") { n -> if (n.isNotBlank()) store.addFolder(n.trim(), here); editing = null } }
                     items(folders, key = { "f" + it.id }) { f ->
                         if (editing == f.id) NameRow(f.name) { n -> if (n.isNotBlank()) store.renameFolder(f.id, n.trim()); editing = null }
@@ -448,6 +456,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         val lyricsLabel = stringResource(R.string.lyrics)
+        val removeLabel = stringResource(R.string.remove)
         Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { inputs.clear(); pasteText = ""; screen = Screen.LIB }
@@ -462,7 +471,7 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.align(Alignment.BottomStart).size(72.dp, 96.dp).clip(RoundedCornerShape(10.dp)).border(1.dp, LineC, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
                             if (x is Input.Img) Thumb(x.uri) else Ico(Icons.file, Dim, 26.dp)
                         }
-                        Box(Modifier.align(Alignment.TopEnd).size(28.dp).clip(CircleShape).background(LineC).clickable { if (!busy) inputs.removeAt(i) }, contentAlignment = Alignment.Center) { Ico(Icons.close, Ink, 14.dp) }
+                        Box(Modifier.align(Alignment.TopEnd).size(28.dp).clip(CircleShape).background(LineC).clickable { if (!busy) inputs.removeAt(i) }.semantics { contentDescription = removeLabel }, contentAlignment = Alignment.Center) { Ico(Icons.close, Ink, 14.dp) }
                     }
                 }
             }
@@ -531,7 +540,8 @@ class MainActivity : ComponentActivity() {
             // défilement à la main : la voix reprend à partir de la ligne regardée
             LaunchedEffect(scroll.isScrollInProgress) {
                 if (!scroll.isScrollInProgress && laid && System.currentTimeMillis() - touch < 4000) {
-                    val y = scroll.value + hPx * 0.34f
+                    // à un pixel près : les positions sont arrondies, et sans cette marge on retombait sur la ligne d'avant
+                    val y = scroll.value + hPx * 0.34f + 1f
                     var best = 0; for (i in ys.indices) if (ys[i] <= y) best = i
                     tracker.jumpToLine(best); touch = 0
                     lines.getOrNull(best)?.let { place = it.verse }

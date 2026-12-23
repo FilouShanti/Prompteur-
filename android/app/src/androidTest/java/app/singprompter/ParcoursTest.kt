@@ -1,0 +1,396 @@
+package app.singprompter
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.rule.GrantPermissionRule
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Chanson écrite pour les essais (aucune chanson connue : la recherche en ligne ne la trouve pas). */
+val SONG = """
+    Morning on the river
+    Light across the water
+    I row against the current and I sing to keep the time
+    The valley wakes up slowly
+
+    Oh, carry me home
+    Carry me home tonight
+    Oh, carry me home
+    The river knows the way
+
+    Evening on the river
+    Stars across the water
+    The oars are getting heavy but the song is keeping time
+    The valley falls asleep
+
+    Oh, carry me home
+    Carry me home tonight
+    Oh, carry me home
+    The river knows the way
+""".trimIndent()
+
+const val TITLE = "Morning on the river"
+
+/** Les parcours d'un chanteur dans l'appli, du premier lancement au concert. */
+@RunWith(AndroidJUnit4::class)
+class ParcoursTest {
+    @get:Rule val micro: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.RECORD_AUDIO)
+    @get:Rule val ui = createEmptyComposeRule()
+    private var app: ActivityScenario<MainActivity>? = null
+
+    @Before fun fresh() { Phone.reset() }
+
+    @After fun close() {
+        app?.close()
+        Phone.device.setOrientationNatural(); Phone.device.unfreezeRotation()
+    }
+
+    private fun open(intent: Intent? = null): ActivityScenario<MainActivity> {
+        val s = if (intent == null) ActivityScenario.launch(MainActivity::class.java) else ActivityScenario.launch<MainActivity>(intent)
+        app = s
+        return s
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> ActivityScenario<MainActivity>.read(f: (MainActivity) -> T): T {
+        var v: T? = null
+        onActivity { v = f(it) }
+        return v as T
+    }
+
+    private fun onPlayScreen(ms: Long = 30_000) = ui.await("l'écran de chant", label(R.string.edit_lyrics), ms)
+    private fun onLibrary() = ui.await("la bibliothèque", label(R.string.add_song))
+
+    private fun shareText(text: String) = Intent(Intent.ACTION_SEND).setClass(Phone.ctx, MainActivity::class.java).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+
+    // ---------------------------------------------------------------- le parcours principal
+
+    @Test fun coller_des_paroles_chanter_corriger() {
+        val app = open()
+        onLibrary()
+        Phone.shot("01-premier-lancement")
+        ui.button(R.string.add_song).performClick()
+        ui.button(R.string.lyrics).performTextInput(SONG)
+        Phone.shot("02-paroles-collees")
+        ui.button(R.string.done).performClick()
+        onPlayScreen()
+
+        // chaque mot tapé est à l'écran, dans l'ordre, sans un mot de plus
+        assertEquals(wordsOf(SONG), ui.lines().flatMap { wordsOf(it) })
+        val song = app.read { it.current!! }
+        assertEquals("les couplets tapés sont gardés", 4, song.sections.size)
+        assertEquals(TITLE, song.title)
+        assertEquals("l'anglais est reconnu", "en", song.lang.take(2))
+        Phone.shot("03-chant")
+
+        // l'écoute : selon le téléphone elle marche, n'existe pas, ou échoue ; dans tous les cas l'appli tient debout
+        Thread.sleep(4000)
+        Phone.note("écoute : moteur présent=${app.read { it.listener.available }}, état 4 s après l'ouverture=${app.read { it.mic }}")
+        if (app.read { it.listener.available }) assertTrue(ui.has(label(R.string.pause)) || ui.has(label(R.string.listen)))
+        else assertFalse("pas de bouton d'écoute sans reconnaissance vocale", ui.has(label(R.string.pause)) || ui.has(label(R.string.listen)))
+
+        // toucher une ligne du doigt : on repart de là, et c'est bien ce vers qui est retenu (pas son voisin)
+        ui.onAllNodes(hasText("Oh, carry me home") and LINE)[0].performScrollTo().performClick()
+        ui.waitForIdle()
+        val place = app.read { it.place }
+        assertEquals("le vers touché est retenu", 4, place)
+        Phone.shot("04-chant-apres-un-toucher")
+
+        // corriger les paroles : un mot changé, un couplet coupé en deux
+        ui.button(R.string.edit_lyrics).performClick()
+        val field = ui.button(R.string.lyrics)
+        assertEquals(SONG, field.fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text)
+        val edited = SONG.replace("The valley wakes up slowly", "The valley wakes, and so do I").replace("Carry me home tonight\nOh, carry me home\nThe river knows the way\n\nEvening", "Carry me home tonight\n\nOh, carry me home\nThe river knows the way\n\nEvening")
+        field.performTextReplacement(edited)
+        Phone.shot("05-correction")
+        ui.button(R.string.save).performClick()
+        onPlayScreen()
+        assertEquals(wordsOf(edited), ui.lines().flatMap { wordsOf(it) })
+        assertEquals(5, app.read { it.current!!.sections.size })
+        assertEquals(Song.EDITED, app.read { it.current!!.fmt })
+        assertEquals("on revient au vers où l'on était", place, app.read { it.place })
+        Phone.shot("06-apres-correction")
+
+        // retour : la chanson est dans la bibliothèque, et elle y est encore après avoir fermé l'appli
+        ui.button(R.string.back).performClick()
+        ui.text(TITLE)
+        Phone.shot("07-bibliotheque")
+        app.close()
+        open()
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+        assertEquals(wordsOf(edited), ui.lines().flatMap { wordsOf(it) })
+    }
+
+    @Test fun un_texte_colle_d_un_seul_bloc_recoit_des_couplets() {
+        // pas de ligne vide : l'appli pose les blancs elle-même (et interroge l'IA du téléphone s'il en a une)
+        val flat = SONG.lines().filter { it.isNotBlank() }
+        val app = open(shareText(flat.joinToString("\n")))
+        ui.button(R.string.done).performClick()
+        onPlayScreen()
+        val song = app.read { it.current!! }
+        assertEquals("aucune ligne perdue ni déplacée", flat, song.sections.flatten())
+        assertEquals("des couplets de quatre lignes", listOf(4, 4, 4, 4), song.sections.map { it.size })
+    }
+
+    // ---------------------------------------------------------------- la bibliothèque
+
+    @Test fun ranger_renommer_chercher_trier_supprimer() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG), Phone.song(2, "Black is the colour", "Black is the colour\nOf my true love's hair"), Phone.song(3, "Zebra crossing blues", "Zebra\nCrossing")))
+        var app = open()
+        onLibrary()
+
+        // un dossier
+        ui.button(R.string.new_folder).performClick()
+        ui.await("le champ du nom", NAME_FIELD).performTextInput("Concert")
+        ui.onNode(NAME_FIELD).performImeAction()
+        ui.text("Concert")
+
+        // appui long sur une chanson : la ranger dans le dossier
+        ui.text("Black is the colour").performTouchInput { longClick() }
+        Phone.shot("10-appui-long")
+        ui.button(R.string.move).performClick()
+        Phone.shot("11-choisir-un-dossier")
+        ui.text("Concert").performClick()
+        onLibrary()
+        ui.awaitGone("la chanson rangée", hasText("Black is the colour"))
+        ui.text("Concert").performClick()
+        ui.text("Black is the colour")
+        Phone.shot("12-dans-le-dossier")
+        ui.text("Concert").performClick() // toucher le dossier ouvert : on remonte
+        ui.text(TITLE)
+
+        // renommer
+        ui.text("Zebra crossing blues").performTouchInput { longClick() }
+        ui.button(R.string.rename).performClick()
+        ui.await("le champ du nom", NAME_FIELD).performTextReplacement("Zebra blues")
+        ui.onNode(NAME_FIELD).performImeAction()
+        ui.text("Zebra blues")
+
+        // chercher : on trouve aussi ce qui est rangé dans un dossier
+        ui.button(R.string.search).performTextInput("BLACK")
+        ui.text("Black is the colour")
+        assertFalse(ui.has(hasText(TITLE)))
+        Phone.shot("13-recherche")
+        ui.button(R.string.clear).performClick()
+        ui.text(TITLE)
+
+        // trier par nom, puis inverser
+        fun y(t: String) = ui.text(t).fetchSemanticsNode().positionInRoot.y
+        ui.button(R.string.sort).performClick()
+        assertTrue("ordre alphabétique", y(TITLE) < y("Zebra blues"))
+        ui.button(R.string.order).performClick()
+        assertTrue("ordre inverse", y(TITLE) > y("Zebra blues"))
+
+        // supprimer une chanson, puis le dossier : ce qu'il contenait remonte, rien n'est perdu
+        ui.text("Zebra blues").performTouchInput { longClick() }
+        ui.button(R.string.delete).performClick()
+        ui.awaitGone("la chanson supprimée", hasText("Zebra blues"))
+        ui.text("Concert").performTouchInput { longClick() }
+        ui.button(R.string.delete).performClick()
+        ui.text("Black is the colour")
+
+        // tout est enregistré
+        app.close()
+        app = open()
+        ui.text("Black is the colour"); ui.text(TITLE)
+        assertFalse(ui.has(hasText("Zebra blues")) || ui.has(hasText("Concert")))
+        assertEquals(2, app.read { it.store.songs.size })
+    }
+
+    // ---------------------------------------------------------------- l'écran tourne, l'appli passe en arrière-plan, Android la ferme
+
+    @Test fun tourner_l_ecran_quitter_revenir() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        val app = open()
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+        ui.tapLine(9)
+        ui.waitForIdle()
+        val place = app.read { it.place }
+
+        Phone.device.setOrientationLeft()
+        Thread.sleep(2500)
+        onPlayScreen()
+        assertEquals(wordsOf(SONG), ui.lines().flatMap { wordsOf(it) })
+        assertEquals("même vers après la rotation", place, app.read { it.place })
+        Phone.shot("20-chant-en-paysage")
+        Phone.device.setOrientationNatural()
+        Thread.sleep(2500)
+        onPlayScreen()
+
+        // l'appli passe en arrière-plan puis revient
+        app.moveToState(Lifecycle.State.CREATED)
+        app.moveToState(Lifecycle.State.RESUMED)
+        onPlayScreen()
+        assertEquals(place, app.read { it.place })
+
+        // Android ferme l'appli en arrière-plan : au retour, même chanson, même vers
+        app.recreate()
+        onPlayScreen()
+        assertEquals(TITLE, app.read { it.current?.title })
+        assertEquals(place, app.read { it.place })
+        assertEquals(wordsOf(SONG), ui.lines().flatMap { wordsOf(it) })
+
+        // pareil pendant une correction et pendant une saisie
+        ui.button(R.string.edit_lyrics).performClick()
+        ui.button(R.string.lyrics).performTextReplacement("Just one line\nAnd another")
+        app.recreate()
+        assertEquals("Just one line\nAnd another", ui.button(R.string.lyrics).fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text)
+        ui.button(R.string.cancel).performClick()
+        onPlayScreen()
+        ui.button(R.string.back).performClick()
+        ui.button(R.string.add_song).performClick()
+        ui.button(R.string.lyrics).performTextInput("Half a song")
+        app.recreate()
+        assertEquals("Half a song", ui.button(R.string.lyrics).fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text)
+    }
+
+    // ---------------------------------------------------------------- partager vers l'appli
+
+    @Test fun partager_un_texte_depuis_une_autre_appli() {
+        val app = open(shareText(SONG))
+        assertEquals(SONG, ui.button(R.string.lyrics).fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text)
+        ui.button(R.string.done).performClick()
+        onPlayScreen()
+        assertEquals(TITLE, app.read { it.current?.title })
+
+        // un deuxième partage arrive alors que l'appli est ouverte sur une chanson
+        Phone.ctx.startActivity(shareText("Second song\nSecond line").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ui.await("les paroles partagées", hasText("Second song", substring = true))
+        ui.button(R.string.done).performClick()
+        onPlayScreen()
+        assertEquals("Second song", app.read { it.current?.title })
+        assertEquals(2, app.read { it.store.songs.size })
+    }
+
+    // ---------------------------------------------------------------- captures d'écran : la lecture d'image du téléphone
+
+    @Test fun lire_des_captures_d_ecran() {
+        val shots = listOf(Phone.asset("capture1.png"), Phone.asset("capture2.jpg"))
+        val app = open()
+        onLibrary()
+        app.onActivity { a -> a.inputs.clear(); shots.forEach { a.inputs.add(Input.Img(it)) }; a.pasteText = ""; a.screen = Screen.ADD }
+        ui.button(R.string.done)
+        Thread.sleep(1500) // les vignettes
+        Phone.shot("30-captures-choisies")
+        val t0 = System.currentTimeMillis()
+        ui.button(R.string.done).performClick()
+        onPlayScreen(90_000)
+        val song = app.read { it.current!! }
+        Phone.note("captures lues en ${(System.currentTimeMillis() - t0) / 1000} s : titre=« ${song.title} », artiste=« ${song.artist} », ${song.sections.size} couplets")
+        Phone.note(song.sections.joinToString("\n\n") { it.joinToString("\n") })
+        Phone.shot("31-chanson-lue")
+
+        val got = song.sections.flatten().map { Lyrics.norm(it) }
+        val want = SONG.lines().filter { it.isNotBlank() }.map { Lyrics.norm(it) }
+        assertEquals("le titre vient du haut de la capture", "Carry Me Home", song.title)
+        assertEquals("The River Band", song.artist)
+        // ni l'heure, ni les onglets, ni l'en-tête dans les paroles
+        for (junk in listOf("12 13", "12 14", "up next", "related", "lyrics", "river band"))
+            assertFalse("« $junk » ne fait pas partie des paroles : $got", got.any { junk in it })
+        assertFalse("le titre seul n'est pas une ligne de paroles : $got", "carry me home" in got)
+        // les vers coupés par l'écran sont recollés, les lignes communes aux deux captures ne sont pas doublées
+        val found = want.count { it in got }
+        assertTrue("$found lignes sur ${want.size} retrouvées telles quelles : $got", found >= want.size - 2)
+        assertTrue("${got.size} lignes au lieu de ${want.size} : $got", got.size in want.size - 1..want.size + 1)
+    }
+
+    // ---------------------------------------------------------------- l'achat
+
+    @Test fun apres_l_essai_gratuit_l_ecran_d_achat() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        Phone.ctx.getSharedPreferences("billing", Context.MODE_PRIVATE).edit().putBoolean("onSale", true).putLong("trial", Billing.TRIAL_MS).commit()
+        open()
+        ui.text(TITLE).performClick()
+        ui.button(R.string.close)
+        assertFalse("la chanson ne s'ouvre pas", ui.has(label(R.string.edit_lyrics)))
+        Phone.shot("40-achat")
+        // sans Google Play ou sans réseau, toucher le prix ne fait rien de mal
+        ui.text("…").performClick()
+        Thread.sleep(1500)
+        ui.button(R.string.close).performClick()
+        onLibrary()
+    }
+
+    @Test fun pendant_l_essai_gratuit_rien_n_est_bloque() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        Phone.ctx.getSharedPreferences("billing", Context.MODE_PRIVATE).edit().putBoolean("onSale", true).putLong("trial", Billing.TRIAL_MS - 60_000).commit()
+        open()
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+    }
+
+    // ---------------------------------------------------------------- bibliothèques d'avant, fichier abîmé
+
+    @Test fun une_bibliotheque_d_une_ancienne_version_est_reprise() {
+        // version 2 : pas de couplets, des vers coupés, l'en-tête des captures au milieu des paroles
+        File(Phone.ctx.filesDir, "library.json").writeText("""{"songs":[{"id":"s1","title":"Carry Me Home","artist":"The River Band","folder":null,"added":5,"lang":"en-US",
+            "sections":[["Morning on the river","Light across the water","I row against the current","and I sing to keep the time","Carry Me Home","The River Band","Oh, carry me home","Carry me home tonight"]]}],
+            "folders":[{"id":"f7","name":"Vieux","parent":null}]}""")
+        val app = open()
+        ui.text("Vieux")
+        ui.text("Carry Me Home").performClick()
+        onPlayScreen()
+        val lines = app.read { it.current!!.sections.flatten() }
+        assertEquals(listOf("Morning on the river", "Light across the water", "I row against the current and I sing to keep the time", "Oh, carry me home", "Carry me home tonight"), lines)
+    }
+
+    @Test fun un_fichier_abime_n_empeche_pas_l_appli_de_s_ouvrir() {
+        File(Phone.ctx.filesDir, "library.json").writeText("{\"songs\":[{\"id\":\"s1\",\"title\":\"Coup")
+        open()
+        onLibrary()
+        assertTrue("le fichier abîmé est mis de côté, pas écrasé", File(Phone.ctx.filesDir, "library.broken.json").exists())
+        // et on peut tout de suite ajouter une chanson
+        ui.button(R.string.add_song).performClick()
+        ui.button(R.string.lyrics).performTextInput("One line\nTwo lines")
+        ui.button(R.string.done).performClick()
+        onPlayScreen()
+    }
+
+    // ---------------------------------------------------------------- très longs textes (un discours, un spectacle entier)
+
+    @Test fun un_tres_long_texte_reste_utilisable() {
+        for (n in listOf(300, 1500)) {
+            Phone.reset()
+            val text = (1..n).joinToString("\n") { i -> (if (i % 4 == 1 && i > 1) "\n" else "") + "Line number $i of a very long evening" }
+            val app = open(shareText(text))
+            var t0 = System.currentTimeMillis()
+            ui.button(R.string.done).performClick()
+            onPlayScreen(120_000)
+            ui.waitForIdle()
+            val opening = System.currentTimeMillis() - t0
+            assertEquals(n, app.read { it.current!!.sections.flatten().size })
+            t0 = System.currentTimeMillis()
+            ui.tapLine(ui.lines().size - 3)
+            ui.waitForIdle()
+            val jump = System.currentTimeMillis() - t0
+            Phone.note("texte de $n lignes : ouvert en $opening ms, saut à la fin en $jump ms")
+            if (n == 1500) Phone.shot("50-fin-d-un-tres-long-texte")
+            assertTrue("ouverture en $opening ms", opening < 60_000)
+            app.close()
+        }
+    }
+}

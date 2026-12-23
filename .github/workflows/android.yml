@@ -1,5 +1,7 @@
 name: Android
-# main : teste, compile et publie la version. Les branches claude/** : testent et compilent seulement.
+# main : teste, compile et publie la version.
+# Les branches claude/** : testent, compilent, puis essaient l'appli sur des téléphones simulés (android/essais.sh) ;
+# les photos d'écran et les remarques de ces essais sont rangées dans la branche « essais ».
 on:
   push:
     branches: [main, 'claude/**']
@@ -20,8 +22,19 @@ jobs:
       - name: Test and build
         working-directory: android
         run: gradle --no-daemon testReleaseUnitTest assembleRelease
+      - name: Build the on-device tests
+        if: github.ref != 'refs/heads/main'
+        working-directory: android
+        run: gradle --no-daemon assembleReleaseAndroidTest
       - name: Rename
-        run: cp android/app/build/outputs/apk/release/app-release.apk SingPrompter.apk
+        run: |
+          mkdir apks
+          cp android/app/build/outputs/apk/release/app-release.apk SingPrompter.apk
+          cp SingPrompter.apk apks/
+          cp android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk apks/SingPrompterEssais.apk || true
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main'
+        with: { name: apks, path: apks, retention-days: 3 }
       - uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
@@ -29,3 +42,67 @@ jobs:
           name: Version de test ${{ github.run_number }}
           make_latest: true
           files: SingPrompter.apk
+
+  # L'appli utilisée pour de vrai sur des téléphones simulés : du plus vieil Android accepté au plus récent.
+  phones:
+    name: Essais sur ${{ matrix.name }}
+    if: github.ref != 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Android 8 sans les services Google : ni reconnaissance vocale ni Play Store, et les petits écrans
+          - { name: android-8, api: 26, target: default, variantes: 'petit mini' }
+          - { name: android-11, api: 30, target: google_apis, variantes: 'petit-grande-police' }
+          - { name: android-13, api: 33, target: google_apis, variantes: 'grande-police arabe' }
+          # avec le Play Store installé (personne n'y est connecté)
+          - { name: android-15, api: 35, target: google_apis_playstore, variantes: '' }
+          # la version visée, avec la mémoire en pages de 16 Ko qu'exige Google Play, et une tablette
+          - { name: android-16, api: 36, target: google_apis_ps16k, variantes: 'tablette' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash android/essais.sh ${{ matrix.name }} ${{ matrix.variantes }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essais-${{ matrix.name }}
+          path: essais
+          retention-days: 7
+
+  report:
+    name: Photos des essais
+    if: always() && github.ref != 'refs/heads/main'
+    needs: phones
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: essais-*
+          path: out
+          merge-multiple: true
+      - name: Publish on the essais branch
+        run: |
+          cd out
+          git init -q -b essais
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Essais de ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essais

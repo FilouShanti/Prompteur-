@@ -17,7 +17,10 @@ android {
         targetSdk = 36
         versionCode = run
         versionName = "0.1.$run"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // les essais sur téléphone (src/androidTest) font tourner la version qui est distribuée, pas une version de mise au point
+    testBuildType = "release"
     // Clé de TEST uniquement (publique, mot de passe Android standard). La vraie clé de publication restera secrète.
     signingConfigs {
         create("test") {
@@ -54,4 +57,12 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2025.05.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:core:1.7.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:rules:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
