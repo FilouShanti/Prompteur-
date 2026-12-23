@@ -42,6 +42,9 @@ run() {
   fi
 }
 
+# le téléphone simulé vient de démarrer : on lui laisse le temps de finir ses propres mises en route
+sleep 25
+
 # d'abord la demande d'accès au micro, sur l'appli tout juste installée ; ensuite tout le reste
 run micro -e class "$pkg.MicroTest"
 run parcours -e notClass "$pkg.MicroTest"

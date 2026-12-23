@@ -29,16 +29,18 @@ object Online {
 
     private fun contains(set: Set<String>, n: String) = n in set || (n.length > 10 && set.any { it.length > 10 && (it.contains(n) || n.contains(it)) })
 
-    /** Part des lignes de l'utilisateur qu'on retrouve dans ces paroles. */
-    private fun overlap(lines: List<String>, plain: String): Double {
+    /** Les lignes de l'utilisateur qu'on retrouve dans ces paroles : leur nombre, et leur part. */
+    private fun overlap(lines: List<String>, plain: String): Pair<Int, Double> {
         val set = plain.lines().map(Lyrics::norm).filter { it.isNotEmpty() }.toSet()
         val ls = lines.map(Lyrics::norm).filter { it.isNotEmpty() }.distinct()
-        return if (ls.isEmpty()) 0.0 else ls.count { contains(set, it) }.toDouble() / ls.size
+        val hits = ls.count { contains(set, it) }
+        return hits to (if (ls.isEmpty()) 0.0 else hits.toDouble() / ls.size)
     }
 
     /**
      * Cherche la chanson à partir du titre vu sur une capture ([hints]) et de quelques débuts de lignes.
-     * Ne renvoie que ce qui ressemble vraiment (au moins la moitié des lignes), et n'insiste pas si le réseau est lent.
+     * Ne renvoie que ce qui ressemble vraiment (au moins la moitié des lignes, et au moins trois : une phrase banale
+     * se retrouve dans bien des chansons), et n'insiste pas si le réseau est lent.
      */
     suspend fun find(lines: List<String>, hints: List<String>): Match? = withContext(Dispatchers.IO) {
         val qs = LinkedHashSet<String>()
@@ -54,8 +56,8 @@ object Online {
             for (i in 0 until minOf(arr.length(), 8)) {
                 val o = arr.optJSONObject(i) ?: continue
                 val plain = o.optString("plainLyrics").takeIf { it.isNotBlank() && it != "null" } ?: continue
-                val s = overlap(lines, plain)
-                if (s > (best?.score ?: 0.0)) best = Match(o.optString("trackName"), o.optString("artistName"), plain, s)
+                val (hits, s) = overlap(lines, plain)
+                if (hits >= 3 && s > (best?.score ?: 0.0)) best = Match(o.optString("trackName"), o.optString("artistName"), plain, s)
             }
             if ((best?.score ?: 0.0) > 0.8) break
         }
