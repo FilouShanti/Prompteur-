@@ -77,9 +77,8 @@ if [ "${1:-}" = voix ]; then
   mkdir -p /tmp/voix
   for f in android/app/src/androidTest/assets/voix-*.ogg; do oggdec -Q -o "/tmp/voix/$(basename "${f%.ogg}").wav" "$f"; done
   /tmp/venv/bin/python android/injecte.py "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/emulator" /tmp/voix > "$out/injecte.txt" 2>&1 & inj=$!
-  # on attend qu'il ait chargé les voix et branché son micro sur le simulateur, avant que l'appli n'écoute
-  for _ in $(seq 60); do grep -q "^micro simulé : branché" "$out/injecte.txt" 2> /dev/null && break; kill -0 "$inj" 2> /dev/null || break; sleep 1; done
-  sleep 2
+  # on attend qu'il ait chargé les voix et joint le simulateur
+  for _ in $(seq 60); do grep -q "^micro simulé : prêt" "$out/injecte.txt" 2> /dev/null && break; kill -0 "$inj" 2> /dev/null || break; sleep 1; done
   run voix -e class "$pkg.VoixTest"
   # ce que l'appli a demandé au téléphone et ce qu'il a refusé, puis ce que son service de reconnaissance en dit
   adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" > "$out/voix-ecoute.txt"

@@ -350,6 +350,9 @@ class LyricsTest {
         assertNull(Lyrics.listenLang(emptyList(), listOf("ja-JP", "en-US")))
         assertNull(Lyrics.listenLang(listOf("und" to 1f), listOf("ja-JP")))
         assertNull(Lyrics.listenLang(listOf("es" to .4f, "pt" to .35f), listOf("de-DE")))
+        // un texte où le détecteur ne fait que deviner ne devient pas « dans la langue du téléphone » pour autant
+        assertNull(Lyrics.listenLang(listOf("en" to .08f, "de" to .05f), listOf("en-US")))
+        assertNull(Lyrics.listenLang(listOf("fr" to .15f), listOf("fr-FR")))
     }
 
     @Test fun `un texte tapé garde ses blancs, même autour de très gros blocs`() {

@@ -19,7 +19,8 @@ import org.junit.runner.RunWith
  * Une voix dit les paroles, l'appli doit suivre. La voix est une voix de synthèse enregistrée (voix.py), une par langue.
  *
  * Cet essai ne tourne que sur un téléphone simulé à qui essais.sh sait faire entendre un son (mode « voix ») : quand
- * l'essai écrit « pret <langue> » dans le journal du téléphone, la voix est envoyée droit dans son micro.
+ * l'essai écrit « pret <langue> » dans le journal du téléphone, la voix est envoyée droit dans son micro (injecte.py),
+ * et « fin <langue> » arrête l'envoi.
  */
 @RunWith(AndroidJUnit4::class)
 class VoixTest {
@@ -61,16 +62,23 @@ class VoixTest {
             Phone.note("voix $lang : écoute ${app.read { it.mic }} après ${(System.currentTimeMillis() - t0) / 1000} s")
             // pour une langue que le téléphone n'a pas en mémoire, l'appli essaie d'abord sans internet : on la laisse trouver
             Thread.sleep(3000)
-            val length = length("voix-$lang.ogg") + 15_000
+            // le téléphone simulé prend la voix un peu moins vite qu'elle n'est dite : on lui laisse de la marge
+            val length = length("voix-$lang.ogg") + 25_000
             Log.i("VOIX", "pret $lang")
             var seen = ""
+            var doneAt = 0L
             val t1 = System.currentTimeMillis()
             while (System.currentTimeMillis() - t1 < length) {
                 ui.waitForIdle()
-                val now = "vers ${app.read { it.place }}/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.takeLast(8).joinToString(" ")} »"
+                val place = app.read { it.place }
+                val now = "vers $place/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.takeLast(8).joinToString(" ")} »"
                 if (now != seen) { seen = now; Phone.note("voix $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
+                // arrivée au dernier vers : on laisse la voix finir sa phrase et on s'arrête là
+                if (place >= last && doneAt == 0L) doneAt = System.currentTimeMillis()
+                if (doneAt != 0L && System.currentTimeMillis() - doneAt > 5000) break
                 Thread.sleep(700)
             }
+            Log.i("VOIX", "fin $lang")
             ui.shot("70-voix-$lang")
             Heard(started, app.read { it.heard }.isNotEmpty(), app.read { it.place })
         }

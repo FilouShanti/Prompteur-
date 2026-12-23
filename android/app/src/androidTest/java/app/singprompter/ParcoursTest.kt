@@ -367,6 +367,13 @@ class ParcoursTest {
         // des paroles dans une langue du téléphone : on garde celle du téléphone, avec son pays
         assertEquals("pt-PT", runBlocking { Lang.listen(songs.getValue("pt-BR"), listOf("pt-PT", "en-US")) })
         assertEquals("es-MX", runBlocking { Lang.listen(songs.getValue("es-ES"), listOf("en-US", "es-MX")) })
+        // ce que le détecteur répond quand il n'a presque rien à lire : c'est ce qui règle la prudence de l'appli
+        for (t in listOf("1 2 3 4\n5 6 7 8\n1 2 3 4", "La la la la\nNa na na na\nOh oh oh oh\nLa la la la", "Yeah yeah yeah\nOh oh oh", "Hello")) {
+            val found = runBlocking { Lang.candidates(t) }?.sortedByDescending { it.second }?.take(4)?.joinToString(", ") { "${it.first} ${(it.second * 100).toInt()} %" }
+            Phone.note("détecteur de langue sur « ${t.replace("\n", " / ")} » : $found ; langue retenue : ${runBlocking { Lang.detect(t, listOf("en-US")) }}")
+        }
+        // un texte sans lettres n'a pas de langue
+        assertEquals(null, runBlocking { Lang.detect("1 2 3 4\n5 6 7 8\n1 2 3 4", listOf("en-US")) })
     }
 
     @Test fun la_langue_des_anciennes_chansons_est_reverifiee_une_fois() {

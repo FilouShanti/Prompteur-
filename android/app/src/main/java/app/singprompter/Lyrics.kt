@@ -447,6 +447,8 @@ object Lyrics {
 
     /** Vraisemblance à partir de laquelle la langue des paroles est tenue pour reconnue. */
     private const val SURE = 0.5f
+    /** En dessous de cette vraisemblance, le détecteur ne fait que deviner : même une langue du téléphone n'est pas retenue. */
+    private const val LIKELY = 0.2f
 
     /** Le code d'une langue sans son pays, le même pour ses variantes (le norvégien s'écrit « nb », « nn » ou « no »). */
     private fun tongue(tag: String) = when (val l = tag.substringBefore('-').lowercase()) { "nb", "nn" -> "no"; "iw" -> "he"; "in" -> "id"; else -> l }
@@ -458,12 +460,12 @@ object Lyrics {
      * Quand les paroles sont dans une langue du téléphone, on rend celle du téléphone, avec son pays (« en-GB » plutôt
      * que « en-US » sur un téléphone britannique) : c'est celle dont il a le plus de chances d'avoir la reconnaissance
      * vocale. Elle l'emporte aussi sur une langue voisine arrivée un peu devant (le croate et le bosniaque se
-     * confondent). Sinon on rend le code de la langue reconnue (« it »). Quand rien ne ressort nettement, on rend null :
+     * confondent), pourvu qu'elle soit elle-même vraisemblable. Sinon on rend le code de la langue reconnue (« it »). Quand rien ne ressort nettement, on rend null :
      * une nouvelle chanson prend alors la langue principale du téléphone, une chanson déjà enregistrée garde la sienne.
      */
     fun listenLang(found: List<Pair<String, Float>>, mine: List<String>): String? {
         val top = found.filter { it.first != "und" }.maxByOrNull { it.second } ?: return null
-        return mine.firstOrNull { m -> found.any { tongue(it.first) == tongue(m) && it.second >= top.second / 2 } }
+        return mine.firstOrNull { m -> found.any { tongue(it.first) == tongue(m) && it.second >= LIKELY && it.second >= top.second / 2 } }
             ?: top.first.takeIf { top.second >= SURE }
     }
 }

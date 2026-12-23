@@ -2,16 +2,18 @@
 """Fait entendre une voix enregistrée au micro d'un téléphone simulé.
 
 Le simulateur d'Android sait recevoir du son pour son micro par sa commande à distance (gRPC, injectAudio).
-Ce script lui envoie du son sans arrêt, d'un bout à l'autre de l'essai : du silence, et <dossier>/voix-<langue>.wav,
-au rythme réel, chaque fois que l'essai VoixTest écrit « pret <langue> » dans le journal du téléphone.
+Ce script suit le journal du téléphone. Quand l'essai VoixTest y écrit « pret <langue> », il envoie
+<dossier>/voix-<langue>.wav au micro, au rythme réel ; à « fin <langue> », il arrête l'envoi s'il dure encore.
 
-Une seule liaison, ouverte avant que l'appli n'écoute : le simulateur n'accepte qu'un micro à la fois, et un micro
-branché pendant qu'un programme du téléphone écoutait déjà est parfois resté muet.
+Ce qu'il faut savoir du simulateur :
+- il n'accepte qu'un micro à la fois, et met un moment à libérer le précédent : on insiste quelques secondes ;
+- quand aucun programme du téléphone n'écoute, il ne prend pas le son et l'envoi attend. Il ne faut donc rien lui
+  envoyer d'autre que la voix : du silence envoyé en continu s'entasse et retarde la voix de dizaines de secondes.
 
 Usage : injecte.py <dossier du simulateur> <dossier des .wav>
 Il lui faut les modules grpcio et grpcio-tools, et adb.
 """
-import array, glob, os, queue, subprocess, sys, threading, time, wave
+import array, glob, os, subprocess, sys, time, wave
 
 emu, sounds = sys.argv[1], sys.argv[2]
 RATE = 44100   # ce que le micro simulé attend par défaut
@@ -81,55 +83,65 @@ except grpc.RpcError as e:
     say("simulateur injoignable :", e.code(), e.details())
 
 
-asked = queue.Queue()  # les langues demandées par l'essai
-
-
-def follow_log():
-    log = subprocess.Popen(["adb", "logcat", "-T", "1", "-v", "raw", "-s", "VOIX:I"], stdout=subprocess.PIPE, text=True, errors="replace")
-    for line in log.stdout:
-        word = line.split()
-        if len(word) == 2 and word[0] == "pret":
-            asked.put(word[1])
-
-
-def packets():
-    """Le son pour le micro, sans fin : la voix que l'essai vient de demander, et du silence le reste du temps."""
+def packets(data):
     fmt = pb.AudioFormat(samplingRate=RATE, channels=pb.AudioFormat.Mono, format=pb.AudioFormat.AUD_FMT_S16)
     step = int(RATE * CHUNK) * 2
-    lang, data, pos, t0 = None, b"", 0, 0.0
-    due = time.monotonic()
-    while True:
-        try:
-            want = asked.get_nowait()
-        except queue.Empty:
-            want = None
-        if want is not None and want not in voices:
-            say("voix", want, ": pas de fichier")
-        elif want is not None:
-            if lang:
-                say("voix %s : interrompue après %.1f s" % (lang, time.monotonic() - t0))
-            lang, data, pos, t0 = want, voices[want], 0, time.monotonic()
-        chunk = data[pos:pos + step] if lang else b""
-        pos += step
-        if lang and pos >= len(data):
-            say("voix %s : envoyée au micro en %.1f s" % (lang, time.monotonic() - t0))
-            lang = None
-        yield pb.AudioPacket(format=fmt, timestamp=int(time.time() * 1e6), audio=chunk + bytes(step - len(chunk)))
-        due += CHUNK
-        wait = due - time.monotonic()
+    t0 = time.monotonic()
+    for n, i in enumerate(range(0, len(data), step)):
+        wait = t0 + n * CHUNK - time.monotonic()
         if wait > 0:
             time.sleep(wait)
-        elif wait < -0.2:
-            due = time.monotonic()  # personne n'écoutait le micro, le simulateur nous a fait attendre : on ne rattrape pas ce retard
+        yield pb.AudioPacket(format=fmt, timestamp=int(time.time() * 1e6), audio=data[i:i + step])
 
 
-threading.Thread(target=follow_log, daemon=True).start()
-while True:
+current = None  # l'envoi en cours : (langue, appel, heure de début)
+
+
+def outcome(lang, call, t0):
+    spent = time.monotonic() - t0
+    if call.cancelled():
+        say("voix %s : envoi arrêté après %.1f s" % (lang, spent))
+    elif call.exception() is not None:
+        say("voix %s : refusée après %.1f s : %s %s" % (lang, spent, call.exception().code(), call.exception().details()))
+    else:
+        say("voix %s : envoyée au micro en %.1f s" % (lang, spent))
+
+
+def stop():
+    """Arrête l'envoi en cours, s'il y en a un, et attend que le simulateur l'ait lâché."""
+    global current
+    if current and not current[1].done():
+        current[1].cancel()
+        t = time.monotonic()
+        while not current[1].done() and time.monotonic() - t < 5:
+            time.sleep(0.05)
+    current = None
+
+
+def start(lang):
+    global current
+    stop()
     t0 = time.monotonic()
-    say("micro simulé : branché")
-    try:
-        stub.injectAudio(packets(), metadata=auth)
-        say("micro simulé : débranché par le simulateur après %.0f s" % (time.monotonic() - t0))
-    except grpc.RpcError as e:
-        say("micro simulé : débranché après %.0f s : %s %s" % (time.monotonic() - t0, e.code(), e.details()))
-    time.sleep(2)
+    while True:
+        call = stub.injectAudio.future(packets(voices[lang]), metadata=auth, timeout=len(voices[lang]) / 2 / RATE + 90)
+        time.sleep(0.3)
+        busy = call.done() and not call.cancelled() and call.exception() is not None and call.exception().code() == grpc.StatusCode.FAILED_PRECONDITION
+        if not busy or time.monotonic() - t0 > 12:
+            break
+        time.sleep(0.4)  # le micro simulé est encore pris par l'envoi précédent
+    current = (lang, call, t0)
+    call.add_done_callback(lambda c: outcome(lang, c, t0))
+
+
+log = subprocess.Popen(["adb", "logcat", "-T", "1", "-v", "raw", "-s", "VOIX:I"], stdout=subprocess.PIPE, text=True, errors="replace")
+say("micro simulé : prêt")
+for line in log.stdout:
+    word = line.split()
+    if len(word) != 2 or word[0] not in ("pret", "fin"):
+        continue
+    if word[0] == "fin":
+        stop()
+    elif word[1] not in voices:
+        say("voix", word[1], ": pas de fichier")
+    else:
+        start(word[1])
