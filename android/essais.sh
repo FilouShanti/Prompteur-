@@ -7,6 +7,7 @@
 #   petit : 360 x 640 (petit téléphone)      mini : 320 x 533 (le plus petit qu'on rencontre)
 #   tablette : 800 x 1280                     grande-police : textes du téléphone agrandis de moitié
 #   petit-grande-police : les deux            arabe : téléphone en arabe, écriture de droite à gauche (Android 13+)
+#   voix (seule) : ne lance que VoixTest, sur un téléphone simulé qui entend sa propre sortie son
 set -u
 name="$1"; shift
 pkg=app.singprompter
@@ -45,9 +46,32 @@ run() {
 # le téléphone simulé vient de démarrer : on lui laisse le temps de finir ses propres mises en route
 sleep 25
 
+# mode « voix » : le seul essai où une voix de synthèse dit les paroles. Le micro du téléphone simulé écoute sa propre
+# sortie son (boucle PulseAudio montée par le workflow) ; on note au passage ce qui est vraiment passé dans la boucle.
+if [ "${1:-}" = voix ]; then
+  son="$out/son.txt"
+  { echo "---- avant l'essai"; pactl info | grep -E "Default (Sink|Source)"; pactl list short sink-inputs; pactl list short source-outputs; } > "$son" 2>&1
+  parecord --device=boucle.monitor --rate=16000 --channels=1 --format=s16le --file-format=wav /tmp/boucle.wav > /dev/null 2>&1 & rec=$!
+  ( sleep 45; { echo "---- pendant l'essai"; pactl list short sink-inputs; pactl list short source-outputs; } >> "$son" 2>&1 ) &
+  run voix -e class "$pkg.VoixTest"
+  kill "$rec" 2> /dev/null; wait "$rec" 2> /dev/null
+  python3 - /tmp/boucle.wav >> "$son" 2>&1 <<'PY'
+import array, sys, wave
+w = wave.open(sys.argv[1]); a = array.array('h', w.readframes(w.getnframes())); r = w.getframerate()
+print("---- ce qui est passé dans la boucle : %.0f s" % (len(a) / r))
+for i in range(0, len(a), r * 5):
+    c = a[i:i + r * 5]
+    print("  %3d s : niveau moyen %5d, maximum %5d (sur 32767)" % (i / r, (sum(x * x for x in c) / max(1, len(c))) ** .5, max((abs(x) for x in c), default=0)))
+PY
+  { echo "---- sorties son que le simulateur sait utiliser"; "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/emulator/emulator" -help-audio 2>&1 | head -n 40; } >> "$son"
+  cat "$son"
+  adb pull /data/local/tmp/essais/. "$out/" > /dev/null
+  exit $failed
+fi
+
 # d'abord la demande d'accès au micro, sur l'appli tout juste installée ; ensuite tout le reste
 run micro -e class "$pkg.MicroTest"
-run parcours -e notClass "$pkg.MicroTest"
+run parcours -e notClass "$pkg.MicroTest,$pkg.VoixTest"
 
 for v in "$@"; do
   case "$v" in
