@@ -206,11 +206,14 @@ class MainActivity : ComponentActivity() {
     private suspend fun recheckLanguages() {
         val prefs = getSharedPreferences("ui", MODE_PRIVATE)
         if (prefs.getBoolean("langs", false)) return
-        for (s in store.songs.toList()) {
-            val lang = Lang.listen(s.sections.flatten().joinToString("\n"), phoneLangs())
-            if (lang != s.lang) store.songs.firstOrNull { it.id == s.id }?.let { store.update(it.copy(lang = lang)) }
-        }
-        prefs.edit().putBoolean("langs", true).apply()
+        val mine = phoneLangs()
+        val all = store.songs.toList()
+        val langs = HashMap<String, String>()
+        // quand le détecteur hésite, la chanson garde la langue qu'elle avait
+        for (s in all) Lang.detect(s.sections.flatten().joinToString("\n"), mine)?.let { langs[s.id] = it }
+        store.setLangs(langs)
+        // s'il n'a répondu pour aucune chanson, c'est lui qui n'a pas marché : on réessaiera au prochain lancement
+        if (all.isEmpty() || langs.isNotEmpty()) prefs.edit().putBoolean("langs", true).apply()
     }
 
     fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -624,16 +627,20 @@ class MainActivity : ComponentActivity() {
         var v by rememberSaveable(song.id, saver = TextSaver) { mutableStateOf(song.sections.joinToString("\n\n") { it.joinToString("\n") }) }
         val lyricsLabel = stringResource(R.string.lyrics)
         val scope = rememberCoroutineScope()
+        var saving by remember { mutableStateOf(false) } // un double appui sur « valider » n'enregistre qu'une fois
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { onClose(song) }
                 IconBtn(Icons.ok, stringResource(R.string.save), Color(0xFF111111), Acc) {
                     val secs = Lyrics.fromEdited(v)
                     // tout effacer ne supprime pas la chanson : on la retrouve comme elle était
-                    if (secs.isEmpty()) onClose(song) else scope.launch {
-                        // des paroles réécrites peuvent avoir changé de langue
-                        val lang = Lang.listen(secs.flatten().joinToString("\n"), phoneLangs())
-                        onClose(song.copy(sections = secs, fmt = Song.EDITED, lang = lang).also { store.update(it) })
+                    if (secs.isEmpty()) onClose(song) else if (!saving) {
+                        saving = true
+                        scope.launch {
+                            // des paroles réécrites peuvent avoir changé de langue ; si le détecteur hésite, on garde celle d'avant
+                            val lang = Lang.detect(secs.flatten().joinToString("\n"), phoneLangs()) ?: song.lang
+                            onClose(song.copy(sections = secs, fmt = Song.EDITED, lang = lang).also { store.update(it) })
+                        }
                     }
                 }
             }

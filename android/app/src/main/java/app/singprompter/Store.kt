@@ -81,6 +81,12 @@ class Store(ctx: Context) {
 
     fun addSong(s: Song) { songs.add(s); save() }
     fun update(s: Song) { val i = songs.indexOfFirst { it.id == s.id }; if (i >= 0) { songs[i] = s; save() } }
+    /** Change la langue d'écoute de plusieurs chansons ([langs] : langue par identifiant de chanson), en une seule écriture. */
+    fun setLangs(langs: Map<String, String>) {
+        var changed = false
+        for (i in songs.indices) { val l = langs[songs[i].id]; if (l != null && l != songs[i].lang) { songs[i] = songs[i].copy(lang = l); changed = true } }
+        if (changed) save()
+    }
     fun deleteSong(id: String) { songs.removeAll { it.id == id }; save() }
     fun moveSong(id: String, folder: String?) { val i = songs.indexOfFirst { it.id == id }; if (i >= 0) { songs[i] = songs[i].copy(folder = folder); save() } }
     fun renameSong(id: String, title: String) { val i = songs.indexOfFirst { it.id == id }; if (i >= 0) { songs[i] = songs[i].copy(title = title); save() } }

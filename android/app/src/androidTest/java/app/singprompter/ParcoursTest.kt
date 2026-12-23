@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
@@ -27,6 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.json.JSONObject
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -365,6 +367,27 @@ class ParcoursTest {
         // des paroles dans une langue du téléphone : on garde celle du téléphone, avec son pays
         assertEquals("pt-PT", runBlocking { Lang.listen(songs.getValue("pt-BR"), listOf("pt-PT", "en-US")) })
         assertEquals("es-MX", runBlocking { Lang.listen(songs.getValue("es-ES"), listOf("en-US", "es-MX")) })
+    }
+
+    @Test fun la_langue_des_anciennes_chansons_est_reverifiee_une_fois() {
+        // une chanson italienne que l'ancienne version écoutait en français, et une suite de chiffres dont personne ne
+        // peut dire la langue : la première est corrigée, la seconde garde la langue qu'elle avait
+        val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
+        val italian = assets.open("voix-it-IT.txt").bufferedReader().use { it.readText() }
+        Phone.seed(listOf(Phone.song(1, "Italiana", italian, lang = "fr-FR"), Phone.song(2, "Chiffres", "1 2 3 4\n5 6 7 8\n1 2 3 4\n5 6 7 8", lang = "es-ES")))
+        val app = open()
+        onLibrary()
+        val prefs = Phone.ctx.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        try { ui.waitUntil(20_000) { prefs.getBoolean("langs", false) } } catch (e: ComposeTimeoutException) { Phone.failed("la langue des anciennes chansons n'a pas été revérifiée en 20 s") }
+        val langs = app.read { a -> a.store.songs.associate { it.title to it.lang } }
+        Phone.note("langue des anciennes chansons après revérification : $langs")
+        assertEquals("it-IT", langs["Italiana"])
+        assertEquals("es-ES", langs["Chiffres"])
+        // c'est enregistré, et la bibliothèque n'a rien perdu d'autre
+        val saved = JSONObject(File(Phone.ctx.filesDir, "library.json").readText()).getJSONArray("songs")
+        assertEquals(2, saved.length())
+        assertEquals("it-IT", saved.getJSONObject(0).getString("lang"))
+        assertEquals(wordsOf(italian), app.read { a -> a.store.songs.first { it.title == "Italiana" }.sections.flatten().flatMap { wordsOf(it) } })
     }
 
     @Test fun apres_l_essai_gratuit_l_ecran_d_achat() {

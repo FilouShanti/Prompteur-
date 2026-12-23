@@ -63,7 +63,7 @@ jobs:
           # avec le Play Store installé (personne n'y est connecté)
           - { name: android-15, api: 35, target: google_apis_playstore, variantes: '' }
           # la version visée, avec la mémoire en pages de 16 Ko qu'exige Google Play, et une tablette
-          - { name: android-16, api: 36, target: google_apis_ps16k, variantes: 'tablette' }
+          - { name: android-16, api: 36, target: google_apis_ps16k, variantes: 'tablette', ram: 6144M }
           # une voix de synthèse dit les paroles au téléphone simulé, dans six langues : l'appli doit suivre
           - { name: voix-android-11, api: 30, target: google_apis, variantes: 'voix', voix: true }
           - { name: voix-android-14, api: 34, target: google_apis, variantes: 'voix', voix: true }
@@ -89,7 +89,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           # avec moins de mémoire, l'Android 16 simulé ferme les applis au hasard pendant qu'il finit de démarrer
-          ram-size: 4096M
+          ram-size: ${{ matrix.ram || '4096M' }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim ${{ matrix.voix && '-allow-host-audio -grpc 8554' || '-noaudio' }}
           script: bash android/essais.sh ${{ matrix.name }} ${{ matrix.variantes }}

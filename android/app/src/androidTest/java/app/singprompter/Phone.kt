@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import org.json.JSONArray
 import org.json.JSONObject
@@ -43,14 +44,49 @@ object Phone {
 
     /** Photographie l'écran. */
     fun shot(name: String) {
+        calm()
         device.waitForIdle(1000)
         Thread.sleep(400) // le temps qu'un clavier ou une rotation finisse de s'afficher
+        snap(name)
+    }
+
+    private fun snap(name: String) {
         device.executeShellCommand("mkdir -p $DIR")
         device.executeShellCommand("screencap -p $DIR/$variant-$name.png")
     }
 
+    private var failures = 0
+
+    /** Fait échouer l'essai, après avoir photographié l'écran tel qu'il est : c'est souvent lui qui dit pourquoi. */
+    fun failed(why: String): Nothing {
+        try { snap("echec-${++failures}") } catch (_: Exception) {}
+        throw AssertionError(why)
+    }
+
+    /**
+     * Un téléphone simulé qui peine affiche « System UI isn't responding » par-dessus l'appli : cette fenêtre d'Android
+     * reçoit alors le bouton retour à la place de l'appli et cache la demande du micro. Quand c'est un programme du
+     * téléphone qui ne répond pas, on touche « Attendre » et on le note. Quand c'est notre appli, c'est un défaut :
+     * l'essai échoue.
+     */
+    fun calm() {
+        repeat(5) {
+            val wait = device.findObject(By.res("android:id/aerr_wait")) ?: return
+            val title = device.findObject(By.res("android:id/alertTitle"))?.text ?: ""
+            if (title.contains(ctx.applicationInfo.loadLabel(ctx.packageManager))) failed("l'appli ne répond plus : « $title »")
+            note("le téléphone simulé a affiché « $title » par-dessus l'appli : fenêtre refermée")
+            wait.click()
+            device.waitForIdle(2000)
+            Thread.sleep(1500)
+        }
+    }
+
+    /** Le bouton retour du téléphone. */
+    fun back() { calm(); device.pressBack() }
+
     /** Remet l'appli à neuf : bibliothèque vide, réglages et essai gratuit remis à zéro. */
     fun reset() {
+        calm()
         for (f in listOf("library.json", "library.tmp", "library.broken.json")) File(ctx.filesDir, f).delete()
         for (p in listOf("ui", "billing", "ear")) ctx.getSharedPreferences(p, Context.MODE_PRIVATE).edit().clear().commit()
     }
@@ -98,13 +134,13 @@ fun ComposeTestRule.has(m: SemanticsMatcher): Boolean = onAllNodes(m).fetchSeman
 
 /** Attend qu'un élément soit à l'écran. */
 fun ComposeTestRule.await(what: String, m: SemanticsMatcher, ms: Long = 15_000): SemanticsNodeInteraction {
-    try { waitUntil(ms) { has(m) } } catch (e: ComposeTimeoutException) { throw AssertionError("Toujours pas à l'écran au bout de ${ms / 1000} s : $what") }
+    try { waitUntil(ms) { has(m) } } catch (e: ComposeTimeoutException) { Phone.failed("Toujours pas à l'écran au bout de ${ms / 1000} s : $what") }
     return onAllNodes(m)[0]
 }
 
 /** Attend qu'un élément ait quitté l'écran. */
 fun ComposeTestRule.awaitGone(what: String, m: SemanticsMatcher, ms: Long = 15_000) {
-    try { waitUntil(ms) { !has(m) } } catch (e: ComposeTimeoutException) { throw AssertionError("Encore à l'écran au bout de ${ms / 1000} s : $what") }
+    try { waitUntil(ms) { !has(m) } } catch (e: ComposeTimeoutException) { Phone.failed("Encore à l'écran au bout de ${ms / 1000} s : $what") }
 }
 
 fun ComposeTestRule.button(id: Int): SemanticsNodeInteraction = await(Phone.str(id), label(id))

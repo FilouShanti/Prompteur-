@@ -458,13 +458,13 @@ object Lyrics {
      * Quand les paroles sont dans une langue du téléphone, on rend celle du téléphone, avec son pays (« en-GB » plutôt
      * que « en-US » sur un téléphone britannique) : c'est celle dont il a le plus de chances d'avoir la reconnaissance
      * vocale. Elle l'emporte aussi sur une langue voisine arrivée un peu devant (le croate et le bosniaque se
-     * confondent). Sinon on rend le code de la langue reconnue (« it »), et la langue principale du téléphone quand
-     * rien ne ressort nettement.
+     * confondent). Sinon on rend le code de la langue reconnue (« it »). Quand rien ne ressort nettement, on rend null :
+     * une nouvelle chanson prend alors la langue principale du téléphone, une chanson déjà enregistrée garde la sienne.
      */
-    fun listenLang(found: List<Pair<String, Float>>, mine: List<String>): String {
-        val top = found.filter { it.first != "und" }.maxByOrNull { it.second } ?: return mine.first()
+    fun listenLang(found: List<Pair<String, Float>>, mine: List<String>): String? {
+        val top = found.filter { it.first != "und" }.maxByOrNull { it.second } ?: return null
         return mine.firstOrNull { m -> found.any { tongue(it.first) == tongue(m) && it.second >= top.second / 2 } }
-            ?: if (top.second >= SURE) top.first else mine.first()
+            ?: top.first.takeIf { top.second >= SURE }
     }
 }
 

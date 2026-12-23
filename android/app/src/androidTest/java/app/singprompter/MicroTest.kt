@@ -8,7 +8,6 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -49,8 +48,8 @@ class MicroTest {
                 return
             }
 
-            val no = Phone.device.wait(Until.findObject(deny), 10_000)
-            assertNotNull("Android demande l'accès au micro à la première chanson", no)
+            Phone.calm()
+            val no = Phone.device.wait(Until.findObject(deny), 10_000) ?: Phone.failed("Android demande l'accès au micro à la première chanson")
             Phone.shot("60-demande-du-micro")
             no.click()
             Phone.note("micro : refus touché")
@@ -66,8 +65,8 @@ class MicroTest {
 
             // le bouton d'écoute, lui, redemande : cette fois on accepte
             ui.button(R.string.listen).performClick()
-            val yes = Phone.device.wait(Until.findObject(allow), 10_000)
-            assertNotNull("le bouton d'écoute redemande le micro", yes)
+            Phone.calm()
+            val yes = Phone.device.wait(Until.findObject(allow), 10_000) ?: Phone.failed("le bouton d'écoute redemande le micro")
             yes.click()
             Thread.sleep(5000)
             ui.await("l'écran de chant", label(R.string.edit_lyrics))

@@ -9,6 +9,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -43,36 +44,71 @@ class VoixTest {
         duration.also { release() }
     }
 
+    /** Ce qu'un passage de la voix a donné. */
+    private class Heard(val started: Boolean, val words: Boolean, val place: Int)
+
+    /** Ouvre la chanson, attend que l'appli écoute, fait dire les paroles et regarde jusqu'où l'appli a suivi. */
+    private fun sing(lang: String, title: String, text: String, last: Int): Heard {
+        Phone.reset()
+        Phone.seed(listOf(Phone.song(1, title, text, lang = lang)))
+        return ActivityScenario.launch(MainActivity::class.java).use { app ->
+            ui.text(title).performClick()
+            ui.await("l'écran de chant", label(R.string.edit_lyrics), 30_000)
+            // l'écoute met parfois plusieurs secondes à s'ouvrir
+            val t0 = System.currentTimeMillis()
+            while (app.read { it.mic } != Listener.State.ON && System.currentTimeMillis() - t0 < 25_000) { ui.waitForIdle(); Thread.sleep(500) }
+            val started = app.read { it.mic } == Listener.State.ON
+            Phone.note("voix $lang : écoute ${app.read { it.mic }} après ${(System.currentTimeMillis() - t0) / 1000} s")
+            // pour une langue que le téléphone n'a pas en mémoire, l'appli essaie d'abord sans internet : on la laisse trouver
+            Thread.sleep(3000)
+            val length = length("voix-$lang.ogg") + 15_000
+            Log.i("VOIX", "pret $lang")
+            var seen = ""
+            val t1 = System.currentTimeMillis()
+            while (System.currentTimeMillis() - t1 < length) {
+                ui.waitForIdle()
+                val now = "vers ${app.read { it.place }}/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.takeLast(8).joinToString(" ")} »"
+                if (now != seen) { seen = now; Phone.note("voix $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
+                Thread.sleep(700)
+            }
+            ui.shot("70-voix-$lang")
+            Heard(started, app.read { it.heard }.isNotEmpty(), app.read { it.place })
+        }
+    }
+
     @Test fun une_voix_dit_les_paroles_et_l_appli_suit() {
         val langs = (assets.list("") ?: emptyArray()).filter { it.startsWith("voix-") && it.endsWith(".txt") }.map { it.removePrefix("voix-").removeSuffix(".txt") }.sorted()
         val reached = linkedMapOf<String, String>()
+        val problems = mutableListOf<String>()
+        var deaf = 0
         for (lang in langs) {
             val text = assets.open("voix-$lang.txt").bufferedReader().use { it.readText() }.trim()
             val title = text.lines().first()
             val last = text.lines().count { it.isNotBlank() } - 1
-            Phone.reset()
-            Phone.seed(listOf(Phone.song(1, title, text, lang = lang)))
-            ActivityScenario.launch(MainActivity::class.java).use { app ->
-                ui.text(title).performClick()
-                ui.await("l'écran de chant", label(R.string.edit_lyrics), 30_000)
-                // l'écoute met parfois plusieurs secondes à s'ouvrir
-                val t0 = System.currentTimeMillis()
-                while (app.read { it.mic } != Listener.State.ON && System.currentTimeMillis() - t0 < 25_000) { ui.waitForIdle(); Thread.sleep(500) }
-                Phone.note("voix $lang : écoute ${app.read { it.mic }} après ${(System.currentTimeMillis() - t0) / 1000} s")
-                val length = length("voix-$lang.ogg") + 15_000
-                Log.i("VOIX", "pret $lang")
-                var seen = ""
-                val t1 = System.currentTimeMillis()
-                while (System.currentTimeMillis() - t1 < length) {
-                    ui.waitForIdle()
-                    val now = "vers ${app.read { it.place }}/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.takeLast(8).joinToString(" ")} »"
-                    if (now != seen) { seen = now; Phone.note("voix $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
-                    Thread.sleep(700)
-                }
-                ui.shot("70-voix-$lang")
-                reached[lang] = "${app.read { it.place }}/$last"
+            var got = sing(lang, title, text, last)
+            // L'appli écoutait et pas un mot n'est arrivé : c'est le micro du téléphone simulé qui n'a rien reçu, pas
+            // l'appli qui a mal suivi. On recommence, deux fois au plus, et on le compte.
+            var again = 0
+            while (got.started && !got.words && again < 2) {
+                again++; deaf++
+                Phone.note("voix $lang : le téléphone simulé n'a pas entendu un seul mot, on recommence (reprise $again)")
+                Thread.sleep(8000)
+                got = sing(lang, title, text, last)
+            }
+            reached[lang] = "${got.place}/$last"
+            when {
+                !got.started -> problems.add("$lang : l'écoute n'a pas démarré")
+                // la voix d'espeak est trop mécanique pour que tous les téléphones la comprennent : son résultat est noté, pas exigé
+                lang in ROBOT -> {}
+                got.place < last - 2 -> problems.add("$lang : l'appli n'a suivi que jusqu'au vers ${got.place} sur $last")
             }
         }
-        Phone.note("voix, vers atteint par langue : $reached")
+        Phone.note("voix, vers atteint par langue : $reached" + if (deaf > 0) " ; reprises parce que le téléphone simulé n'entendait rien : $deaf" else "")
+        assertTrue("l'appli n'a pas suivi la voix : $problems", problems.isEmpty())
+    }
+
+    private companion object {
+        /** Les langues dont la voix d'essai vient d'espeak (voix.py). */
+        val ROBOT = setOf("pt-BR")
     }
 }

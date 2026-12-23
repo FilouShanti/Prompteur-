@@ -20,9 +20,29 @@ adb install -r apks/SingPrompterEssais.apk || exit 1
 adb shell rm -rf /data/local/tmp/essais
 adb shell mkdir -p /data/local/tmp/essais
 
+# Un téléphone simulé qui peine affiche « System UI isn't responding » par-dessus l'appli. Cette fenêtre d'Android reçoit
+# alors le bouton retour à la place de l'appli et cache la demande du micro : les essais échouent sans que l'appli y
+# soit pour rien. On attend donc que le téléphone soit calme, en refermant ces fenêtres. Si c'est notre appli qui ne
+# répond pas, c'est un défaut, et on le compte comme un échec.
+bloque() { adb shell dumpsys window windows 2> /dev/null | grep -o "Application Not Responding: [A-Za-z0-9._:]*" | sort -u | tr '\n' ' '; }
+calme() {
+  local qui
+  for _ in $(seq 18); do
+    qui="$(bloque)"
+    [ -z "$qui" ] && return 0
+    case "$qui" in *"$pkg"*) echo "!! l'appli ne répond plus : $qui"; echo "[$name] L'APPLI NE RÉPOND PLUS : $qui" >> "$out/remarques.txt"; failed=1; return 1 ;; esac
+    echo "le téléphone simulé peine ($qui) : on referme sa fenêtre et on patiente"
+    echo "[$name] fenêtre du téléphone refermée avant un essai : $qui" >> "$out/remarques.txt"
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+    sleep 10
+  done
+  echo "le téléphone simulé ne se calme pas : $qui"
+}
+
 # run <nom> <options de am instrument…>
 run() {
   local label="$1"; shift
+  calme
   adb logcat -c || true
   adb shell am instrument -w "$@" "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$out/$label.txt" 2>&1
   adb logcat -d -v raw -s ESSAI:I | grep -v "^-----" >> "$out/remarques.txt"
@@ -35,6 +55,8 @@ run() {
     {
       echo "---- arrêts récents de l'appli, selon Android"
       adb shell dumpsys activity exit-info "$pkg" 2>&1 | head -n 80
+      echo "---- fenêtres à l'écran"
+      adb shell dumpsys window windows 2>&1 | grep -E "^ *Window #[0-9]+ Window\{" | head -n 40
       echo "---- plantages"
       adb logcat -d -b crash -v time 2>&1 | tail -n 150
       echo "---- journal"
@@ -45,6 +67,8 @@ run() {
 
 # le téléphone simulé vient de démarrer : on lui laisse le temps de finir ses propres mises en route
 sleep 25
+calme
+echo "mémoire du téléphone simulé : $(adb shell cat /proc/meminfo 2> /dev/null | grep -E "MemTotal|MemAvailable" | tr -s ' ' | tr '\n' ' ')"
 
 # mode « voix » : le seul essai où une voix de synthèse dit les paroles (VoixTest). La voix est envoyée droit dans le
 # micro du téléphone simulé par la commande à distance du simulateur (injecte.py).
@@ -53,8 +77,9 @@ if [ "${1:-}" = voix ]; then
   mkdir -p /tmp/voix
   for f in android/app/src/androidTest/assets/voix-*.ogg; do oggdec -Q -o "/tmp/voix/$(basename "${f%.ogg}").wav" "$f"; done
   /tmp/venv/bin/python android/injecte.py "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/emulator" /tmp/voix > "$out/injecte.txt" 2>&1 & inj=$!
-  # on attend qu'il ait chargé les voix et joint le simulateur
-  for _ in $(seq 60); do grep -q "^simulateur " "$out/injecte.txt" 2> /dev/null && break; kill -0 "$inj" 2> /dev/null || break; sleep 1; done
+  # on attend qu'il ait chargé les voix et branché son micro sur le simulateur, avant que l'appli n'écoute
+  for _ in $(seq 60); do grep -q "^micro simulé : branché" "$out/injecte.txt" 2> /dev/null && break; kill -0 "$inj" 2> /dev/null || break; sleep 1; done
+  sleep 2
   run voix -e class "$pkg.VoixTest"
   # ce que l'appli a demandé au téléphone et ce qu'il a refusé, puis ce que son service de reconnaissance en dit
   adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" > "$out/voix-ecoute.txt"

@@ -345,10 +345,11 @@ class LyricsTest {
         assertEquals("hr-HR", Lyrics.listenLang(listOf("bs" to .5f, "hr" to .45f), listOf("de-DE", "hr-HR")))
     }
 
-    @Test fun `quand la langue des paroles ne ressort pas, on écoute dans la langue principale du téléphone`() {
-        assertEquals("ja-JP", Lyrics.listenLang(emptyList(), listOf("ja-JP", "en-US")))
-        assertEquals("ja-JP", Lyrics.listenLang(listOf("und" to 1f), listOf("ja-JP")))
-        assertEquals("de-DE", Lyrics.listenLang(listOf("es" to .4f, "pt" to .35f), listOf("de-DE")))
+    @Test fun `quand la langue des paroles ne ressort pas, on ne tranche pas`() {
+        // l'appelant garde alors la langue qu'avait la chanson, ou prend la langue principale du téléphone
+        assertNull(Lyrics.listenLang(emptyList(), listOf("ja-JP", "en-US")))
+        assertNull(Lyrics.listenLang(listOf("und" to 1f), listOf("ja-JP")))
+        assertNull(Lyrics.listenLang(listOf("es" to .4f, "pt" to .35f), listOf("de-DE")))
     }
 
     @Test fun `un texte tapé garde ses blancs, même autour de très gros blocs`() {

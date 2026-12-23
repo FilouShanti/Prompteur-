@@ -113,8 +113,8 @@ class VisiteTest {
             row("Concert du samedi").performClick()
             ui.text("Калинка")
             ui.shot("04-dans-un-dossier")
-            Phone.device.pressBack() // le bouton retour du téléphone remonte d'un dossier
-            if (!ui.has(hasText("Répétitions"))) Phone.device.pressBack() // (le premier appui n'a fait que fermer le clavier)
+            Phone.back() // le bouton retour du téléphone remonte d'un dossier
+            if (!ui.has(hasText("Répétitions"))) Phone.back() // (le premier appui n'a fait que fermer le clavier)
             ui.text("Répétitions")
             ui.button(R.string.search).performTextInput("chanson")
             ui.text(longTitle)
@@ -123,7 +123,7 @@ class VisiteTest {
 
             // ajouter une chanson (sur un très petit écran le clavier ne laisse pas de place au bouton + : on le referme d'abord)
             ui.waitForIdle()
-            if (!ui.has(label(R.string.add_song))) Phone.device.pressBack()
+            if (!ui.has(label(R.string.add_song))) Phone.back()
             ui.button(R.string.add_song).performClick()
             ui.button(R.string.lyrics).performTextInput(SONG)
             ui.shot("06-ajout-clavier-ouvert")
