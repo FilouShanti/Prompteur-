@@ -265,15 +265,16 @@ object Lyrics {
 
     private val junkChars = Regex("[|_~«»•·]")
     /** Libellés des applis de musique (onglets, crédits des paroles), comparés en minuscules. */
-    private val uiLabel = Regex("^(?:(?:paroles|lyrics|à suivre|up next|connexe|related|suivant|traduire|translate)\\s*)+$|^source\\s*:|^paroles de |musixmatch|lyricfind")
-    private val tabLabel = Regex("[àa] suivre|up next|paroles|lyrics|similaires?|connexes?|related")
+    private val uiLabel = Regex("^(?:(?:paroles|lyrics|[àáâa] suivre|up next|similaires?|connexes?|related|suivant|traduire|translate)\\s*)+$|^source\\s*:|^paroles de |musixmatch|lyricfind")
+    private val tabLabel = Regex("a suivre|up next|paroles|lyrics|similaires?|connexes?|related")
 
     /**
      * La rangée d'onglets d'une appli de musique (« À SUIVRE  PAROLES  SIMILAIRES ») : au moins deux libellés
      * différents et rien d'autre. Ce qui est au-dessus est l'en-tête (titre, artiste), les paroles sont en dessous.
+     * Comparée sans accents : la lecture d'image rend volontiers « À » par « A » ou par « Á ».
      */
     fun tabBar(line: String): Boolean {
-        val l = line.replace(junkChars, " ").replace(spaces, " ").trim().lowercase()
+        val l = norm(line)
         return tabLabel.findAll(l).map { it.value }.toSet().size >= 2 && tabLabel.replace(l, "").isBlank()
     }
 
@@ -351,18 +352,57 @@ object Lyrics {
     /** Ressemble à un nom (artiste) : 1 à 4 mots, tous avec une majuscule. */
     fun nameLike(x: String?): Boolean { if (x.isNullOrBlank()) return false; val w = x.trim().split(' '); return w.size in 1..4 && w.all { it.firstOrNull()?.isUpperCase() == true } }
 
+    private val clockRow = Regex("^(\\d{1,2}[:h.]\\d{2}.*|\\d+ ?%.*)$")
+    private val labelWord = Regex("paroles|lyrics|(?<!\\p{L})[àáâa] suivre|up next|similaire|related")
+
+    /**
+     * Les lignes du haut d'une capture qui peuvent être un titre ou un nom : ni heure, ni batterie, ni texte illisible,
+     * ni libellé de l'appli de musique. [tabbed] : ces lignes étaient au-dessus d'une rangée d'onglets reconnue ; aucune
+     * n'est donc un libellé, et ce sont les plus proches des onglets qui comptent.
+     */
+    private fun headerLines(head: List<String>, tabbed: Boolean) = (if (tabbed) head.takeLast(6) else head.take(6)).map { it.trim() }.filter { l ->
+        val low = l.lowercase()
+        l.length in 2..60 && !clockRow.matches(low) && (tabbed || !labelWord.containsMatchIn(low)) && cleanOcr(listOf(l)).any { it.isNotEmpty() && it != GAP }
+    }
+
+    /**
+     * En-tête « Titre / Artiste » en haut d'une capture ([head] : ses premières lignes, sous la barre d'état).
+     * Juste au-dessus des onglets d'une appli de musique, ce sont les deux dernières lignes, quelle que soit leur écriture.
+     * Sans onglets reconnus, seulement s'il en a bien l'air : une ligne courte suivie d'un nom.
+     */
+    fun titleArtist(head: List<String>, tabbed: Boolean): List<String> {
+        val top = headerLines(head, tabbed)
+        val pairs = top.indices.filter { it + 1 < top.size && top[it].split(' ').size <= 6 && nameLike(top[it + 1]) }
+        val i = (if (tabbed) pairs.lastOrNull() ?: (top.size - 2).takeIf { it >= 0 } else pairs.firstOrNull()) ?: return emptyList()
+        return listOf(top[i], top[i + 1])
+    }
+
+    /** De quoi chercher la chanson en ligne : le titre et l'artiste lus en haut de la capture. */
+    fun titleHints(head: List<String>, tabbed: Boolean): List<String> {
+        val top = if (tabbed) titleArtist(head, true).ifEmpty { headerLines(head, true).takeLast(2) } else headerLines(head, false).take(2)
+        return when (top.size) { 0 -> emptyList(); 1 -> top; else -> listOf(top[0] + " " + top[1], top[0], top[1]) }
+    }
+
     /**
      * Plusieurs captures d'une même chanson -> ses lignes, avec "" aux blancs entre couplets.
      * L'en-tête « Titre / Artiste » de l'appli de musique, recopié en haut des captures, est retiré quand on est sûr
      * que c'en est un : la chanson a été reconnue ([title] et [artist] viennent de la base de paroles), ou bien les
      * deux mêmes lignes ouvrent plusieurs captures. Dans le doute on garde : ce sont peut-être des paroles.
+     *
+     * [above] : pour chaque capture dont on a reconnu la rangée d'onglets, ce qui était écrit au-dessus (titre,
+     * artiste). Son en-tête est déjà écarté : ses premières lignes sont des paroles, on n'y touche pas.
+     * null (ou rien) : pas d'onglets reconnus sur cette capture, son en-tête est peut-être dans ses lignes.
      */
-    fun fromShots(shots: List<List<String>>, title: String = "", artist: String = ""): List<String> {
+    fun fromShots(shots: List<List<String>>, title: String = "", artist: String = "", above: List<List<String>?> = emptyList()): List<String> {
         val nt = norm(title); val na = norm(artist)
         fun head(s: List<String>) = s.indices.filter { real(s[it]) }.take(2)
-        val heads = shots.mapNotNull { s -> head(s).takeIf { it.size == 2 && nameLike(s[it[1]]) }?.let { norm(s[it[0]]) + "|" + norm(s[it[1]]) } }.groupingBy { it }.eachCount()
+        val headed = BooleanArray(shots.size) { above.getOrNull(it) == null }
+        val heads = shots.filterIndexed { n, _ -> headed[n] }
+            .mapNotNull { s -> head(s).takeIf { it.size == 2 && nameLike(s[it[1]]) }?.let { norm(s[it[0]]) + "|" + norm(s[it[1]]) } }.groupingBy { it }.eachCount()
+        // l'en-tête lu au-dessus des onglets d'une capture ouvre peut-être une autre capture, dont les onglets ont été mal lus
+        val seen = above.filterNotNull().filter { it.size == 2 }
         var all = listOf<String>()
-        for (shot in shots) {
+        for ((n, shot) in shots.withIndex()) {
             var s = shot
             // « Titre » suivi de « Artiste », n'importe où : ce ne sont pas des paroles
             if (nt.isNotEmpty() && na.isNotEmpty()) {
@@ -371,9 +411,10 @@ object Lyrics {
                 for (i in 0 until r.size - 1) if (norm(s[r[i]]) == nt && norm(s[r[i + 1]]) == na) { drop.add(r[i]); drop.add(r[i + 1]) }
                 if (drop.isNotEmpty()) s = s.filterIndexed { i, _ -> i !in drop }
             }
-            val h = head(s)
+            val h = if (headed[n]) head(s) else emptyList()
             val h0 = h.getOrNull(0)?.let { norm(s[it]) }; val h1 = h.getOrNull(1)?.let { norm(s[it]) }
-            if (h1 != null && ((heads["$h0|$h1"] ?: 0) >= 2 || (nt.isNotEmpty() && h0 == nt && h1 != nt && nameLike(s[h[1]])))) s = s.drop(h[1] + 1)
+            if (h1 != null && ((heads["$h0|$h1"] ?: 0) >= 2 || seen.any { same(it[0], s[h[0]]) && same(it[1], s[h[1]]) }
+                    || (nt.isNotEmpty() && h0 == nt && h1 != nt && nameLike(s[h[1]])))) s = s.drop(h[1] + 1)
             else if (na.isNotEmpty() && h0 == na) s = s.drop(h[0] + 1)
             all = mergeLines(all, s)
         }

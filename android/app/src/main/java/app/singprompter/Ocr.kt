@@ -16,7 +16,8 @@ object Ocr {
 
     /**
      * Une capture lue. [head] : ce qui est écrit en haut, sous la barre d'état (au-dessus des onglets de l'appli de
-     * musique quand on les a reconnus : [tabbed]). [lines] : ses paroles nettoyées, avec "" aux blancs entre couplets.
+     * musique quand on les a reconnus : [tabbed]) ; [Lyrics.titleArtist] y cherche le titre et l'artiste.
+     * [lines] : ses paroles nettoyées, avec "" aux blancs entre couplets.
      */
     class Shot(val head: List<String>, val tabbed: Boolean, val lines: List<String>)
 
@@ -63,26 +64,5 @@ object Ocr {
             out.add(r.text)
         }
         Shot(head, tabs >= 0, Lyrics.cleanOcr(out))
-    }
-
-    private val noise = Regex("^(\\d{1,2}[:h.]\\d{2}.*|\\d+ ?%.*|.*(paroles|lyrics|à suivre|up next|similaire|related).*)$")
-
-    /** Les lignes du haut qui peuvent être un titre ou un nom : ni heure, ni batterie, ni libellé, ni texte illisible. */
-    private fun header(shot: Shot) = shot.head.take(6).map { it.trim() }
-        .filter { l -> l.length in 2..60 && !noise.matches(l.lowercase()) && Lyrics.cleanOcr(listOf(l)).any { it.isNotEmpty() && it != Lyrics.GAP } }
-
-    /** En-tête « Titre / Artiste » en haut d'une capture, seulement s'il en a bien l'air. */
-    fun topLines(shot: Shot): List<String> {
-        val top = header(shot)
-        val i = top.indices.firstOrNull { it + 1 < top.size && top[it].split(' ').size <= 6 && Lyrics.nameLike(top[it + 1]) }
-        if (i != null) return listOf(top[i], top[i + 1])
-        // juste au-dessus des onglets d'une appli de musique : le titre puis l'artiste, quelle que soit leur écriture
-        return if (shot.tabbed && top.size >= 2) top.takeLast(2) else emptyList()
-    }
-
-    /** Sur une capture YouTube Music, le titre et l'artiste sont en haut : on s'en sert pour chercher la chanson. */
-    fun titleHints(shot: Shot): List<String> {
-        val top = header(shot).take(2)
-        return when (top.size) { 0 -> emptyList(); 1 -> top; else -> listOf(top[0] + " " + top[1], top[0], top[1]) }
     }
 }

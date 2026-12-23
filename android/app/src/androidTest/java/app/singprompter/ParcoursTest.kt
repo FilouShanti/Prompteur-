@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -317,6 +318,9 @@ class ParcoursTest {
         Phone.note("captures lues en ${(System.currentTimeMillis() - t0) / 1000} s : titre=« ${song.title} », artiste=« ${song.artist} », ${song.sections.size} couplets")
         Phone.note(song.sections.joinToString("\n\n") { it.joinToString("\n") })
         ui.shot("31-chanson-lue")
+        // ce que la lecture d'image du téléphone voit en haut de chaque capture : onglets en anglais sur la première, en français sur la seconde
+        val read = shots.map { runBlocking { Ocr.read(Phone.ctx, it) } }
+        read.forEachIndexed { i, s -> Phone.note("capture ${i + 1} : onglets reconnus=${s.tabbed}, lu au-dessus=${s.head}") }
 
         val got = song.sections.flatten().map { Lyrics.norm(it) }
         val want = SONG.lines().filter { it.isNotBlank() }.map { Lyrics.norm(it) }
@@ -324,13 +328,19 @@ class ParcoursTest {
         assertTrue("le titre vient du haut de la capture : « ${song.title} »", Lyrics.same("Carry Me Home", song.title))
         assertTrue("l'artiste aussi : « ${song.artist} »", Lyrics.same("The River Band", song.artist))
         // ni l'heure, ni les onglets, ni l'en-tête dans les paroles
-        for (junk in listOf("12 13", "12 14", "up next", "related", "lyrics", "river band"))
+        for (junk in listOf("12 13", "12 14", "up next", "related", "lyrics", "a suivre", "paroles", "similaires", "river band"))
             assertFalse("« $junk » ne fait pas partie des paroles : $got", got.any { junk in it })
         assertFalse("le titre seul n'est pas une ligne de paroles : $got", "carry me home" in got)
         // les vers coupés par l'écran sont recollés, les lignes communes aux deux captures ne sont pas doublées
         val found = want.count { it in got }
         assertTrue("$found lignes sur ${want.size} retrouvées telles quelles : $got", found >= want.size - 2)
         assertTrue("${got.size} lignes au lieu de ${want.size} : $got", got.size in want.size - 1..want.size + 1)
+        // la rangée d'onglets est reconnue dans les deux langues, et le titre et l'artiste sont lus juste au-dessus
+        read.forEachIndexed { i, s ->
+            assertTrue("capture ${i + 1} : onglets reconnus", s.tabbed)
+            val top = Lyrics.titleArtist(s.head, s.tabbed)
+            assertTrue("capture ${i + 1} : titre et artiste au-dessus des onglets : $top", top.size == 2 && Lyrics.same("Carry Me Home", top[0]) && Lyrics.same("The River Band", top[1]))
+        }
     }
 
     // ---------------------------------------------------------------- l'achat

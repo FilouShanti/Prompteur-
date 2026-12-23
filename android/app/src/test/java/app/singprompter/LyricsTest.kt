@@ -279,6 +279,53 @@ class LyricsTest {
         for (l in listOf("Lyrics", "Lyrics lyrics", "Paroles", "These lyrics are related to you", "Morning on the river")) assertFalse(l, Lyrics.tabBar(l))
     }
 
+    @Test fun `la rangée d'onglets est reconnue même quand ses accents sont mal lus`() {
+        for (l in listOf("A SUIVRE PAROLES SIMILAIRES", "Á SUIVRE  PAROLES  SIMILAIRES", "À SUIVRE · PAROLES", "Up next - Lyrics - Related")) assertTrue(l, Lyrics.tabBar(l))
+        // les mêmes libellés, seuls sur une ligne, ne sont pas des paroles
+        assertEquals(listOf("Morning on the river"), Lyrics.cleanOcr(listOf("A SUIVRE", "SIMILAIRES", "Morning on the river")))
+    }
+
+    @Test fun `au-dessus des onglets, le titre et l'artiste sont les deux dernières lignes`() {
+        // même si l'artiste s'écrit sans majuscules, ou si autre chose est écrit plus haut
+        assertEquals(listOf("Carry Me Home", "the river band"), Lyrics.titleArtist(listOf("Carry Me Home", "the river band"), true))
+        assertEquals(listOf("Morning Song", "The River Band"), Lyrics.titleArtist(listOf("Live", "Morning Song", "The River Band"), true))
+        // un titre où figure un mot d'onglet reste un titre, puisque les onglets sont plus bas
+        assertEquals(listOf("Lyrics for the river", "The River Band"), Lyrics.titleArtist(listOf("Lyrics for the river", "The River Band"), true))
+        // une seule ligne lisible : pas d'en-tête sûr, mais de quoi chercher la chanson
+        assertEquals(emptyList<String>(), Lyrics.titleArtist(listOf("12:13 80 %", "Carry Me Home"), true))
+        assertEquals(listOf("Carry Me Home"), Lyrics.titleHints(listOf("12:13 80 %", "Carry Me Home"), true))
+        assertEquals(listOf("Carry Me Home The River Band", "Carry Me Home", "The River Band"), Lyrics.titleHints(listOf("Live", "Carry Me Home", "The River Band"), true))
+    }
+
+    @Test fun `sans onglets reconnus, l'en-tête doit avoir l'air d'un titre et d'un nom`() {
+        assertEquals(listOf("Carry Me Home", "The River Band"),
+            Lyrics.titleArtist(listOf("12:13", "Carry Me Home", "The River Band", "UP NEXT", "Morning on the river"), false))
+        // deux lignes de paroles ordinaires ne font pas un titre et un artiste
+        assertEquals(emptyList<String>(), Lyrics.titleArtist(listOf("Morning on the river", "Light across the water", "I row against the current"), false))
+        // un libellé de l'appli n'est pas un titre, « la suivre » n'est pas un libellé
+        assertEquals(emptyList<String>(), Lyrics.titleArtist(listOf("A suivre", "The River Band"), false))
+        assertEquals(listOf("Je veux la suivre", "The River Band"), Lyrics.titleArtist(listOf("Je veux la suivre", "The River Band"), false))
+        assertEquals(listOf("Carry Me Home The River Band", "Carry Me Home", "The River Band"), Lyrics.titleHints(listOf("Carry Me Home", "The River Band", "Morning on the river"), false))
+    }
+
+    @Test fun `une capture aux onglets reconnus n'a plus d'en-tête, ses premières lignes sont des paroles`() {
+        val a = listOf("Carry me home", "Tonight", "The river knows the way")
+        val b = listOf("Carry me home", "Tonight", "The valley falls asleep")
+        val up = listOf("Carry Me Home", "The River Band")
+        // deux captures qui commencent par les deux mêmes lignes : ce n'est pas un en-tête répété
+        assertEquals(a + "" + b, Lyrics.fromShots(listOf(a, b), above = listOf(up, up)))
+        // ni quand la chanson est reconnue et que son premier vers est aussi son titre
+        assertEquals(a + "" + b, Lyrics.fromShots(listOf(a, b), "Carry Me Home", "The River Band", listOf(up, up)))
+    }
+
+    @Test fun `l'en-tête lu au-dessus des onglets d'une capture est retiré du haut d'une autre`() {
+        val a = listOf("Morning on the river", "Light across the water", "The valley wakes up slowly")
+        val b = listOf("Carry Me Home", "the river band", "Evening on the river", "Stars across the water")
+        assertEquals(a + "" + b.drop(2), Lyrics.fromShots(listOf(a, b), above = listOf(listOf("Carry Me Home", "the river band"), null)))
+        // sans cette lecture, rien ne dit que ces deux lignes ne sont pas des paroles : on les garde
+        assertTrue(Lyrics.fromShots(listOf(a, b)).any { "river band" in it })
+    }
+
     @Test fun `la langue d'écoute est devinée, sinon c'est celle du téléphone`() {
         assertEquals("en-US", Lyrics.guessLang("I think I see my father coming, riding many a mile", "fr-FR"))
         assertEquals("fr-FR", Lyrics.guessLang("Je pense à toi dans les rues de la ville", "en-US"))

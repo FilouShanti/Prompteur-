@@ -436,11 +436,13 @@ class MainActivity : ComponentActivity() {
                     // ce qui est tapé ou collé reste tel quel ; ce qui est lu sur des captures est nettoyé
                     val typed = texts.flatMapIndexed { i, t -> (if (i > 0) listOf("") else emptyList()) + Lyrics.typedLines(t) }
                     val shots = imgs.map { Ocr.read(ctx, it.uri) }
-                    val top = shots.firstOrNull()?.let { Ocr.topLines(it) } ?: emptyList()
-                    fun lines(title: String = "", artist: String = "") =
-                        typed + (if (typed.isNotEmpty() && shots.isNotEmpty()) listOf("") else emptyList()) + Lyrics.fromShots(shots.map { it.lines }, title, artist)
+                    // le titre et l'artiste écrits en haut de chaque capture ; celles dont on a reconnu les onglets n'ont plus d'en-tête dans leurs lignes
+                    val tops = shots.map { Lyrics.titleArtist(it.head, it.tabbed) }
+                    val top = tops.firstOrNull() ?: emptyList()
+                    fun lines(title: String = "", artist: String = "") = typed + (if (typed.isNotEmpty() && shots.isNotEmpty()) listOf("") else emptyList()) +
+                        Lyrics.fromShots(shots.map { it.lines }, title, artist, shots.indices.map { if (shots[it].tabbed) tops[it] else null })
                     // la chanson est-elle connue ? Sa version officielle donne le titre, l'artiste et les couplets
-                    val found = Online.find(lines().filter { it.isNotBlank() }, shots.firstOrNull()?.let { Ocr.titleHints(it) } ?: emptyList())
+                    val found = Online.find(lines().filter { it.isNotBlank() }, shots.firstOrNull()?.let { Lyrics.titleHints(it.head, it.tabbed) } ?: emptyList())
                     val all = lines(found?.title ?: "", found?.artist ?: "")
                     val sure = found?.takeIf { it.score >= Online.SURE }
                     val flat = all.filter { it.isNotBlank() }
