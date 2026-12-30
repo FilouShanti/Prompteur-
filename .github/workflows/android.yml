@@ -9,6 +9,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Les machines de GitHub sont comptées pour tout le compte, tous projets confondus : un nouvel envoi sur une branche
+# arrête le passage précédent de cette branche, devenu inutile. Sur main, un passage en cours va toujours au bout (il publie).
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
     # une version précise d'Ubuntu plutôt que « latest » : la compilation et les téléphones simulés dépendent de ses outils,

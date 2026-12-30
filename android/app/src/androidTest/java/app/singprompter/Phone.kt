@@ -194,9 +194,12 @@ fun ComposeTestRule.shot(name: String) { waitForIdle(); Phone.shot(name) }
 
 /** L'heure et la batterie du téléphone sont-elles dessinées en sombre ? C'est ce qu'il faut sur un fond clair. */
 @Suppress("DEPRECATION")
-fun MainActivity.darkStatusIcons(): Boolean =
-    if (Build.VERSION.SDK_INT >= 30) (window.insetsController?.systemBarsAppearance ?: 0) and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0
-    else window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR != 0
+fun MainActivity.darkStatusIcons(): Boolean {
+    // Android 11 répond « non » à la question posée à la façon moderne, alors que la barre est bien dessinée en sombre (vu sur les photos) :
+    // on lit donc aussi l'ancien réglage, que la bibliothèque d'Android tient à jour en même temps que le nouveau.
+    val old = window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR != 0
+    return if (Build.VERSION.SDK_INT >= 30) old || (window.insetsController?.systemBarsAppearance ?: 0) and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0 else old
+}
 
 /** Ce que le téléphone se réserve sur les bords (barres du système, encoche de la caméra), en pixels : gauche, haut, droite, bas. */
 fun MainActivity.reserved(): List<Int> {

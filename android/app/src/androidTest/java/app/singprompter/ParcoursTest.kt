@@ -233,7 +233,8 @@ class ParcoursTest {
     private fun awaitBackground(what: String, p: Palette, x: Float, y: Float) {
         fun near(c: Int) = listOf(16, 8, 0).all { s -> Math.abs(((c shr s) and 0xFF) - ((p.bg shr s).toInt() and 0xFF)) <= 6 }
         var seen = 0
-        repeat(25) { seen = Phone.pixel(x, y); if (near(seen)) return; Thread.sleep(200) }
+        // pendant un essai, l'appli ne se redessine que lorsque l'essai le lui demande (waitForIdle) : sans cela, la photo montre l'écran d'avant
+        repeat(25) { ui.waitForIdle(); seen = Phone.pixel(x, y); if (near(seen)) return; Thread.sleep(200) }
         Phone.failed("$what : le fond de l'écran est #%06X, on attendait #%06X".format(seen, p.bg and 0xFFFFFF))
     }
 
