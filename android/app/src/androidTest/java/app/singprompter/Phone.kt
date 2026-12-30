@@ -1,6 +1,7 @@
 package app.singprompter
 
 import android.content.Context
+import android.media.AudioManager
 import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
@@ -88,6 +89,14 @@ object Phone {
     fun reset() {
         calm()
         for (f in listOf("library.json", "library.tmp", "library.broken.json")) File(ctx.filesDir, f).delete()
+        // un essai d'avant a pu s'arrêter en pleine écoute : on remet le son que l'appli avait coupé, avant d'effacer ce
+        // qu'elle en avait noté. C'est aussi un défaut à regarder : l'appli ne doit jamais laisser le téléphone muet.
+        val ear = ctx.getSharedPreferences("ear", Context.MODE_PRIVATE)
+        val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        for (s in intArrayOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION)) if (ear.getBoolean("muted$s", false)) {
+            note("son : ATTENTION, un essai d'avant a laissé un son du téléphone coupé (réglage $s) ; remis")
+            try { audio.adjustStreamVolume(s, AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
+        }
         for (p in listOf("ui", "billing", "ear")) ctx.getSharedPreferences(p, Context.MODE_PRIVATE).edit().clear().commit()
     }
 

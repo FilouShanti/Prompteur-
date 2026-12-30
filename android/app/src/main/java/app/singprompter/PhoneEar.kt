@@ -21,9 +21,10 @@ class PhoneEar(private val ctx: Context) : Ear {
     private val sound = Sound(ctx.applicationContext)
 
     /**
-     * Le service vocal à qui parler, hors reconnaissance embarquée : celui de Google quand le téléphone l'a, plutôt
-     * que celui que le téléphone a choisi. Sur un Samsung, ce choix est souvent le service de Bixby, qui joue ses
-     * propres sons, très forts, et peut ne rien reconnaître du tout. Nul : le téléphone n'a pas celui de Google.
+     * Le service vocal à qui parler d'abord, hors reconnaissance embarquée : celui de Google quand le téléphone l'a,
+     * plutôt que celui que le téléphone a choisi. Sur un Samsung, ce choix est souvent le service de Bixby, qui joue
+     * ses propres sons, très forts, et peut ne rien reconnaître du tout. Celui-là ne sert qu'en dernier recours
+     * ([Ear.Way.PHONE]), si celui de Google ne marche pas. Nul : le téléphone n'a pas celui de Google.
      */
     private val service: ComponentName? by lazy {
         try {
@@ -38,12 +39,16 @@ class PhoneEar(private val ctx: Context) : Ear {
     }
 
     override fun has(way: Ear.Way): Boolean = try {
-        if (way == Ear.Way.EMBEDDED) Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
-        else service != null || SpeechRecognizer.isRecognitionAvailable(ctx)
+        when (way) {
+            Ear.Way.EMBEDDED -> Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
+            // un recours seulement quand les deux autres façons passent par le service de Google : sinon elles passent déjà par lui
+            Ear.Way.PHONE -> service != null && SpeechRecognizer.isRecognitionAvailable(ctx)
+            else -> service != null || SpeechRecognizer.isRecognitionAvailable(ctx)
+        }
     } catch (_: Exception) { false }
 
     override fun open(way: Ear.Way, to: Ear.Events): Ear.Engine {
-        val google = service
+        val google = service.takeIf { way != Ear.Way.PHONE }
         val r = when {
             way == Ear.Way.EMBEDDED && Build.VERSION.SDK_INT >= 33 -> SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
             google != null -> SpeechRecognizer.createSpeechRecognizer(ctx, google)
@@ -62,7 +67,7 @@ class PhoneEar(private val ctx: Context) : Ear {
             override fun onEvent(t: Int, p: Bundle?) {}
         })
         return object : Ear.Engine {
-            override fun listen(lang: String) { Log.i(TAG, "écoute $way en $lang ($who)"); r.startListening(request(lang, offline = way != Ear.Way.ONLINE)) }
+            override fun listen(lang: String) { Log.i(TAG, "écoute $way en $lang ($who)"); r.startListening(request(lang, offline = way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE)) }
             override fun close() {
                 try { r.cancel() } catch (_: Exception) {}
                 try { r.destroy() } catch (_: Exception) {}
@@ -111,8 +116,9 @@ class PhoneEar(private val ctx: Context) : Ear {
  * Le silence du téléphone pendant l'écoute. Son service vocal joue un bip à chaque écoute qui commence ou finit, et
  * Android ne laisse pas une appli l'éteindre : on coupe donc le son des trois réglages où ces bips passent selon les
  * téléphones (médias, système, notifications) tant que l'appli écoute, et on le remet ensuite. On ne coupe qu'un son
- * qui ne l'était pas, et on ne remet que celui qu'on a coupé nous-mêmes. La sonnerie et les alarmes ne sont pas
- * touchées (sur certains téléphones, la sonnerie suit le son du système).
+ * qui ne l'était pas, et on ne remet que celui qu'on a coupé nous-mêmes. On ne coupe ni les alarmes ni la sonnerie.
+ * Mais sur beaucoup de téléphones, Android règle la sonnerie avec le son du système : elle se tait alors elle aussi
+ * tant que l'appli écoute, et revient avec lui (les essais sur téléphone le vérifient).
  */
 private class Sound(ctx: Context) {
     private val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager

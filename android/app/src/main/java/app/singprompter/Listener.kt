@@ -11,8 +11,14 @@ interface Ear {
      * [OFFLINE] : son service de reconnaissance habituel, à qui l'on demande de travailler sans internet.
      * [ONLINE] : le même service, libre de passer par internet. Sur bien des téléphones, c'est la seule façon
      * d'écouter une langue qu'ils n'ont pas en mémoire.
+     * [PHONE] : le dernier recours. Les deux façons précédentes passent par le service de Google quand le téléphone
+     * l'a ; s'il ne marche pas (micro refusé à ce service, service en panne), il reste celui que le téléphone a
+     * choisi lui-même, souvent celui de sa marque.
+     *
+     * [service] : le service du téléphone par lequel passe cette façon d'écouter. Le téléphone accorde ou refuse le
+     * micro à chaque service séparément.
      */
-    enum class Way { EMBEDDED, OFFLINE, ONLINE }
+    enum class Way(val service: Int) { EMBEDDED(0), OFFLINE(1), ONLINE(1), PHONE(2) }
 
     /** Le téléphone sait-il écouter de cette façon ? */
     fun has(way: Way): Boolean
@@ -99,7 +105,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
     private var serial = 0                // numéro du moteur ouvert : un moteur fermé ne peut plus rien nous dire
     private val works = HashMap<String, Ear.Way>()   // langue -> façon d'écouter qui a marché la dernière fois
     private val refused = HashSet<String>()          // langues que la reconnaissance embarquée n'a pas
-    private val barred = HashSet<Boolean>()          // services à qui le téléphone refuse le micro (true : l'embarqué)
+    private val barred = HashSet<Int>()              // services à qui le téléphone refuse le micro (voir Ear.Way.service)
 
     // l'écoute en cours
     private var began = 0L                // heure de la demande d'écoute
@@ -172,7 +178,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
     private fun embedded(w: Ear.Way) = w == Ear.Way.EMBEDDED
 
     /** Le téléphone sait écouter de cette façon, en a le droit et connaît la langue de la chanson. */
-    private fun usable(w: Ear.Way) = ear.has(w) && embedded(w) !in barred && !(embedded(w) && lang in refused)
+    private fun usable(w: Ear.Way) = ear.has(w) && w.service !in barred && !(embedded(w) && lang in refused)
 
     /**
      * Quelle façon d'écouter essayer : celle qui a marché la dernière fois pour cette langue, sinon la préférée
@@ -247,8 +253,8 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
             // le moteur répond aussitôt, sans avoir écouté : il refuse, d'habitude faute d'avoir la langue en mémoire
             val flat = aliveAt == null && ear.now() - began < TOO_SHORT
             when (code) {
-                // le téléphone refuse le micro à ce service : on essaie l'autre s'il peut servir, sinon on s'arrête
-                PERMISSION -> { barred.add(embedded(way)); if (Ear.Way.entries.any { usable(it) }) end(worked = false, engineFault = false, wait = 120, reopen = true) else stop() }
+                // le téléphone refuse le micro à ce service : on essaie un autre s'il peut servir, sinon on s'arrête
+                PERMISSION -> { barred.add(way.service); if (Ear.Way.entries.any { usable(it) }) end(worked = false, engineFault = false, wait = 120, reopen = true) else stop() }
                 // rien entendu : c'est le cas normal entre deux phrases ou pendant un passage sans paroles
                 SPEECH_TIMEOUT, NO_MATCH -> end(worked = heardNow || listened, engineFault = flat, wait = 120, reopen = false)
                 AUDIO -> end(worked = heardNow, engineFault = false, wait = 120, reopen = false)

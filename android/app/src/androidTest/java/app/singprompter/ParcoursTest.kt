@@ -153,58 +153,76 @@ class ParcoursTest {
 
     // ---------------------------------------------------------------- le silence
 
-    /** Les trois réglages de son du téléphone que l'appli coupe tant qu'elle écoute : médias, système, notifications. */
-    private fun silenced(): List<Boolean> {
+    /**
+     * Les réglages de son du téléphone, true = muet : médias, système et notifications, que l'appli coupe tant qu'elle
+     * écoute ; puis la sonnerie, qu'elle ne coupe pas elle-même mais qui, sur bien des téléphones, suit le son du système.
+     */
+    private fun sounds(): List<Boolean> {
         val audio = Phone.ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        return listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION).map { audio.isStreamMute(it) }
+        return listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_RING).map { audio.isStreamMute(it) }
     }
 
-    private fun awaitSound(what: String, expected: List<Boolean>) {
+    /** Les trois sons que l'appli coupe sont-ils muets ? */
+    private fun quiet() = sounds().take(3).all { it }
+
+    private val whichSounds = "médias, système, notifications, sonnerie ; true = muet"
+
+    private fun awaitQuiet(what: String) {
         val end = System.currentTimeMillis() + 6000
-        while (silenced() != expected && System.currentTimeMillis() < end) Thread.sleep(50)
-        if (silenced() != expected) Phone.failed("$what : attendu $expected (médias, système, notifications ; true = muet), trouvé ${silenced()}")
+        while (!quiet() && System.currentTimeMillis() < end) Thread.sleep(50)
+        if (!quiet()) Phone.failed("$what : trouvé ${sounds()} ($whichSounds)")
+    }
+
+    /** Tout est-il redevenu comme avant, sonnerie comprise ? */
+    private fun awaitRestored(what: String, before: List<Boolean>) {
+        val end = System.currentTimeMillis() + 6000
+        while (sounds() != before && System.currentTimeMillis() < end) Thread.sleep(50)
+        if (sounds() != before) Phone.failed("$what : attendu $before, trouvé ${sounds()} ($whichSounds)")
     }
 
     /** L'appli ne fait aucun bruit : le service vocal du téléphone joue un bip à chaque écoute, elle coupe donc le son tant qu'elle écoute. */
     @Test fun le_son_du_telephone_est_coupe_pendant_l_ecoute_puis_remis() {
         Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
-        val before = silenced()
-        val mute = listOf(true, true, true)
+        val before = sounds()
+        if (before.any { it }) Phone.note("son : avant l'essai, le téléphone simulé avait déjà des sons coupés, auxquels l'appli ne doit pas toucher : $before ($whichSounds)")
         val app = open()
         ui.text(TITLE).performClick()
         onPlayScreen()
         if (!app.read { it.listener.available }) {
             Thread.sleep(1500)
-            assertEquals("sans reconnaissance vocale, l'appli ne touche pas au son du téléphone", before, silenced())
+            assertEquals("sans reconnaissance vocale, l'appli ne touche pas au son du téléphone", before, sounds())
             Phone.note("son : pas de reconnaissance vocale sur ce téléphone, l'appli n'a rien coupé (avant et après : $before)")
             return
         }
-        awaitSound("pendant l'écoute, le son du téléphone est coupé", mute)
+        awaitQuiet("pendant l'écoute, le son du téléphone est coupé")
+        // la sonnerie : l'appli ne la coupe pas elle-même, mais elle peut suivre le son du système
+        val ring = sounds()[3]
         // il le reste d'une relance de l'écoute à l'autre
-        repeat(8) { Thread.sleep(500); if (silenced() != mute) Phone.failed("le son est revenu pendant l'écoute : ${silenced()}, écoute ${app.read { it.mic }}") }
+        repeat(8) { Thread.sleep(500); if (!quiet()) Phone.failed("le son est revenu pendant l'écoute : ${sounds()} ($whichSounds), écoute ${app.read { it.mic }}") }
 
         // pause : il revient, un instant plus tard
         ui.button(R.string.pause).performClick()
-        val lingered = silenced() == mute
-        awaitSound("après la pause, le son du téléphone est remis comme il était", before)
+        val lingered = quiet()
+        awaitRestored("après la pause, le son du téléphone est remis comme il était", before)
         // lecture : il est recoupé ; retour à la bibliothèque : il revient
         ui.button(R.string.listen).performClick()
-        awaitSound("à la reprise, le son du téléphone est recoupé", mute)
+        awaitQuiet("à la reprise, le son du téléphone est recoupé")
         ui.button(R.string.back).performClick()
         onLibrary()
-        awaitSound("de retour à la bibliothèque, le son du téléphone est remis", before)
+        awaitRestored("de retour à la bibliothèque, le son du téléphone est remis", before)
 
         // l'appli quitte l'écran en pleine écoute : le son revient tout de suite, sans attendre
         ui.text(TITLE).performClick()
         onPlayScreen()
-        awaitSound("pendant l'écoute, le son du téléphone est coupé", mute)
+        awaitQuiet("pendant l'écoute, le son du téléphone est coupé")
         app.moveToState(Lifecycle.State.CREATED)
-        assertEquals("dès que l'appli quitte l'écran, le son du téléphone est remis", before, silenced())
+        assertEquals("dès que l'appli quitte l'écran, le son du téléphone est remis ($whichSounds)", before, sounds())
         app.moveToState(Lifecycle.State.RESUMED)
-        awaitSound("au retour dans l'appli, l'écoute reprend et le son est recoupé", mute)
+        awaitQuiet("au retour dans l'appli, l'écoute reprend et le son est recoupé")
         app.close()
-        assertEquals("appli fermée, le son du téléphone est remis", before, silenced())
-        Phone.note("son : coupé pendant l'écoute, remis après (avant et après : $before ; encore coupé juste après la pause : $lingered)")
+        assertEquals("appli fermée, le son du téléphone est remis ($whichSounds)", before, sounds())
+        val ringSays = when { before[3] -> "déjà muette avant l'essai"; ring -> "muette elle aussi (sur ce téléphone elle suit le son du système), puis remise"; else -> "pas touchée" }
+        Phone.note("son : coupé pendant l'écoute, remis après, sonnerie comprise (avant et après : $before ; encore coupé juste après la pause : $lingered). Sonnerie pendant l'écoute : $ringSays")
     }
 
     @Test fun un_texte_colle_d_un_seul_bloc_recoit_des_couplets() {

@@ -3,6 +3,7 @@ package app.singprompter
 import app.singprompter.Ear.Way.EMBEDDED
 import app.singprompter.Ear.Way.OFFLINE
 import app.singprompter.Ear.Way.ONLINE
+import app.singprompter.Ear.Way.PHONE
 import app.singprompter.Listener.State.OFF
 import app.singprompter.Listener.State.ON
 import app.singprompter.Listener.State.STARTING
@@ -12,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Un faux téléphone : on y rejoue, à la milliseconde, ce qu'un vrai service de reconnaissance fait de travers. */
-private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true, loud: Boolean = false) : Ear {
+private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true, loud: Boolean = false, val phone: Boolean = false) : Ear {
     class Opened(val way: Ear.Way, val to: Ear.Events) { var listens = 0; var closed = false; val onDevice get() = way == EMBEDDED }
     private class Job(val at: Long, val what: () -> Unit) { var off = false }
 
@@ -25,7 +26,8 @@ private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true
     var alreadyQuiet = !loud
     var refuseToOpen = false
 
-    override fun has(way: Ear.Way) = if (way == EMBEDDED) embedded else standard
+    /** [phone] : le téléphone a, en plus du service de Google, un service de reconnaissance qu'il a choisi lui-même. */
+    override fun has(way: Ear.Way) = when (way) { EMBEDDED -> embedded; PHONE -> phone; else -> standard }
     override fun open(way: Ear.Way, to: Ear.Events): Ear.Engine {
         if (refuseToOpen) throw IllegalStateException("service absent")
         val o = Opened(way, to); opened.add(o)
@@ -249,6 +251,62 @@ class ListenerTest {
         assertEquals(OFF, states.last()); ear.pass(60_000); assertEquals(n, ear.opened.size)
         // un nouvel appui sur lecture redonne leur chance aux deux
         l.start("fr-FR"); assertTrue(ear.last.onDevice)
+    }
+
+    @Test fun `micro refusé au service de Google, celui que le téléphone a choisi prend le relais`() {
+        // pas de reconnaissance embarquée, et le service de Google n'a pas le droit de se servir du micro (un réglage du téléphone)
+        val ear = FakeEar(embedded = false, phone = true); val l = listener(ear)
+        l.start("fr-FR"); assertEquals(OFFLINE, ear.last.way)
+        ear.last.to.error(Listener.PERMISSION)
+        ear.pass(120)
+        assertEquals(listOf(OFFLINE, PHONE), ear.opened.map { it.way }); assertTrue(ear.opened[0].closed)
+        ear.last.to.alive(); assertEquals(ON, states.last())
+        // on ne revient pas vers le service refusé, même si l'autre a des pannes
+        ear.pass(2000); ear.last.to.error(Listener.SERVER); ear.pass(120); ear.last.to.error(Listener.SERVER); ear.pass(250)
+        assertTrue(ear.opened.size > 2); assertTrue(ear.opened.drop(1).all { it.way == PHONE })
+        // lui aussi refusé : on s'arrête, rien ne repart tout seul
+        val n = ear.opened.size
+        ear.last.to.error(Listener.PERMISSION)
+        assertEquals(OFF, states.last()); ear.pass(60_000); assertEquals(n, ear.opened.size)
+        // un nouvel appui sur lecture redonne sa chance au service de Google
+        l.start("fr-FR"); assertEquals(OFFLINE, ear.last.way)
+    }
+
+    @Test fun `le service de Google ne marche d'aucune façon, on finit par celui que le téléphone a choisi`() {
+        val ear = FakeEar(embedded = false, phone = true); val l = listener(ear)
+        l.start("fr-FR")
+        val ways = mutableListOf<Ear.Way>()
+        repeat(4) {
+            ways.add(ear.last.way)
+            val n = ear.opened.sumOf { it.listens }
+            ear.pass(5); ear.last.to.error(Listener.CLIENT)
+            while (ear.opened.sumOf { it.listens } == n) ear.pass(10)
+        }
+        assertEquals(listOf(OFFLINE, OFFLINE, ONLINE, ONLINE), ways)
+        assertEquals(PHONE, ear.last.way)
+        ear.pass(300); ear.last.to.alive(); assertEquals(ON, states.last())
+        ear.pass(2000); ear.last.to.words("le fleuve connaît le chemin", true); ear.pass(60)
+        assertEquals(PHONE, ear.last.way); assertEquals(2, ear.last.listens)
+        // la chanson suivante dans cette langue commence par lui
+        l.stop(); l.start("fr-FR")
+        assertEquals(PHONE, ear.last.way)
+        // une autre langue redonne d'abord sa chance au service de Google
+        l.stop(); l.start("en-US")
+        assertEquals(OFFLINE, ear.last.way)
+    }
+
+    @Test fun `téléphone sans le service de Google, le dernier recours n'existe pas et rien ne change`() {
+        // les façons habituelles passent déjà par le service que le téléphone a choisi
+        val ear = FakeEar(embedded = false); val l = listener(ear)
+        l.start("fr-FR")
+        val ways = mutableListOf<Ear.Way>()
+        repeat(6) {
+            ways.add(ear.last.way)
+            val n = ear.opened.sumOf { it.listens }
+            ear.pass(5); ear.last.to.error(Listener.CLIENT)
+            while (ear.opened.sumOf { it.listens } == n) ear.pass(10)
+        }
+        assertEquals(listOf(OFFLINE, OFFLINE, ONLINE, ONLINE, OFFLINE, OFFLINE), ways)
     }
 
     @Test fun `micro refusé au seul moteur du téléphone, on s'arrête`() {

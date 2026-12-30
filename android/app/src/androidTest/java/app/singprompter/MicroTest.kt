@@ -32,9 +32,9 @@ class MicroTest {
         Phone.reset()
         Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
         ActivityScenario.launch(MainActivity::class.java).use { app ->
-            var available = false; var embedded = false
-            app.onActivity { available = it.listener.available; embedded = PhoneEar(it).has(Ear.Way.EMBEDDED) }
-            Phone.note("reconnaissance vocale sur ce téléphone : présente=$available, embarquée (sans internet)=$embedded")
+            var available = false; var embedded = false; var own = false
+            app.onActivity { available = it.listener.available; val ear = PhoneEar(it); embedded = ear.has(Ear.Way.EMBEDDED); own = ear.has(Ear.Way.PHONE) }
+            Phone.note("reconnaissance vocale sur ce téléphone : présente=$available, embarquée (sans internet)=$embedded, service du téléphone en dernier recours après celui de Google=$own")
             ui.text(TITLE).performClick()
 
             if (!available) {
