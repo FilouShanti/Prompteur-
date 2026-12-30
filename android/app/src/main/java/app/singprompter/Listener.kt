@@ -22,10 +22,11 @@ interface Ear {
     fun later(ms: Long, what: () -> Unit): () -> Unit
     /** L'heure, en millisecondes. */
     fun now(): Long
-    /** Coupe ([beeps], [music]) ou remet le son : certains téléphones jouent un bip à chaque relance de l'écoute. */
-    fun quiet(beeps: Boolean, music: Boolean)
-    /** De la musique joue-t-elle sur le téléphone (la bande-son du chanteur, par exemple) ? */
-    fun musicPlaying(): Boolean
+    /**
+     * Coupe ([on]) ou remet le son du téléphone : son service vocal joue un bip à chaque écoute qui commence ou finit,
+     * et Android ne laisse pas l'éteindre. Renvoie vrai si un son vient tout juste d'être coupé.
+     */
+    fun quiet(on: Boolean): Boolean
 
     interface Engine {
         fun listen(lang: String)
@@ -51,6 +52,9 @@ interface Ear {
  * l'écoute sans rien dire (service endormi, langue en cours de téléchargement) : un chien de garde s'en aperçoit,
  * repart d'un moteur neuf et, s'il le faut, essaie une autre façon d'écouter ([Ear.Way]). Personne n'a plus à faire
  * pause puis lecture.
+ *
+ * L'appli ne fait aucun bruit : le son du téléphone est coupé tant qu'elle écoute, quoi qu'il joue. Il l'est un
+ * instant avant la première écoute, et le reste un instant après la dernière, le temps que le service vocal se taise.
  */
 class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit, private val onState: (State) -> Unit) {
     /** OFF : à l'arrêt. STARTING : le micro se prépare, ou n'arrive pas à écouter. ON : il écoute vraiment. */
@@ -78,6 +82,10 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
         const val MAX_WAIT = 4000L
         /** Derniers mots gardés pour retrouver la ligne chantée. */
         const val MEMORY = 30
+        /** Un son tout juste coupé met un moment à se taire : on attend avant d'écouter, sinon le premier bip passe. */
+        const val LEAD = 300L
+        /** Après une pause, le son reste coupé ce temps-là : le service vocal peut encore jouer son bip de fin. */
+        const val LINGER = 1000L
     }
 
     val available get() = Ear.Way.entries.any { ear.has(it) }
@@ -99,13 +107,13 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
     private var lastSign = 0L             // dernier signe de vie
     private var endAt: Long? = null       // fin de phrase entendue, résultat attendu
     private var heardNow = false          // des mots ont été reconnus
-    private var checkedMusic = false
+    private var open = false              // faux entre la fin d'une écoute et le début de la suivante : le moteur n'a alors plus rien à nous dire
 
     private var fails = 0                 // écoutes d'affilée qui n'ont servi à rien : espace les essais
     private var faults = 0                // pannes du moteur d'affilée : toutes les deux pannes, on change de façon d'écouter
     private var muteStarts = 0            // démarrages d'affilée sans aucun signe de vie
     private var cancel: (() -> Unit)? = null
-    private var musicMuted = false
+    private var hush: (() -> Unit)? = null // le son coupé qui attend d'être remis, après une pause
 
     private var finals = listOf<String>() // mots des phrases terminées
     private var partial = listOf<String>()// mots de la phrase en cours
@@ -117,19 +125,22 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
         want = true; lang = language
         finals = emptyList(); partial = emptyList(); skip = 0; fails = 0; faults = 0; barred.clear()
         muteStarts = minOf(muteStarts, MUTE_STARTS - 1) // un moteur resté muet a droit à un nouvel essai par chanson
-        // on coupe le son des bips, mais jamais celui d'une musique qui joue déjà
-        musicMuted = !ear.musicPlaying()
-        ear.quiet(beeps = true, music = musicMuted)
+        hush?.invoke(); hush = null // on reprend avant que le son soit revenu : il reste coupé
         show(State.STARTING)
         begin()
     }
 
-    fun stop() {
+    /**
+     * Arrête l'écoute. Le son du téléphone revient un instant plus tard ; tout de suite avec [now], quand l'appli
+     * quitte l'écran : si Android la ferme juste après, le téléphone ne doit pas rester muet.
+     */
+    fun stop(now: Boolean = false) {
         want = false
         timer(null)
         close()
-        ear.quiet(beeps = false, music = false)
         show(State.OFF)
+        hush?.invoke(); hush = null
+        if (now) ear.quiet(false) else hush = ear.later(LINGER) { hush = null; ear.quiet(false) }
     }
 
     /** Toucher une ligne : les mots déjà chantés ne doivent pas ramener en arrière. */
@@ -137,11 +148,14 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
 
     // ------------------------------------------------------------------ une écoute
 
-    private fun begin() {
+    private fun begin(led: Boolean = false) {
         if (!want) return
+        // le son est coupé avant chaque écoute, au cas où une touche de volume l'aurait remis ; s'il vient de l'être,
+        // on lui laisse le temps de se taire
+        if (!led && ear.quiet(true)) { timer(LEAD) { begin(led = true) }; return }
         val next = pick()
         if (engine != null && next != way) close()
-        began = ear.now(); aliveAt = null; lastSign = began; endAt = null; heardNow = false; checkedMusic = false; skip = 0
+        began = ear.now(); aliveAt = null; lastSign = began; endAt = null; heardNow = false; skip = 0; open = true
         try {
             val e = engine ?: ear.open(next, Events(++serial)).also { engine = it; way = next }
             e.listen(lang)
@@ -177,6 +191,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
      * base avant la suivante. [reopen] : repartir d'un moteur neuf.
      */
     private fun end(worked: Boolean, engineFault: Boolean, wait: Long, reopen: Boolean) {
+        open = false
         if (partial.isNotEmpty()) { finals = (finals + partial).takeLast(MEMORY); partial = emptyList() }
         if (worked) { fails = 0; faults = 0; works[lang] = way } else { fails++; if (engineFault) faults++ }
         // deux essais d'affilée pour rien : quelle que soit la raison, on repart d'un moteur neuf, comme un pause puis lecture
@@ -194,7 +209,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
     }
 
     private inner class Events(private val id: Int) : Ear.Events {
-        private val mine get() = id == serial && want
+        private val mine get() = id == serial && want && open
 
         override fun alive() {
             if (!mine) return
@@ -205,13 +220,7 @@ class Listener(private val ear: Ear, private val onWords: (List<String>) -> Unit
         private fun sign() {
             val now = ear.now()
             lastSign = now
-            val since = aliveAt
-            if (since == null) { aliveAt = now; show(State.ON); timer(SILENT) { watch() } }
-            // une musique s'est mise à jouer alors qu'on avait coupé le son : on le lui rend
-            else if (musicMuted && !checkedMusic && now - since >= 1000) {
-                checkedMusic = true
-                if (ear.musicPlaying()) { musicMuted = false; ear.quiet(beeps = true, music = false) }
-            }
+            if (aliveAt == null) { aliveAt = now; show(State.ON); timer(SILENT) { watch() } }
         }
 
         override fun words(text: String?, final: Boolean) {

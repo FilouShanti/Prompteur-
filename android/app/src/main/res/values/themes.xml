@@ -3,6 +3,8 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- aucun son dans l'appli : pas de clic au toucher -->
+        <item name="android:soundEffectsEnabled">false</item>
     </style>
     <color name="bg">#0B0A09</color>
 </resources>

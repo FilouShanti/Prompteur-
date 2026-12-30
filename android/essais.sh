@@ -46,6 +46,9 @@ run() {
   adb logcat -c || true
   adb shell am instrument -w "$@" "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$out/$label.txt" 2>&1
   adb logcat -d -v raw -s ESSAI:I | grep -v "^-----" >> "$out/remarques.txt"
+  # ce que l'appli a demandé au service vocal du téléphone (jamais ce qui est dit), et les bips que ce service dit jouer
+  adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/ecoute.txt"
+  adb logcat -d -v time | grep -i -E "playing beep|earcon" | grep -v -E "ESSAI|SingerPrompter" >> "$out/bips.txt"
   adb logcat -d -v time '*:E' | grep -E "AndroidRuntime|FATAL EXCEPTION|ANR in|$pkg" | tail -n 150 > "$out/$label-erreurs.txt"
   cat "$out/$label.txt"
   if grep -q "^OK (" "$out/$label.txt"; then echo "== $name / $label : OK"; else

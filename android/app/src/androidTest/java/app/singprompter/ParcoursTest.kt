@@ -3,6 +3,7 @@ package app.singprompter
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -148,6 +149,62 @@ class ParcoursTest {
         ui.text(TITLE).performClick()
         onPlayScreen()
         assertEquals(wordsOf(edited), ui.lines().flatMap { wordsOf(it) })
+    }
+
+    // ---------------------------------------------------------------- le silence
+
+    /** Les trois réglages de son du téléphone que l'appli coupe tant qu'elle écoute : médias, système, notifications. */
+    private fun silenced(): List<Boolean> {
+        val audio = Phone.ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        return listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION).map { audio.isStreamMute(it) }
+    }
+
+    private fun awaitSound(what: String, expected: List<Boolean>) {
+        val end = System.currentTimeMillis() + 6000
+        while (silenced() != expected && System.currentTimeMillis() < end) Thread.sleep(50)
+        if (silenced() != expected) Phone.failed("$what : attendu $expected (médias, système, notifications ; true = muet), trouvé ${silenced()}")
+    }
+
+    /** L'appli ne fait aucun bruit : le service vocal du téléphone joue un bip à chaque écoute, elle coupe donc le son tant qu'elle écoute. */
+    @Test fun le_son_du_telephone_est_coupe_pendant_l_ecoute_puis_remis() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        val before = silenced()
+        val mute = listOf(true, true, true)
+        val app = open()
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+        if (!app.read { it.listener.available }) {
+            Thread.sleep(1500)
+            assertEquals("sans reconnaissance vocale, l'appli ne touche pas au son du téléphone", before, silenced())
+            Phone.note("son : pas de reconnaissance vocale sur ce téléphone, l'appli n'a rien coupé (avant et après : $before)")
+            return
+        }
+        awaitSound("pendant l'écoute, le son du téléphone est coupé", mute)
+        // il le reste d'une relance de l'écoute à l'autre
+        repeat(8) { Thread.sleep(500); if (silenced() != mute) Phone.failed("le son est revenu pendant l'écoute : ${silenced()}, écoute ${app.read { it.mic }}") }
+
+        // pause : il revient, un instant plus tard
+        ui.button(R.string.pause).performClick()
+        val lingered = silenced() == mute
+        awaitSound("après la pause, le son du téléphone est remis comme il était", before)
+        // lecture : il est recoupé ; retour à la bibliothèque : il revient
+        ui.button(R.string.listen).performClick()
+        awaitSound("à la reprise, le son du téléphone est recoupé", mute)
+        ui.button(R.string.back).performClick()
+        onLibrary()
+        awaitSound("de retour à la bibliothèque, le son du téléphone est remis", before)
+
+        // l'appli quitte l'écran en pleine écoute : le son revient tout de suite, sans attendre
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+        awaitSound("pendant l'écoute, le son du téléphone est coupé", mute)
+        app.moveToState(Lifecycle.State.CREATED)
+        assertEquals("dès que l'appli quitte l'écran, le son du téléphone est remis", before, silenced())
+        app.moveToState(Lifecycle.State.RESUMED)
+        awaitSound("au retour dans l'appli, l'écoute reprend et le son est recoupé", mute)
+        app.close()
+        assertEquals("appli fermée, le son du téléphone est remis", before, silenced())
+        Phone.note("son : coupé pendant l'écoute, remis après (avant et après : $before ; encore coupé juste après la pause : $lingered)")
     }
 
     @Test fun un_texte_colle_d_un_seul_bloc_recoit_des_couplets() {

@@ -75,6 +75,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -105,6 +106,8 @@ val LineC = Color(0xFF2A2723)
 val Acc = Color(0xFFFFD23F)
 val CardC = Color(0xFF1C1A17)
 val Mute = Color(0xFF8B847A)
+/** Doré très pâle : l'icône pause / lecture, pour qu'on la voie sans qu'elle attire l'œil. */
+val PaleGold = Color(0xFFE9DBA7)
 val Atkinson = FontFamily(Font(R.font.atkinson_regular, FontWeight.Normal), Font(R.font.atkinson_bold, FontWeight.Bold))
 
 enum class Screen { LIB, ADD, PLAY, MOVE, PAY, EDIT }
@@ -173,7 +176,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleShare(intent) }
 
-    override fun onStop() { super.onStop(); listener.stop() }
+    // l'appli quitte l'écran : le son du téléphone revient tout de suite (voir Listener.stop)
+    override fun onStop() { super.onStop(); listener.stop(now = true) }
 
     override fun onStart() {
         super.onStart()
@@ -253,6 +257,9 @@ class MainActivity : ComponentActivity() {
     @Composable
     fun App() {
         val ctx = LocalContext.current
+        // aucun son dans l'appli : pas même le clic qu'Android joue au toucher quand ce réglage du téléphone est allumé
+        val view = LocalView.current
+        SideEffect { view.isSoundEffectsEnabled = false }
         LaunchedEffect(Unit) { recheckLanguages() }
         val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() else Toast.makeText(ctx, "🎤 ✕", Toast.LENGTH_SHORT).show() }
         // un téléphone sans reconnaissance vocale sert de prompteur à la main : on ne lui demande pas le micro pour rien
@@ -617,7 +624,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(mic) { slow = false; if (mic == Listener.State.STARTING) { delay(800); slow = true } }
         val alpha = if (!slow) 1f
             else rememberInfiniteTransition(label = "mic").animateFloat(1f, .3f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pulse").value
-        IconBtn(if (off) Icons.play else Icons.pause, stringResource(if (off) R.string.listen else R.string.pause), Color(0xFF5E5850), modifier = Modifier.alpha(alpha), onClick = onToggle)
+        IconBtn(if (off) Icons.play else Icons.pause, stringResource(if (off) R.string.listen else R.string.pause), PaleGold, modifier = Modifier.alpha(alpha), onClick = onToggle)
     }
 
     // ---------------------------------------------------------------- modifier les paroles

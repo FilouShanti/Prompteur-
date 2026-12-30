@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Un faux téléphone : on y rejoue, à la milliseconde, ce qu'un vrai service de reconnaissance fait de travers. */
-private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true) : Ear {
+private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true, loud: Boolean = false) : Ear {
     class Opened(val way: Ear.Way, val to: Ear.Events) { var listens = 0; var closed = false; val onDevice get() = way == EMBEDDED }
     private class Job(val at: Long, val what: () -> Unit) { var off = false }
 
@@ -20,8 +20,9 @@ private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true
     val last get() = opened.last()
     private val jobs = mutableListOf<Job>()
     private var clock = 0L
-    var music = false
-    var beepsMuted = false; var musicMuted = false
+    /** Le son du téléphone est-il coupé ? [alreadyQuiet] : il l'était déjà avant l'appli (mode silencieux), qui n'y touche donc pas. */
+    var muted = false
+    var alreadyQuiet = !loud
     var refuseToOpen = false
 
     override fun has(way: Ear.Way) = if (way == EMBEDDED) embedded else standard
@@ -35,8 +36,11 @@ private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true
     }
     override fun later(ms: Long, what: () -> Unit): () -> Unit { val j = Job(clock + ms, what); jobs.add(j); return { j.off = true } }
     override fun now() = clock
-    override fun quiet(beeps: Boolean, music: Boolean) { beepsMuted = beeps; musicMuted = music }
-    override fun musicPlaying() = music
+    override fun quiet(on: Boolean): Boolean {
+        val fresh = on && !muted && !alreadyQuiet
+        if (!alreadyQuiet) muted = on
+        return fresh
+    }
 
     /** Le temps passe : les minuteurs échus se déclenchent dans l'ordre. */
     fun pass(ms: Long) {
@@ -224,7 +228,7 @@ class ListenerTest {
         val ear = FakeEar(); val l = listener(ear)
         l.start("fr-FR"); ear.pass(200); ear.last.to.alive()
         l.stop()
-        assertTrue(ear.last.closed); assertFalse(ear.beepsMuted); assertFalse(ear.musicMuted)
+        assertTrue(ear.last.closed)
         assertEquals(OFF, states.last())
         ear.last.to.words("trop tard", true); ear.pass(60_000)
         assertEquals(1, ear.opened.size); assertEquals(emptyList<String>(), heard)
@@ -243,7 +247,6 @@ class ListenerTest {
         val n = ear.opened.size
         ear.last.to.error(Listener.PERMISSION)
         assertEquals(OFF, states.last()); ear.pass(60_000); assertEquals(n, ear.opened.size)
-        assertFalse(ear.beepsMuted)
         // un nouvel appui sur lecture redonne leur chance aux deux
         l.start("fr-FR"); assertTrue(ear.last.onDevice)
     }
@@ -268,17 +271,77 @@ class ListenerTest {
         assertEquals(2, ear.opened.size); assertEquals(2, ear.last.listens); assertEquals(ON, states.last())
     }
 
-    @Test fun `le son des bips est coupé, jamais celui d'une musique qui joue`() {
+    @Test fun `le son du téléphone est coupé tant que l'appli écoute, et un instant avant la première écoute`() {
+        val ear = FakeEar(loud = true); val l = listener(ear)
+        l.start("fr-FR")
+        // le son vient d'être coupé : on lui laisse le temps de se taire avant de demander l'écoute
+        assertTrue(ear.muted); assertEquals(0, ear.opened.size); assertEquals(listOf(STARTING), states)
+        ear.pass(Listener.LEAD - 1); assertEquals(0, ear.opened.size)
+        ear.pass(1); assertEquals(1, ear.opened.size); assertEquals(1, ear.last.listens)
+        // ensuite, les relances ne perdent plus ce temps-là
+        ear.pass(200); ear.last.to.alive(); ear.pass(2000); ear.last.to.words("la rivière sait le chemin", true)
+        ear.pass(60); assertEquals(2, ear.last.listens); assertTrue(ear.muted)
+        // rien entendu pendant longtemps : toujours muet
+        repeat(6) { ear.pass(200); ear.last.to.alive(); ear.pass(5000); ear.last.to.error(Listener.NO_MATCH); ear.pass(120); assertTrue(ear.muted) }
+    }
+
+    @Test fun `une touche de volume a remis le son pendant l'écoute, il est recoupé avant l'écoute suivante`() {
+        val ear = FakeEar(loud = true); val l = listener(ear)
+        l.start("fr-FR"); ear.pass(Listener.LEAD); ear.pass(200); ear.last.to.alive()
+        ear.muted = false
+        ear.pass(3000); ear.last.to.words("un deux trois", true)
+        ear.pass(60); assertTrue(ear.muted); assertEquals("pas d'écoute avant que le son se soit tu", 1, ear.last.listens)
+        ear.pass(Listener.LEAD); assertEquals(2, ear.last.listens)
+    }
+
+    @Test fun `à la pause, le son revient un instant plus tard, et pas du tout si on reprend avant`() {
+        val ear = FakeEar(loud = true); val l = listener(ear)
+        l.start("fr-FR"); ear.pass(Listener.LEAD); ear.pass(200); ear.last.to.alive()
+        l.stop()
+        // le service vocal peut encore jouer son bip de fin
+        assertTrue(ear.muted); ear.pass(Listener.LINGER - 1); assertTrue(ear.muted)
+        ear.pass(1); assertFalse(ear.muted)
+        // lecture, pause, puis lecture aussitôt : le son reste coupé, et l'écoute repart sans attendre
+        l.start("fr-FR"); ear.pass(Listener.LEAD); ear.pass(200); ear.last.to.alive()
+        l.stop(); ear.pass(400)
+        val n = ear.opened.size
+        l.start("fr-FR")
+        assertTrue(ear.muted); assertEquals(n + 1, ear.opened.size); assertEquals(1, ear.last.listens)
+        ear.pass(5000); assertTrue("le retour du son prévu à la pause est annulé", ear.muted)
+    }
+
+    @Test fun `quand l'appli quitte l'écran, le son revient tout de suite`() {
+        val ear = FakeEar(loud = true); val l = listener(ear)
+        l.start("fr-FR"); ear.pass(Listener.LEAD); ear.pass(200); ear.last.to.alive()
+        l.stop(now = true)
+        assertFalse(ear.muted)
+        // même si une pause venait d'être demandée
+        l.start("fr-FR"); ear.pass(Listener.LEAD); ear.pass(200); ear.last.to.alive()
+        l.stop(); assertTrue(ear.muted)
+        l.stop(now = true); assertFalse(ear.muted)
+    }
+
+    @Test fun `micro refusé, l'écoute s'arrête et le son revient`() {
+        val ear = FakeEar(embedded = false, loud = true); val l = listener(ear)
+        l.start("fr-FR"); ear.pass(Listener.LEAD); ear.last.to.error(Listener.PERMISSION)
+        assertEquals(OFF, states.last()); ear.pass(Listener.LINGER); assertFalse(ear.muted)
+    }
+
+    @Test fun `téléphone déjà en silencieux, l'appli n'y touche pas et n'attend pas`() {
         val ear = FakeEar(); val l = listener(ear)
         l.start("fr-FR")
-        assertTrue(ear.beepsMuted); assertTrue(ear.musicMuted)
-        // une bande-son démarre pendant l'écoute
-        ear.last.to.alive(); ear.music = true; ear.pass(1500); ear.last.to.alive()
-        assertTrue(ear.beepsMuted); assertFalse(ear.musicMuted)
-        l.stop()
-        // la musique joue déjà quand on ouvre la chanson
+        assertEquals(1, ear.opened.size); assertEquals(1, ear.last.listens); assertFalse(ear.muted)
+        l.stop(); ear.pass(Listener.LINGER); assertFalse(ear.muted)
+    }
+
+    @Test fun `un moteur qui a fini son écoute ne dérange plus la relance`() {
+        val ear = FakeEar(embedded = false); val l = listener(ear)
         l.start("fr-FR")
-        assertTrue(ear.beepsMuted); assertFalse(ear.musicMuted)
+        // il refuse aussitôt, puis donne quand même un signe de vie tardif : la relance prévue a bien lieu
+        ear.pass(10); ear.last.to.error(Listener.SERVER)
+        ear.pass(50); ear.last.to.alive(); ear.last.to.words("fantôme", false)
+        assertEquals(emptyList<String>(), heard); assertEquals(STARTING, states.last())
+        ear.pass(70); assertEquals(2, ear.opened.size); assertEquals(1, ear.last.listens)
     }
 
     @Test fun `les mots d'une phrase interrompue par une erreur ne sont pas perdus`() {
