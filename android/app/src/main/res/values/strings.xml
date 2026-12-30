@@ -23,4 +23,9 @@
     <string name="edit_lyrics">Edit the lyrics</string>
     <string name="listen">Follow my voice</string>
     <string name="pause">Pause</string>
+    <string name="display">Display: like the phone, day, night or blue ink</string>
+    <string name="mode_auto">Like the phone</string>
+    <string name="mode_day">Day</string>
+    <string name="mode_night">Night</string>
+    <string name="mode_blue">Blue ink</string>
 </resources>

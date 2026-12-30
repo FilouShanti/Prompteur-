@@ -21,4 +21,9 @@
     <string name="edit_lyrics">Modifier les paroles</string>
     <string name="listen">Suivre ma voix</string>
     <string name="pause">Pause</string>
+    <string name="display">Affichage : comme le téléphone, jour, nuit ou encre bleue</string>
+    <string name="mode_auto">Comme le téléphone</string>
+    <string name="mode_day">Jour</string>
+    <string name="mode_night">Nuit</string>
+    <string name="mode_blue">Encre bleue</string>
 </resources>

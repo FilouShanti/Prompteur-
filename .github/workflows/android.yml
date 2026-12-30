@@ -60,10 +60,10 @@ jobs:
         include:
           # Android 8 sans les services Google : ni reconnaissance vocale ni Play Store, et les petits écrans
           - { name: android-8, api: 26, target: default, variantes: 'petit mini' }
-          - { name: android-11, api: 30, target: google_apis, variantes: 'petit-grande-police' }
+          - { name: android-11, api: 30, target: google_apis, variantes: 'petit-grande-police bleu' }
           - { name: android-13, api: 33, target: google_apis, variantes: 'grande-police arabe' }
-          # avec le Play Store installé (personne n'y est connecté)
-          - { name: android-15, api: 35, target: google_apis_playstore, variantes: '' }
+          # avec le Play Store installé (personne n'y est connecté) ; et le téléphone réglé en sombre, que l'appli suit
+          - { name: android-15, api: 35, target: google_apis_playstore, variantes: 'sombre' }
           # la version visée, avec la mémoire en pages de 16 Ko qu'exige Google Play, et une tablette
           - { name: android-16, api: 36, target: google_apis_ps16k, variantes: 'tablette', ram: 6144M }
           # une voix de synthèse dit les paroles au téléphone simulé, dans six langues : l'appli doit suivre

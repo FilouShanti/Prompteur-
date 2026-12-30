@@ -7,6 +7,7 @@
 #   petit : 360 x 640 (petit téléphone)      mini : 320 x 533 (le plus petit qu'on rencontre)
 #   tablette : 800 x 1280                     grande-police : textes du téléphone agrandis de moitié
 #   petit-grande-police : les deux            arabe : téléphone en arabe, écriture de droite à gauche (Android 13+)
+#   sombre : téléphone réglé en sombre, l'appli le suit (Android 10+)       bleu : appli en mode encre bleue
 #   voix (seule) : ne lance que VoixTest, où une voix de synthèse dit les paroles au téléphone simulé
 set -u
 name="$1"; shift
@@ -100,6 +101,7 @@ run micro -e class "$pkg.MicroTest"
 run parcours -e notClass "$pkg.MicroTest,$pkg.VoixTest"
 
 for v in "$@"; do
+  plus=""
   case "$v" in
     petit)               adb shell wm size 720x1280; adb shell wm density 320 ;;
     mini)                adb shell wm size 480x800; adb shell wm density 240 ;;
@@ -107,11 +109,14 @@ for v in "$@"; do
     grande-police)       adb shell settings put system font_scale 1.5 ;;
     petit-grande-police) adb shell wm size 720x1280; adb shell wm density 320; adb shell settings put system font_scale 1.3 ;;
     arabe)               adb shell cmd locale set-app-locales "$pkg" --locales ar-EG ;;
+    sombre)              adb shell cmd uimode night yes ;;
+    bleu)                plus="-e mode BLUE" ;;
     *) echo "variante inconnue : $v"; exit 1 ;;
   esac
   sleep 5
-  run "$v" -e class "$pkg.VisiteTest" -e ecran "$v"
+  run "$v" -e class "$pkg.VisiteTest" -e ecran "$v" $plus
   adb shell wm size reset; adb shell wm density reset; adb shell settings put system font_scale 1.0
+  adb shell cmd uimode night no > /dev/null 2>&1 || true
   adb shell cmd locale set-app-locales "$pkg" > /dev/null 2>&1 || true
   sleep 3
 done

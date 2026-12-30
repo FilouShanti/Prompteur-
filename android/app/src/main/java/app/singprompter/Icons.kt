@@ -34,13 +34,25 @@ object Icons {
     val up = ic(1.4f, "M8 14 12 10 16 14")
     val down = ic(1.4f, "M8 10 12 14 16 10")
 
-    /** Logo : une note dont la hampe devient une ligne de paroles (or), deux lignes plus discrètes (gris). */
-    private fun logo(gold: Color, grey: Color, w: Float) = ImageVector.Builder(defaultWidth = 64.dp, defaultHeight = 64.dp, viewportWidth = 64f, viewportHeight = 64f).apply {
+    // les modes d'affichage
+    val sun = ic(W, "M 8 12 A 4 4 0 1 0 16 12 A 4 4 0 1 0 8 12 Z", "M 12 3 v 2 M 12 19 v 2 M 3 12 h 2 M 19 12 h 2 M 5.6 5.6 l 1.4 1.4 M 17 17 l 1.4 1.4 M 5.6 18.4 l 1.4 -1.4 M 17 7 l 1.4 -1.4")
+    val moon = ic(W, "M 20 14.5 A 8 8 0 1 1 9.5 4 A 6.5 6.5 0 0 0 20 14.5 Z")
+    /** Comme le téléphone : un disque à moitié plein, moitié jour, moitié nuit. */
+    val auto = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
+        addPath(PathParser().parsePathString("M 3.5 12 A 8.5 8.5 0 1 0 20.5 12 A 8.5 8.5 0 1 0 3.5 12 Z").toNodes(), stroke = SolidColor(Color.White), strokeLineWidth = W)
+        addPath(PathParser().parsePathString("M 12 3.5 A 8.5 8.5 0 0 1 12 20.5 Z").toNodes(), fill = SolidColor(Color.White))
+    }.build()
+    /** Une goutte d'encre : pleine de la couleur [ink], cernée de [line]. */
+    fun drop(ink: Color, line: Color) = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
+        addPath(PathParser().parsePathString("M 12 3.5 C 9 8 6.5 11 6.5 14.5 a 5.5 5.5 0 0 0 11 0 C 17.5 11 15 8 12 3.5 Z").toNodes(),
+            fill = SolidColor(ink), stroke = SolidColor(line), strokeLineWidth = W, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
+    }.build()
+
+    /** Logo : une note dont la hampe devient une ligne de paroles (or), deux lignes plus discrètes (gris). [w] : épaisseur du trait, plus fine quand il est affiché en grand. */
+    fun logo(gold: Color, grey: Color, w: Float) = ImageVector.Builder(defaultWidth = 64.dp, defaultHeight = 64.dp, viewportWidth = 64f, viewportHeight = 64f).apply {
         fun p(d: String, c: Color) = addPath(PathParser().parsePathString(d).toNodes(), stroke = SolidColor(c), strokeLineWidth = w, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
         group(rotate = -22f, pivotX = 18f, pivotY = 47f) { p("M11.8 47A6.2 4.6 0 1 0 24.2 47A6.2 4.6 0 1 0 11.8 47Z", gold) }
         p("M23.8 45V14Q24 12 26 12H58", gold)
         p("M32 24H58M32 34H50", grey)
     }.build()
-    val logo = logo(Color(0xFFFFD23F), Color(0xFF6D675E), 2.6f)
-    val logoBig = logo(Color(0xFFFFD23F), Color(0xFF6D675E), 1.6f)
 }

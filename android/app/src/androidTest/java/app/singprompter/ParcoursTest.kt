@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.os.Build
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -25,6 +26,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -223,6 +225,115 @@ class ParcoursTest {
         assertEquals("appli fermée, le son du téléphone est remis ($whichSounds)", before, sounds())
         val ringSays = when { before[3] -> "déjà muette avant l'essai"; ring -> "muette elle aussi (sur ce téléphone elle suit le son du système), puis remise"; else -> "pas touchée" }
         Phone.note("son : coupé pendant l'écoute, remis après, sonnerie comprise (avant et après : $before ; encore coupé juste après la pause : $lingered). Sonnerie pendant l'écoute : $ringSays")
+    }
+
+    // ---------------------------------------------------------------- les modes d'affichage
+
+    /** Attend que le fond de l'écran soit celui du mode [p], en regardant un point où il n'y a jamais rien d'écrit. */
+    private fun awaitBackground(what: String, p: Palette, x: Float, y: Float) {
+        fun near(c: Int) = listOf(16, 8, 0).all { s -> Math.abs(((c shr s) and 0xFF) - ((p.bg shr s).toInt() and 0xFF)) <= 6 }
+        var seen = 0
+        repeat(25) { seen = Phone.pixel(x, y); if (near(seen)) return; Thread.sleep(200) }
+        Phone.failed("$what : le fond de l'écran est #%06X, on attendait #%06X".format(seen, p.bg and 0xFFFFFF))
+    }
+
+    private fun awaitStatusIcons(what: String, app: ActivityScenario<MainActivity>, dark: Boolean) {
+        try { ui.waitUntil(5_000) { app.read { it.darkStatusIcons() } == dark } }
+        catch (e: ComposeTimeoutException) { Phone.failed("$what : l'heure et la batterie du téléphone devraient être ${if (dark) "sombres sur ce fond clair" else "claires sur ce fond sombre"}") }
+    }
+
+    @Test fun le_logo_ouvre_le_menu_des_modes_d_affichage() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG, "The River Band")), listOf(Folder("f1", "Concert du samedi", null)))
+        var app = open()
+        onLibrary()
+        // un point de la bibliothèque où il n'y a rien : sous la liste, loin du bouton +
+        val x = .12f; val y = .8f
+        assertEquals("tant qu'on n'a rien choisi, l'appli fait comme le téléphone", Mode.AUTO, app.read { it.mode })
+        awaitBackground("au premier lancement, sur un téléphone réglé en ${if (Phone.dark()) "sombre" else "clair"}", Look.palette(Mode.AUTO, Phone.dark()), x, y)
+        awaitStatusIcons("au premier lancement", app, !Phone.dark())
+        assertFalse("le menu des modes est fermé tant qu'on n'a pas touché le logo", ui.has(label(R.string.mode_day)))
+
+        ui.button(R.string.display).performClick()
+        ui.button(R.string.mode_auto)
+        assertTrue("dans le menu, « comme le téléphone » est marqué comme choisi", ui.onNode(label(R.string.mode_auto)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true)
+        ui.shot("60-menu-des-modes")
+
+        for ((m, id, name) in listOf(Triple(Mode.DAY, R.string.mode_day, "jour"), Triple(Mode.BLUE, R.string.mode_blue, "bleu"), Triple(Mode.NIGHT, R.string.mode_night, "nuit"))) {
+            if (!ui.has(label(id))) ui.button(R.string.display).performClick()
+            ui.button(id).performClick()
+            ui.waitForIdle()
+            val p = Look.palette(m, Phone.dark())
+            assertEquals(m, app.read { it.mode })
+            assertSame(p, app.read { it.look })
+            // l'écran change aussitôt, le menu reste ouvert, et le mode touché y est marqué comme choisi
+            awaitBackground("mode $name", p, x, y)
+            awaitStatusIcons("mode $name", app, !p.dark)
+            assertTrue("mode $name : marqué comme choisi dans le menu", ui.onNode(label(id)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true)
+            ui.shot("61-mode-$name-bibliotheque")
+            // l'écran de chant prend les couleurs du mode
+            ui.text(TITLE).performClick()
+            onPlayScreen()
+            ui.tapLine(5); ui.waitForIdle()
+            awaitBackground("mode $name, écran de chant", p, .01f, .5f)
+            ui.shot("62-mode-$name-chant")
+            ui.button(R.string.back).performClick()
+            onLibrary()
+            assertFalse("au retour dans la bibliothèque, le menu est refermé", ui.has(label(id)))
+        }
+
+        // le choix est gardé : appli fermée puis rouverte, elle revient dans le dernier mode choisi (nuit)
+        app.close()
+        app = open()
+        onLibrary()
+        assertEquals("le mode choisi est gardé d'un lancement à l'autre", Mode.NIGHT, app.read { it.mode })
+        awaitBackground("appli rouverte en mode nuit", Look.night, x, y)
+        awaitStatusIcons("appli rouverte en mode nuit", app, false)
+
+        // le bouton retour du téléphone referme le menu sans quitter l'appli ; toucher de nouveau le logo aussi
+        ui.button(R.string.display).performClick()
+        ui.button(R.string.mode_day)
+        Phone.back()
+        ui.awaitGone("le menu des modes", label(R.string.mode_day))
+        onLibrary()
+        ui.button(R.string.display).performClick()
+        ui.button(R.string.mode_day)
+        ui.button(R.string.display).performClick()
+        ui.awaitGone("le menu des modes", label(R.string.mode_day))
+
+        // « comme le téléphone » : retour au mode automatique
+        ui.button(R.string.display).performClick()
+        ui.button(R.string.mode_auto).performClick()
+        awaitBackground("retour au mode « comme le téléphone »", Look.palette(Mode.AUTO, Phone.dark()), x, y)
+        assertEquals(Mode.AUTO, app.read { it.mode })
+        Phone.note("modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois")
+    }
+
+    @Test fun le_mode_automatique_suit_le_telephone_meme_en_pleine_chanson() {
+        if (Build.VERSION.SDK_INT < 29) { Phone.note("modes : avant Android 10 le téléphone n'a pas de réglage sombre, le mode automatique reste en jour"); return }
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        val was = Phone.dark()
+        try {
+            val app = open()
+            ui.text(TITLE).performClick()
+            onPlayScreen()
+            ui.tapLine(5); ui.waitForIdle()
+            val same = app.read { System.identityHashCode(it) }
+            val verse = app.read { it.place }
+            for (dark in listOf(!was, was)) {
+                Phone.setDark(dark)
+                try { ui.waitUntil(10_000) { app.read { it.look.dark } == dark } }
+                catch (e: ComposeTimeoutException) { Phone.failed("le téléphone est passé en ${if (dark) "sombre" else "clair"} et l'appli ne l'a pas suivi") }
+                val p = Look.palette(Mode.AUTO, dark)
+                awaitBackground("téléphone passé en ${if (dark) "sombre" else "clair"} pendant une chanson", p, .01f, .5f)
+                awaitStatusIcons("téléphone passé en ${if (dark) "sombre" else "clair"}", app, !dark)
+                ui.shot("63-telephone-${if (dark) "sombre" else "clair"}-chant")
+                // rien n'est interrompu : même écran, même vers, pas de redémarrage de l'appli
+                assertEquals("l'appli n'a pas redémarré", same, app.read { System.identityHashCode(it) })
+                assertEquals(Screen.PLAY, app.read { it.screen })
+                assertEquals("on est resté au même vers", verse, app.read { it.place })
+            }
+            Phone.note("modes : le mode « comme le téléphone » a suivi le téléphone en pleine chanson, dans les deux sens, sans rien interrompre")
+        } finally { Phone.setDark(was) }
     }
 
     @Test fun un_texte_colle_d_un_seul_bloc_recoit_des_couplets() {

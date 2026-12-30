@@ -3,7 +3,9 @@ package app.singprompter
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +21,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -30,12 +33,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -66,6 +73,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -73,11 +81,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -99,18 +111,30 @@ import kotlinx.coroutines.withContext
 import java.text.Collator
 import java.util.Locale
 
-val Bg = Color(0xFF0B0A09)
-val Ink = Color(0xFFF6F1E7)
-val Dim = Color(0xFF6D675E)
-val LineC = Color(0xFF2A2723)
-val Acc = Color(0xFFFFD23F)
-val CardC = Color(0xFF1C1A17)
-val Mute = Color(0xFF8B847A)
-/** Doré très pâle : l'icône pause / lecture, pour qu'on la voie sans qu'elle attire l'œil. */
-val PaleGold = Color(0xFFE9DBA7)
 val Atkinson = FontFamily(Font(R.font.atkinson_regular, FontWeight.Normal), Font(R.font.atkinson_bold, FontWeight.Bold))
 
 enum class Screen { LIB, ADD, PLAY, MOVE, PAY, EDIT }
+
+/** Ce qu'on touche se couvre d'un voile de la couleur [color] le temps de l'appui (voir Palette.press). */
+private class Veil(val color: Color) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = Node(interactionSource, color)
+    override fun equals(other: Any?) = other is Veil && other.color == color
+    override fun hashCode() = color.hashCode()
+
+    private class Node(val source: InteractionSource, val color: Color) : Modifier.Node(), DrawModifierNode {
+        private var pressed = false
+        override fun onAttach() {
+            coroutineScope.launch {
+                var presses = 0
+                source.interactions.collect {
+                    when (it) { is PressInteraction.Press -> presses++; is PressInteraction.Release, is PressInteraction.Cancel -> presses-- }
+                    if (pressed != presses > 0) { pressed = presses > 0; invalidateDraw() }
+                }
+            }
+        }
+        override fun ContentDrawScope.draw() { drawContent(); if (pressed) drawRect(color) }
+    }
+}
 
 sealed class Input {
     data class Img(val uri: Uri) : Input()
@@ -161,8 +185,26 @@ class MainActivity : ComponentActivity() {
     /** Le vers où en est le chanteur : on y revient après une correction des paroles ou quand l'écran change de taille. */
     var place = 0
 
+    /** Le mode d'affichage choisi dans le menu du logo, et le réglage clair ou sombre du téléphone, que suit le mode automatique. */
+    var mode by mutableStateOf(Mode.AUTO)
+    private var phoneDark by mutableStateOf(false)
+    /** Les couleurs du mode en cours. Les écrans les relisent d'eux-mêmes quand le mode change. */
+    val look get() = Look.palette(mode, phoneDark)
+    private val Bg get() = Color(look.bg)
+    private val Ink get() = Color(look.ink)
+    private val Dim get() = Color(look.dim)
+    private val Mute get() = Color(look.mute)
+    private val LineC get() = Color(look.line)
+    private val CardC get() = Color(look.card)
+    private val Acc get() = Color(look.acc)
+    private val Gold get() = Color(look.gold)
+    private val OnGold get() = Color(look.onGold)
+    private val Danger get() = Color(look.danger)
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        mode = Look.mode(getSharedPreferences("ui", MODE_PRIVATE).getString("mode", null))
+        phoneDark = isDark(resources.configuration)
+        dress()
         super.onCreate(savedInstanceState)
         store = Store(this)
         listener = Listener(PhoneEar(this), { heard = it }, { mic = it })
@@ -175,6 +217,22 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleShare(intent) }
+
+    private fun isDark(c: Configuration) = c.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    // le téléphone passe en clair ou en sombre pendant que l'appli est ouverte : le mode automatique le suit sans rien interrompre
+    override fun onConfigurationChanged(newConfig: Configuration) { super.onConfigurationChanged(newConfig); phoneDark = isDark(newConfig) }
+
+    /** L'heure et la batterie du téléphone restent lisibles sur le fond du mode, et la fenêtre prend ce fond (on le voit quand le clavier s'ouvre). */
+    private fun dress() {
+        val p = look
+        val clear = android.graphics.Color.TRANSPARENT
+        val bars = if (p.dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        window.setBackgroundDrawable(ColorDrawable(p.bg.toInt()))
+    }
+
+    fun choose(m: Mode) { mode = m; getSharedPreferences("ui", MODE_PRIVATE).edit().putString("mode", m.name).apply() }
 
     // l'appli quitte l'écran : le son du téléphone revient tout de suite (voir Listener.stop)
     override fun onStop() { super.onStop(); listener.stop(now = true) }
@@ -261,6 +319,8 @@ class MainActivity : ComponentActivity() {
         val view = LocalView.current
         SideEffect { view.isSoundEffectsEnabled = false }
         LaunchedEffect(Unit) { recheckLanguages() }
+        val look = look
+        LaunchedEffect(look) { dress() }
         val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) listen() else Toast.makeText(ctx, "🎤 ✕", Toast.LENGTH_SHORT).show() }
         // un téléphone sans reconnaissance vocale sert de prompteur à la main : on ne lui demande pas le micro pour rien
         val startListening: () -> Unit = { wantListen = true; if (hasMic()) listen() else if (listener.available) perm.launch(Manifest.permission.RECORD_AUDIO) }
@@ -274,21 +334,23 @@ class MainActivity : ComponentActivity() {
                 else -> screen = Screen.LIB
             }
         }
-        Box(Modifier.fillMaxSize().background(Bg)) {
-            when (screen) {
-                Screen.LIB -> LibraryScreen(onPlay = { play(it, false) })
-                Screen.ADD -> AddScreen(onDone = { play(it, false) })
-                Screen.PLAY -> current?.let { s ->
-                    PlayScreen(s, heard, mic,
-                        onBack = { listener.stop(); screen = Screen.LIB },
-                        onEdit = { listener.stop(); screen = Screen.EDIT },
-                        onToggle = { if (mic != Listener.State.OFF) { wantListen = false; listener.stop() } else startListening() },
-                        // toucher une ligne relance l'écoute, mais ne redemande pas le micro à qui l'a refusé : le bouton lecture sert à ça
-                        onTap = { listener.resetHeard(); if (mic == Listener.State.OFF && hasMic()) startListening() })
+        CompositionLocalProvider(LocalIndication provides remember(look) { Veil(Color(look.press)) }) {
+            Box(Modifier.fillMaxSize().background(Bg)) {
+                when (screen) {
+                    Screen.LIB -> LibraryScreen(onPlay = { play(it, false) })
+                    Screen.ADD -> AddScreen(onDone = { play(it, false) })
+                    Screen.PLAY -> current?.let { s ->
+                        PlayScreen(s, heard, mic,
+                            onBack = { listener.stop(); screen = Screen.LIB },
+                            onEdit = { listener.stop(); screen = Screen.EDIT },
+                            onToggle = { if (mic != Listener.State.OFF) { wantListen = false; listener.stop() } else startListening() },
+                            // toucher une ligne relance l'écoute, mais ne redemande pas le micro à qui l'a refusé : le bouton lecture sert à ça
+                            onTap = { listener.resetHeard(); if (mic == Listener.State.OFF && hasMic()) startListening() })
+                    }
+                    Screen.MOVE -> MoveScreen()
+                    Screen.EDIT -> current?.let { s -> EditScreen(s) { play(it, true) } }
+                    Screen.PAY -> PayScreen { current?.let { play(it, false) } }
                 }
-                Screen.MOVE -> MoveScreen()
-                Screen.EDIT -> current?.let { s -> EditScreen(s) { play(it, true) } }
-                Screen.PAY -> PayScreen { current?.let { play(it, false) } }
             }
         }
     }
@@ -303,6 +365,7 @@ class MainActivity : ComponentActivity() {
         var q by remember { mutableStateOf("") }
         var sel by remember { mutableStateOf<String?>(null) }
         var editing by remember { mutableStateOf<String?>(null) }
+        var menu by remember { mutableStateOf(false) }
         val coll = remember { Collator.getInstance(Locale.getDefault()).apply { strength = Collator.PRIMARY } }
         fun <T> order(l: List<T>, name: (T) -> String, date: (T) -> Long): List<T> {
             val s = if (sortAlpha) l.sortedWith { a, b -> coll.compare(name(a), name(b)) } else l.sortedBy(date)
@@ -315,19 +378,24 @@ class MainActivity : ComponentActivity() {
         val searchLabel = stringResource(R.string.search)
         val addLabel = stringResource(R.string.add_song)
         val clearLabel = stringResource(R.string.clear)
+        val displayLabel = stringResource(R.string.display)
 
+        BackHandler(enabled = menu) { menu = false }
         val list = rememberLazyListState()
         // le champ du nouveau dossier s'ouvre en haut de la liste : on l'y amène, même si elle était déroulée plus bas
         LaunchedEffect(editing) { if (editing == "new") list.scrollToItem(0) }
         // la liste s'arrête au-dessus du clavier (le nom qu'on est en train de taper reste visible) et à côté de l'encoche de la caméra
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-            // logo
-            Row(Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Logo(30.dp)
-                Spacer(Modifier.width(6.dp))
+            // le logo est aussi le bouton du menu des modes d'affichage : un rond discret l'entoure tant que le menu est ouvert
+            Row(Modifier.padding(start = 11.dp, top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable { menu = !menu; sel = null }.semantics { contentDescription = displayLabel }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(if (menu) CardC else Color.Transparent), contentAlignment = Alignment.Center) { Logo(30.dp, label = null) }
+                }
+                Spacer(Modifier.width(1.dp))
                 BasicText("Singer Prompter", style = TextStyle(color = Acc, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson, letterSpacing = 0.3.sp))
             }
-            Row(Modifier.fillMaxWidth().padding(8.dp, 6.dp, 4.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            AnimatedVisibility(menu) { ModeMenu() }
+            Row(Modifier.fillMaxWidth().padding(8.dp, 1.dp, 4.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(CardC).border(1.dp, LineC, RoundedCornerShape(23.dp)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Ico(Icons.search, Dim, 19.dp)
@@ -357,7 +425,7 @@ class MainActivity : ComponentActivity() {
                         else ListRow(selected = sel == f.id, onClick = { if (sel != null) sel = null else { here = f.id; q = "" } }, onLong = { sel = f.id },
                             lead = { Ico(Icons.folder, Mute, 26.dp); Spacer(Modifier.width(14.dp)) }, title = f.name, sub = null) {
                             IconBtn(Icons.pen, stringResource(R.string.rename), Ink, CardC) { editing = f.id; sel = null }
-                            IconBtn(Icons.trash, stringResource(R.string.delete), Color(0xFFFF6B5B), CardC) { store.deleteFolder(f.id); sel = null }
+                            IconBtn(Icons.trash, stringResource(R.string.delete), Danger, CardC) { store.deleteFolder(f.id); sel = null }
                         }
                     }
                     items(songs, key = { "s" + it.id }) { s ->
@@ -366,16 +434,16 @@ class MainActivity : ComponentActivity() {
                             lead = {}, title = s.title.ifBlank { "…" }, sub = s.artist.ifBlank { null }) {
                             IconBtn(Icons.pen, stringResource(R.string.rename), Ink, CardC) { editing = s.id; sel = null }
                             IconBtn(Icons.folder, stringResource(R.string.move), Ink, CardC) { moving = s.id; sel = null; screen = Screen.MOVE }
-                            IconBtn(Icons.trash, stringResource(R.string.delete), Color(0xFFFF6B5B), CardC) { store.deleteSong(s.id); sel = null }
+                            IconBtn(Icons.trash, stringResource(R.string.delete), Danger, CardC) { store.deleteSong(s.id); sel = null }
                         }
                     }
                 }
                 if (folders.isEmpty() && songs.isEmpty() && editing == null)
                     Box(Modifier.fillMaxSize().alpha(.25f), contentAlignment = Alignment.Center) { Logo(110.dp, big = true) }
                 // le bouton + s'efface quand il gênerait : sur les actions de la ligne choisie, ou quand le clavier ne laisse presque rien
-                if (sel == null && maxHeight >= 150.dp) Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Acc)
+                if (sel == null && maxHeight >= 150.dp) Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Gold)
                     .clickable { inputs.clear(); pasteText = ""; screen = Screen.ADD }.semantics { contentDescription = addLabel }, contentAlignment = Alignment.Center) {
-                    Ico(Icons.plus, Color(0xFF111111), 32.dp)
+                    Ico(Icons.plus, OnGold, 32.dp)
                 }
             }
         }
@@ -498,7 +566,7 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { inputs.clear(); pasteText = ""; screen = Screen.LIB }
-                if (busy) Spinner() else IconBtn(Icons.ok, stringResource(R.string.done), Color(0xFF111111), Acc) { process() }
+                if (busy) Spinner() else IconBtn(Icons.ok, stringResource(R.string.done), OnGold, Gold) { process() }
             }
             BasicTextField(pasteText, { pasteText = it }, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).focusRequester(fr)
                 .semantics { contentDescription = lyricsLabel }.alpha(if (busy) .35f else 1f),
@@ -592,21 +660,21 @@ class MainActivity : ComponentActivity() {
                 lines.forEachIndexed { i, ln ->
                     // blanc franc entre couplets, petit écart entre vers, presque rien dans un vers coupé en deux
                     Spacer(Modifier.height(fsDp * when { i == 0 -> 0f; ln.stanza -> 1.5f; ln.rest -> 0.05f; else -> 0.38f }))
-                    val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> .6f; i < cur -> .2f; else -> .32f }, tween(140), label = "a")
+                    val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> look.next; i < cur -> look.past; else -> look.ahead }, tween(140), label = "a")
                     BasicText(ln.text, Modifier.fillMaxWidth().alpha(a)
                         .onGloballyPositioned { ys[i] = it.positionInParent().y.toInt(); if (i == lines.lastIndex) laid = true }
                         .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() },
                         // l'arabe et l'hébreu s'alignent à droite ; une ligne qui déborde quand même se replie en morceaux égaux
-                        style = TextStyle(color = if (i == cur) Color.White else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson,
+                        style = TextStyle(color = if (i == cur) Color(look.now) else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson,
                             textDirection = TextDirection.Content, lineBreak = LineBreak.Heading))
                 }
                 Spacer(Modifier.height(mh * 0.62f))
             }
-            Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Bg, Bg, Color.Transparent))).statusBarsPadding().padding(6.dp),
+            Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Bg, Bg, Bg.copy(alpha = 0f)))).statusBarsPadding().padding(6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 IconBtn(Icons.back, stringResource(R.string.back), Mute) { onBack() }
                 Row {
-                    IconBtn(Icons.pen, stringResource(R.string.edit_lyrics), Color(0xFF5E5850)) { onEdit() }
+                    IconBtn(Icons.pen, stringResource(R.string.edit_lyrics), Color(look.pen)) { onEdit() }
                     if (listener.available) MicButton(mic, onToggle)
                 }
             }
@@ -614,7 +682,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Lecture / pause. Un démarrage normal ne se voit pas ; si le micro tarde à écouter, l'icône se met à respirer
+     * Lecture / pause, en doré très pâle la nuit (en vieil or le jour) : on le voit sans qu'il attire l'œil. Un démarrage normal ne se voit pas ; si le micro tarde à écouter, l'icône se met à respirer
      * jusqu'à ce qu'il écoute vraiment : on sait alors que le défilement ne suit pas encore.
      */
     @Composable
@@ -624,7 +692,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(mic) { slow = false; if (mic == Listener.State.STARTING) { delay(800); slow = true } }
         val alpha = if (!slow) 1f
             else rememberInfiniteTransition(label = "mic").animateFloat(1f, .3f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pulse").value
-        IconBtn(if (off) Icons.play else Icons.pause, stringResource(if (off) R.string.listen else R.string.pause), PaleGold, modifier = Modifier.alpha(alpha), onClick = onToggle)
+        IconBtn(if (off) Icons.play else Icons.pause, stringResource(if (off) R.string.listen else R.string.pause), Color(look.mic), modifier = Modifier.alpha(alpha), onClick = onToggle)
     }
 
     // ---------------------------------------------------------------- modifier les paroles
@@ -638,7 +706,7 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { onClose(song) }
-                IconBtn(Icons.ok, stringResource(R.string.save), Color(0xFF111111), Acc) {
+                IconBtn(Icons.ok, stringResource(R.string.save), OnGold, Gold) {
                     val secs = Lyrics.fromEdited(v)
                     // tout effacer ne supprime pas la chanson : on la retrouve comme elle était
                     if (secs.isEmpty()) onClose(song) else if (!saving) {
@@ -668,16 +736,46 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Logo(120.dp, big = true)
                 Spacer(Modifier.height(36.dp))
-                Box(Modifier.clip(RoundedCornerShape(33.dp)).background(Acc).clickable { billing.buy(this@MainActivity) }.padding(horizontal = 40.dp, vertical = 18.dp)) {
-                    BasicText(billing.price ?: "…", style = TextStyle(color = Color(0xFF111111), fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
+                Box(Modifier.clip(RoundedCornerShape(33.dp)).background(Gold).clickable { billing.buy(this@MainActivity) }.padding(horizontal = 40.dp, vertical = 18.dp)) {
+                    BasicText(billing.price ?: "…", style = TextStyle(color = OnGold, fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
                 }
             }
         }
     }
 
     // ---------------------------------------------------------------- petits éléments
+    /** Le logo, aux couleurs du mode. [label] : ce qu'en dit le lecteur d'écran (rien quand il sert de bouton : le bouton a son propre libellé). */
     @Composable
-    fun Logo(size: Dp, big: Boolean = false) = Image(rememberVectorPainter(if (big) Icons.logoBig else Icons.logo), "Singer Prompter", Modifier.size(size))
+    fun Logo(size: Dp, big: Boolean = false, label: String? = "Singer Prompter") {
+        val p = look
+        val v = remember(p, big) { Icons.logo(Color(p.acc), Color(p.logoGrey), if (big) 1.6f else 2.6f) }
+        Image(rememberVectorPainter(v), label, Modifier.size(size))
+    }
+
+    /**
+     * Le menu des modes d'affichage, ouvert par le logo : comme le téléphone, jour, nuit, encre bleue. Sans un mot ;
+     * le mode choisi est en or, et l'écran change aussitôt qu'on en touche un autre.
+     */
+    @Composable
+    fun ModeMenu() {
+        Row(Modifier.padding(start = 20.dp, top = 3.dp, bottom = 15.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            for (m in Mode.entries) {
+                val on = m == mode
+                val tint = if (on) Acc else Mute
+                val label = stringResource(when (m) { Mode.AUTO -> R.string.mode_auto; Mode.DAY -> R.string.mode_day; Mode.NIGHT -> R.string.mode_night; Mode.BLUE -> R.string.mode_blue })
+                Box(Modifier.size(50.dp).clip(CircleShape).background(CardC).border(1.5.dp, if (on) Acc else LineC, CircleShape)
+                    .clickable { choose(m) }.semantics { contentDescription = label; selected = on }, contentAlignment = Alignment.Center) {
+                    when (m) {
+                        Mode.AUTO -> Ico(Icons.auto, tint, 28.dp)
+                        Mode.DAY -> Ico(Icons.sun, tint, 28.dp)
+                        Mode.NIGHT -> Ico(Icons.moon, tint, 28.dp)
+                        // la goutte garde la couleur de l'encre bleue, quel que soit le mode en cours
+                        Mode.BLUE -> Image(rememberVectorPainter(remember(tint) { Icons.drop(Color(Look.blue.ink), tint) }), null, Modifier.size(28.dp))
+                    }
+                }
+            }
+        }
+    }
 
     @Composable
     fun Ico(v: ImageVector, tint: Color, size: Dp = 26.dp) = Image(rememberVectorPainter(v), null, Modifier.size(size), colorFilter = ColorFilter.tint(tint))
@@ -693,7 +791,7 @@ class MainActivity : ComponentActivity() {
     fun Spinner() {
         val r by rememberInfiniteTransition(label = "s").animateFloat(0f, 360f, infiniteRepeatable(tween(1000, easing = LinearEasing)), label = "r")
         Canvas(Modifier.size(48.dp).padding(6.dp)) {
-            drawCircle(Color(0xFF3A352D), style = Stroke(4.dp.toPx()))
+            drawCircle(LineC, style = Stroke(4.dp.toPx()))
             drawArc(Acc, r, 90f, false, style = Stroke(4.dp.toPx()))
         }
     }

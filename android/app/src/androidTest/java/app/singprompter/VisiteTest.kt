@@ -84,6 +84,7 @@ class VisiteTest {
 
     @Test fun tous_les_ecrans() {
         Phone.reset()
+        Phone.askedMode?.let { Phone.mode(it) }
         Phone.seed(
             listOf(
                 Phone.song(1, TITLE, SONG, "The River Band"),

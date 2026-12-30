@@ -1,9 +1,14 @@
 package app.singprompter
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.util.Log
+import android.view.View
+import android.view.WindowInsetsController
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -129,6 +134,25 @@ object Phone {
     }
 
     fun str(id: Int): String = ctx.getString(id)
+
+    /** Le téléphone est-il réglé en sombre ? C'est ce que suit le mode d'affichage « comme le téléphone ». */
+    fun dark(): Boolean = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /** Règle le téléphone en sombre ou en clair (Android 10 et plus). */
+    fun setDark(on: Boolean) { device.executeShellCommand("cmd uimode night ${if (on) "yes" else "no"}") }
+
+    /** Choisit le mode d'affichage de l'appli avant de la lancer, comme si on l'avait choisi dans le menu la fois d'avant. */
+    fun mode(m: Mode) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putString("mode", m.name).commit() }
+
+    /** Le mode d'affichage demandé par essais.sh pour cette visite (« -e mode BLUE »), s'il y en a un. */
+    val askedMode: Mode? get() = InstrumentationRegistry.getArguments().getString("mode")?.let { Look.mode(it) }
+
+    /** La couleur d'un point de l'écran tel qu'on le voit, en 0xRRGGBB. [x] et [y] : de 0 à 1, en proportion de l'écran. */
+    fun pixel(x: Float, y: Float): Int {
+        val shot = inst.uiAutomation.takeScreenshot() ?: failed("le téléphone n'a pas pu photographier l'écran")
+        val b = if (shot.config == Bitmap.Config.HARDWARE) shot.copy(Bitmap.Config.ARGB_8888, false) else shot
+        return b.getPixel((b.width * x).toInt().coerceIn(0, b.width - 1), (b.height * y).toInt().coerceIn(0, b.height - 1)) and 0xFFFFFF
+    }
 }
 
 /** Une ligne de paroles à l'écran de chant : du texte qu'on peut toucher. */
@@ -167,6 +191,12 @@ fun wordsOf(text: String): List<String> = text.split(Regex("\\s+")).filter { it.
 
 /** Photographie l'écran une fois que l'appli a fini de se redessiner (sans cette attente, la photo montre l'écran d'avant). */
 fun ComposeTestRule.shot(name: String) { waitForIdle(); Phone.shot(name) }
+
+/** L'heure et la batterie du téléphone sont-elles dessinées en sombre ? C'est ce qu'il faut sur un fond clair. */
+@Suppress("DEPRECATION")
+fun MainActivity.darkStatusIcons(): Boolean =
+    if (Build.VERSION.SDK_INT >= 30) (window.insetsController?.systemBarsAppearance ?: 0) and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0
+    else window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR != 0
 
 /** Ce que le téléphone se réserve sur les bords (barres du système, encoche de la caméra), en pixels : gauche, haut, droite, bas. */
 fun MainActivity.reserved(): List<Int> {

@@ -1,10 +1,13 @@
 <resources>
     <style name="Theme.App" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/window</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <!-- aucun son dans l'appli : pas de clic au toucher -->
         <item name="android:soundEffectsEnabled">false</item>
     </style>
+    <!-- le fond de l'icône de l'appli : toujours sombre -->
     <color name="bg">#0B0A09</color>
+    <!-- le fond de la fenêtre pendant que l'appli se lance : celui du mode « comme le téléphone », clair ici, sombre dans values-night -->
+    <color name="window">#F6F3EC</color>
 </resources>
