@@ -478,7 +478,8 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
  * Un appui long sur le logo le copie, pour l'envoyer quand le suivi se passe mal.
  */
 object Journal {
-    private const val KEEP = 900
+    // de quoi garder une dizaine d'essais d'une minute, au rythme compris (une note par ligne allumée)
+    private const val KEEP = 2500
     private val lines = ArrayDeque<String>()
     private val facts = LinkedHashSet<String>()
     private var t0 = -1L
@@ -495,7 +496,7 @@ object Journal {
     }
 
     /** L'en-tête [head], puis les dernières lignes, dans la limite de [max] caractères. */
-    @Synchronized fun text(head: String, max: Int = 20_000): String {
+    @Synchronized fun text(head: String, max: Int = 50_000): String {
         val top = listOf(head) + facts
         val kept = ArrayDeque<String>()
         var n = top.sumOf { it.length + 1 }

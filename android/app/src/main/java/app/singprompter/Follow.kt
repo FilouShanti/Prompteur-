@@ -26,7 +26,7 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
     val opening = "paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}" + if (paced) ", suivi au rythme" else ""
 
     private fun rhythm() = pace.rate?.let { "${Math.round(it * 10) / 10.0} mots/s" } ?: "rythme inconnu"
-    private fun byPace() = "ligne ${line + 1} au rythme, ${rhythm()}, la ${base + 1} est sûre"
+    private fun byPace() = "ligne ${line + 1} au rythme, la ${base + 1} est sûre"
 
     /** Des mots arrivent du téléphone. [now] : l'heure, en millisecondes. */
     fun heard(h: Heard, now: Long): String? {

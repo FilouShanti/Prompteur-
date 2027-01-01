@@ -24,12 +24,16 @@ class FollowTest {
         private val samples = ArrayDeque<Pair<Long, Int>>()   // le milieu d'une ligne chantée : heure, ligne
         val notes = ArrayList<String>()          // ce qui est allé au journal
         val lit = arrayListOf(f.line)            // les lignes allumées, l'une après l'autre
+        val times = arrayListOf(0L)              // l'heure où chacune s'est allumée
         /** La ligne allumée au milieu de chaque ligne chantée. */
         val mid = HashMap<Int, Int>()
 
         init { f.tick(now, true) }
 
-        private fun seen(note: String?) { note?.let { notes.add(it) }; if (f.line != lit.last()) lit.add(f.line) }
+        private fun seen(note: String?) {
+            note?.let { notes.add(it) }
+            if (f.line != lit.last()) { lit.add(f.line); times.add(now) }
+        }
 
         /** Le téléphone rend un mot. */
         fun hear(word: String) { said.add(word); total++; seen(f.heard(Heard(said.takeLast(Listener.MEMORY), 0, total), now)) }
@@ -146,6 +150,16 @@ class FollowTest {
         for (i in BALLADE.indices) assertEquals("au milieu de la ligne $i", i, after[i])
     }
 
+    @Test fun `quand le téléphone entend tout, chaque ligne s'allume au même instant avec ou sans le rythme, sur un mot reconnu`() {
+        // le défaut signalé par Philippe : la ligne suivante allumée avant d'être venue. Le rythme ne devance pas les mots.
+        for (per in listOf(400L, 500L, 700L)) {
+            val plain = Stage(Follow(BALLADE, 0, paced = false)).apply { sing(BALLADE.indices, per = per) }
+            val paced = Stage(Follow(BALLADE, 0, paced = true)).apply { sing(BALLADE.indices, per = per) }
+            assertEquals("un mot toutes les $per ms", plain.lit.zip(plain.times), paced.lit.zip(paced.times))
+            assertTrue("aucune ligne allumée par le rythme seul : ${paced.notes}", paced.notes.none { " au rythme" in it })
+        }
+    }
+
     @Test fun `au rythme, la ligne allumée ne recule pas d'une seule ligne`() {
         val s = Stage(Follow(BALLADE, 0, paced = true))
         s.sing(0..5)
@@ -206,7 +220,9 @@ class FollowTest {
         assertEquals("il reste cinq mots à chanter, deux secondes et demie", 10, s.f.line)
         s.pass(1000)
         assertEquals(11, s.f.line)
-        assertTrue(s.notes.last(), s.notes.last() == "ligne 12 au rythme, 2.0 mots/s, la 11 est sûre")
+        assertEquals("ligne 12 au rythme, la 11 est sûre", s.notes.last())
+        // le rythme se lit sur les lignes allumées par un mot reconnu
+        assertTrue(s.notes.toString(), s.notes.any { it.endsWith(" entendus, 2.0 mots/s") })
     }
 
     @Test fun `au rythme, une ligne atteinte en défilant s'allume tout de suite, et la page qui glisse avec la voix ne change rien`() {

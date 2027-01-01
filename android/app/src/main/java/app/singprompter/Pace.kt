@@ -16,7 +16,8 @@ class Pace(lines: List<String>) {
     private var at = -1L                       // heure du dernier repère ; -1 : aucun, on n'avance pas seul
     private var pos = 0                        // le mot attendu à ce repère
     private var sung = 0L                      // temps chanté depuis ce repère, en millisecondes
-    private var clock = -1L                    // heure du dernier [tick]
+    private var clock = -1L                    // heure jusqu'où le temps chanté est compté
+    private var voiced = false                 // on entendait chanter au dernier [tick]
     private val rates = ArrayDeque<Double>()   // mots des paroles par seconde chantée, d'un repère au suivant
 
     private fun lineAt(word: Int) = if (word in lineOf.indices) lineOf[word] else lastLine
@@ -24,7 +25,7 @@ class Pace(lines: List<String>) {
     /** Le temps passe. [voice] : on entend chanter en ce moment ; un silence ne fait pas avancer. */
     fun tick(now: Long, voice: Boolean) {
         if (voice && clock >= 0) sung += (now - clock).coerceIn(0L, GAP)
-        clock = now
+        clock = now; voiced = voice
     }
 
     /**
@@ -32,15 +33,18 @@ class Pace(lines: List<String>) {
      * ([Tracker.pos]). D'un repère au suivant, on mesure le rythme.
      */
     fun mark(now: Long, next: Int) {
+        // le temps chanté depuis le dernier [tick] appartient à l'intervalle qui se ferme, pas au suivant
+        if (voiced && clock >= 0) sung += (now - clock).coerceIn(0L, GAP)
         if (at >= 0 && next > pos && sung > SHORT && sung < LONG) {
             rates.addLast((next - pos) * 1000.0 / sung)
             if (rates.size > KEEP) rates.removeFirst()
         }
         at = now; pos = next; sung = 0L
+        if (clock >= 0) clock = now
     }
 
     /** Le chanteur choisit une ligne, ou l'écoute s'arrête : on n'avance plus seul avant le prochain mot reconnu. */
-    fun reset() { at = -1L; sung = 0L; clock = -1L }
+    fun reset() { at = -1L; sung = 0L; clock = -1L; voiced = false }
 
     /** Mots par seconde chantée : la médiane des dernières mesures, qu'un saut du suivi ne fausse pas. Nul tant qu'on en a trop peu. */
     val rate: Double? get() = if (rates.size >= SAMPLES) rates.sorted()[rates.size / 2] else null
@@ -54,9 +58,9 @@ class Pace(lines: List<String>) {
     fun expected(): Int? = ahead(sung)
 
     /**
-     * La ligne à allumer : [base], celle que donne le suivi, ou plus loin si le rythme dit que le chanteur y est déjà.
-     * On compte [LEAD] de plus, le retard du téléphone à rendre ses mots. Jamais plus de [AHEAD] lignes au-delà de ce
-     * qui est sûr : si le rythme trompe (un pont instrumental, une note tenue), on attend là le prochain mot reconnu.
+     * La ligne à allumer : [base], celle que donne le suivi, ou plus loin si le rythme dit que le chanteur y est déjà
+     * ([LEAD] règle l'avance qu'on se donne). Jamais plus de [AHEAD] lignes au-delà de ce qui est sûr : si le rythme
+     * trompe (un pont instrumental, une note tenue), on attend là le prochain mot reconnu.
      */
     fun line(base: Int): Int {
         val e = ahead(sung + LEAD) ?: return base
@@ -64,8 +68,14 @@ class Pace(lines: List<String>) {
     }
 
     companion object {
-        /** Le retard du téléphone à rendre un mot chanté, rattrapé quand on avance au rythme. */
-        const val LEAD = 400L
+        /**
+         * L'avance qu'on se donne sur le rythme, pour rattraper le retard du téléphone à rendre un mot chanté. Aucune :
+         * le rythme allume alors une ligne au moment où un téléphone qui entendrait tout l'aurait allumée, avec le même
+         * retard. Avec 400 ms, un mot reconnu à l'avant-dernier mot d'une ligne allumait aussitôt la suivante, le
+         * défaut que Philippe a signalé (« ça éclaire la phrase d'après, qui n'est pas encore venue »). À remonter si
+         * les lignes s'allument tard ; les mesures sur des chansons chantées sont dans les notes du projet.
+         */
+        const val LEAD = 0L
         /** Lignes au plus au-delà de la dernière ligne sûre. */
         const val AHEAD = 3
         /** Il faut autant de mesures pour croire au rythme, et on garde les dernières. */
