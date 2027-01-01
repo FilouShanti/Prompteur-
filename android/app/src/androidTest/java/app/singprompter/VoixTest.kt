@@ -45,11 +45,14 @@ class VoixTest {
     private val download = By.text(Pattern.compile("(?i)download|t[ée]l[ée]charger"))
     private fun acceptDownload() {
         if (!trial.fetch || accepted) return
-        val yes = try { Phone.device.findObject(download) } catch (_: Exception) { null } ?: return
+        if (try { Phone.device.findObject(download) } catch (_: Exception) { null } == null) return
         Phone.shot("70-voix$tag-question")
+        // le bouton est relu après la photo, et son nom avant de le toucher : une fois touché, la fenêtre n'existe plus
+        val yes = try { Phone.device.findObject(download) } catch (_: Exception) { null } ?: return
+        val label = try { yes.text } catch (_: Exception) { null }
         try { yes.click() } catch (_: Exception) { return }
         accepted = true
-        Phone.note("voix$tag : Android demande s'il peut télécharger la langue, « ${yes.text} » touché")
+        Phone.note("voix$tag : Android demande s'il peut télécharger la langue, « $label » touché")
     }
 
     @Before fun fresh() { Phone.reset() }
