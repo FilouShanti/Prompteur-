@@ -21,6 +21,8 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
     private var base = start
     /** Au rythme : un recul d'une ligne vient de ne pas être montré (on ne le note qu'une fois). */
     private var held = false
+    private var wordAt = -1L   // heure du dernier mot arrivé du téléphone, reconnu ou non
+    private var count = 0      // les mots entendus à ce moment-là
 
     /** Pour le journal, à l'ouverture de la chanson. */
     val opening = "paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}" + if (paced) ", suivi au rythme" else ""
@@ -30,6 +32,9 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
 
     /** Des mots arrivent du téléphone. [now] : l'heure, en millisecondes. */
     fun heard(h: Heard, now: Long): String? {
+        // un mot de plus : on chante. Un résultat qui redit ou retire des mots n'en est pas un.
+        if (paced && h.total > count) { pace.word(late = wordAt < 0 || now - wordAt > BREAK); wordAt = now }
+        count = h.total
         val was = tracker.pos
         val l = tracker.track(h.words, h.tail, h.total, if (paced) pace.expected() else null)
         val words = "après ${before[l ?: 0]} mots, ${h.total} entendus" + if (h.tail > 0) ", les ${h.tail} derniers incertains" else ""
@@ -59,7 +64,7 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
     /** Au rythme : le temps passe ; [voice] dit si l'on entend chanter. La ligne allumée n'y fait qu'avancer. */
     fun tick(now: Long, voice: Boolean): String? {
         if (!paced) return null
-        pace.tick(now, voice)
+        pace.tick(now, voice, fresh = wordAt >= 0 && now - wordAt <= ALONE)
         val lit = pace.line(base)
         if (lit <= line) return null
         line = lit; held = false
@@ -69,7 +74,7 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
     /** Au rythme : l'écoute s'arrête. Le chanteur reprendra à la ligne qu'il voit allumée, et rien n'avance seul d'ici là. */
     fun paused() {
         if (!paced) return
-        pace.reset()
+        pace.reset(); wordAt = -1L
         if (line > base) { tracker.jumpToLine(line); base = line }
     }
 
@@ -83,5 +88,17 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
      */
     fun scrolled(i: Int) {
         if (!paced) tracker.jumpToLine(i) else if (i != line) choose(i)
+    }
+
+    private companion object {
+        /**
+         * Après un mot arrivé du téléphone, le rythme fait avancer seul pendant ce temps, pas plus. Un instrument joué
+         * près du téléphone sonne comme du chant : sans cette limite, pendant un passage sans paroles, la ligne allumée
+         * partait jusqu'à trois lignes en avant, juste avant que le chant reprenne. Les mesures sur des chansons
+         * chantées sont dans les notes du projet.
+         */
+        const val ALONE = 1000L
+        /** Plus de ce temps sans un mot : c'était un passage sans paroles, il ne compte pas comme du chant. */
+        const val BREAK = 3000L
     }
 }

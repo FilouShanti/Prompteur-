@@ -7,6 +7,9 @@ package app.singprompter
  * avance dans les paroles. On sait alors à peu près où il en est entre deux mots reconnus ([expected]), et la ligne
  * allumée avance à cette vitesse ([line]), de quelques lignes au plus tant qu'aucun mot ne le confirme.
  *
+ * Un instrument joué près du téléphone sonne comme du chant. Le rythme ne fait donc avancer seul que juste après un mot
+ * arrivé du téléphone, reconnu ou non ([tick], [word]) : pendant un passage sans paroles, la ligne allumée attend.
+ *
  * Kotlin pur : l'heure et le son lui sont donnés, pour que les tests rejouent une chanson sans téléphone.
  */
 class Pace(lines: List<String>) {
@@ -18,15 +21,26 @@ class Pace(lines: List<String>) {
     private var sung = 0L                      // temps chanté depuis ce repère, en millisecondes
     private var clock = -1L                    // heure jusqu'où le temps chanté est compté
     private var voiced = false                 // on entendait chanter au dernier [tick]
+    private var pend = 0L                      // temps chanté en attente : plus aucun mot n'arrive du téléphone
+    private var lost = 0L                      // temps chanté écarté : c'était un passage sans paroles
     private val rates = ArrayDeque<Double>()   // mots des paroles par seconde chantée, d'un repère au suivant
 
     private fun lineAt(word: Int) = if (word in lineOf.indices) lineOf[word] else lastLine
 
-    /** Le temps passe. [voice] : on entend chanter en ce moment ; un silence ne fait pas avancer. */
-    fun tick(now: Long, voice: Boolean) {
-        if (voice && clock >= 0) sung += (now - clock).coerceIn(0L, GAP)
+    /**
+     * Le temps passe. [voice] : on entend chanter en ce moment ; un silence ne fait pas avancer. [fresh] : un mot vient
+     * d'arriver du téléphone ; sinon ce temps attend le prochain mot ([word]) pour compter.
+     */
+    fun tick(now: Long, voice: Boolean, fresh: Boolean = true) {
+        if (voice && clock >= 0) { val d = (now - clock).coerceIn(0L, GAP); sung += d; if (!fresh) pend += d }
         clock = now; voiced = voice
     }
+
+    /**
+     * Un mot arrive du téléphone, reconnu ou non : on chante. Le temps qui attendait compte, sauf si ce mot a trop
+     * tardé ([late]) : c'était un passage sans paroles, pendant lequel le chanteur n'a pas avancé.
+     */
+    fun word(late: Boolean) { if (late) lost += pend; pend = 0L }
 
     /**
      * Un repère : le suivi vient de reconnaître un mot pour de bon, le mot attendu est maintenant [next]
@@ -39,12 +53,12 @@ class Pace(lines: List<String>) {
             rates.addLast((next - pos) * 1000.0 / sung)
             if (rates.size > KEEP) rates.removeFirst()
         }
-        at = now; pos = next; sung = 0L
+        at = now; pos = next; sung = 0L; pend = 0L; lost = 0L
         if (clock >= 0) clock = now
     }
 
     /** Le chanteur choisit une ligne, ou l'écoute s'arrête : on n'avance plus seul avant le prochain mot reconnu. */
-    fun reset() { at = -1L; sung = 0L; clock = -1L; voiced = false }
+    fun reset() { at = -1L; sung = 0L; pend = 0L; lost = 0L; clock = -1L; voiced = false }
 
     /** Mots par seconde chantée : la médiane des dernières mesures, qu'un saut du suivi ne fausse pas. Nul tant qu'on en a trop peu. */
     val rate: Double? get() = if (rates.size >= SAMPLES) rates.sorted()[rates.size / 2] else null
@@ -54,7 +68,10 @@ class Pace(lines: List<String>) {
         return if (at < 0) null else pos + (ms / 1000.0 * r).toInt()
     }
 
-    /** Le mot des paroles où le chanteur en est sans doute ; nul tant qu'on ne sait pas. */
+    /**
+     * Le mot des paroles jusqu'où le chanteur a pu aller ; nul tant qu'on ne sait pas. Tout le temps chanté y compte,
+     * même celui qui attend : le suivi cherche jusque-là, et retrouve ainsi le chanteur après un long passage mal entendu.
+     */
     fun expected(): Int? = ahead(sung)
 
     /**
@@ -63,7 +80,7 @@ class Pace(lines: List<String>) {
      * trompe (un pont instrumental, une note tenue), on attend là le prochain mot reconnu.
      */
     fun line(base: Int): Int {
-        val e = ahead(sung + LEAD) ?: return base
+        val e = ahead(sung - lost - pend + LEAD) ?: return base
         return maxOf(base, minOf(lineAt(e), lineAt(pos) + AHEAD, base + AHEAD))
     }
 
