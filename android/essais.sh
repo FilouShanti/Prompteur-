@@ -91,14 +91,14 @@ if [ "${1:-}" = voix ]; then
   # ce qu'il donne (noté dans les remarques, pas exigé). Le n°2 souffle les paroles au service vocal : on le rejoue dans
   # les deux langues qui disent le mieux si cela change quelque chose, le portugais, que ce téléphone comprend mal, et
   # l'anglais. Le n°4 demande au téléphone de télécharger la langue, le n°5 écoute à l'ancienne.
-  # Android 13 et plus seulement : avant, ces réglages ne changent rien.
-  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
-    for essai in 2:pt-BR,en-US 4:en-US 5:en-US; do
-      run "voix-essai${essai%%:*}" -e class "$pkg.VoixTest" -e essai "${essai%%:*}" -e langues "${essai#*:}"
-      adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/voix-ecoute.txt"
-      adb logcat -d -v time | grep -i -E "recogni|greco|soda|ErrorProcessor|ErrorReporter" | grep -v -E "ESSAI|SingerPrompter|	at " | tail -n 300 >> "$out/voix-reconnaissance.txt"
-    done
-  fi
+  # Avant Android 13, les n°2 et n°4 ne changent rien : on n'y rejoue que le n°5, en anglais, la seule langue que ce
+  # téléphone-là a en mémoire (à l'ancienne, on reste sans internet).
+  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then rejoue="2:pt-BR,en-US 4:en-US 5:en-US"; else rejoue="5:en-US"; fi
+  for essai in $rejoue; do
+    run "voix-essai${essai%%:*}" -e class "$pkg.VoixTest" -e essai "${essai%%:*}" -e langues "${essai#*:}"
+    adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/voix-ecoute.txt"
+    adb logcat -d -v time | grep -i -E "recogni|greco|soda|ErrorProcessor|ErrorReporter" | grep -v -E "ESSAI|SingerPrompter|	at " | tail -n 300 >> "$out/voix-reconnaissance.txt"
+  done
   kill "$inj" 2> /dev/null; wait "$inj" 2> /dev/null
   pkill -f "adb logcat -T 1" 2> /dev/null
   echo "---- envoi de la voix au micro"; cat "$out/injecte.txt"

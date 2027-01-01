@@ -43,8 +43,8 @@ internal class FakeEar(val embedded: Boolean = true, val standard: Boolean = tru
     override fun note(what: String) { notes.add(what) }
     /** Version d'essai : ce que l'écoute a demandé pour la chanson en cours. */
     var hints = listOf<String>()
-    var old = false
-    override fun setup(hints: List<String>, old: Boolean) { this.hints = hints; this.old = old }
+    var old: Ear.Way? = null
+    override fun setup(hints: List<String>, old: Ear.Way?) { this.hints = hints; this.old = old }
     /** Les langues que l'écoute a signalées comme manquantes à la reconnaissance embarquée, et de quoi lui dire qu'elles sont arrivées. */
     class Missing(val lang: String, val fetch: Boolean, val then: () -> Unit)
     val missing = mutableListOf<Missing>()

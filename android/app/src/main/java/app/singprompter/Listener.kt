@@ -40,7 +40,7 @@ interface Ear {
      * souffler ; [old], écouter à l'ancienne, une phrase à la fois et sans internet. Un téléphone qui ne sait pas
      * faire n'en tient pas compte.
      */
-    fun setup(hints: List<String>, old: Boolean) {}
+    fun setup(hints: List<String>, old: Ear.Way?) {}
     /**
      * La reconnaissance embarquée vient de refuser la langue [lang]. Le téléphone regarde ce qu'elle a en mémoire et
      * le note au journal ; avec [fetch], il lui demande aussi de télécharger cette langue. [then] est appelé si la
@@ -220,7 +220,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         kept = null; strayed = null
         // l'essai de la reconnaissance embarquée la retente à chaque chanson : sa langue a pu finir d'arriver
         if (trial.fetch) refused.remove(language)
-        ear.setup(if (trial.hints) lines else emptyList(), trial.old)
+        ear.setup(if (trial.hints) lines else emptyList(), trial.only.takeIf { trial.old })
         ear.note("chanson en $language" + if (trial == Trial.AUTO) "" else ", essai n°${trial.number}")
         muteStarts = minOf(muteStarts, MUTE_STARTS - 1) // un moteur resté muet a droit à un nouvel essai par chanson
         hush?.invoke(); hush = null // on reprend avant que le son soit revenu : il reste coupé

@@ -54,9 +54,9 @@ class PhoneEar(private val ctx: Context) : Ear {
 
     // ---------------------------------------------------------------- version d'essai
     private var hints = ArrayList<String>()   // les paroles à souffler au moteur
-    private var old = false                   // écoute à l'ancienne : une phrase à la fois, sans internet
+    private var old: Ear.Way? = null          // la façon d'écouter qui se fait à l'ancienne : une phrase à la fois, sans internet
 
-    override fun setup(hints: List<String>, old: Boolean) {
+    override fun setup(hints: List<String>, old: Ear.Way?) {
         // chaque ligne une seule fois, sans les lignes vides
         this.hints = ArrayList(hints.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_HINTS))
         this.old = old
@@ -67,6 +67,7 @@ class PhoneEar(private val ctx: Context) : Ear {
     private val checked = HashSet<String>()        // langues dont on a déjà demandé l'état
     private val retried = HashSet<String>()        // langues redemandées une fois parce que le téléphone dit les avoir
     private val tags = HashMap<String, String>()   // langue de la chanson -> la même langue, sous le nom de région que le téléphone a en mémoire
+    private val asked = HashMap<String, Long>()    // langue dont le téléchargement vient d'être demandé -> quand
 
     /** La même langue, quelle que soit la région : « en-GB » pour « en-US ». */
     private fun same(a: String, b: String) = a.substringBefore('-').equals(b.substringBefore('-'), ignoreCase = true)
@@ -125,24 +126,34 @@ class PhoneEar(private val ctx: Context) : Ear {
     /** Demande au téléphone de télécharger [target] pour sa reconnaissance embarquée ; il peut poser la question à l'écran. */
     private fun fetch(r: SpeechRecognizer, lang: String, target: String, then: () -> Unit) {
         fun done() { try { r.destroy() } catch (_: Exception) {} }
+        // Une demande est déjà partie il y a peu, et le téléphone a peut-être sa question à l'écran : on ne la repose pas
+        // à chaque chanson rouverte. Passé ce délai, on redemande : la question a pu être refermée sans réponse.
+        val since = asked[target]?.let { now() - it }
+        if (since != null && since < ASK_AGAIN) { note("embarqué : téléchargement de $target déjà demandé il y a ${since / 1000} s"); done(); return }
+        asked[target] = now()
         val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, target)
         note("embarqué : téléchargement de $target demandé")
         try {
             if (Build.VERSION.SDK_INT < 33) done()
             // Android 13 : le téléphone télécharge sans rien nous dire de la suite
             else if (Build.VERSION.SDK_INT < 34) { r.triggerModelDownload(ask); done() }
-            else r.triggerModelDownload(ask, ctx.mainExecutor, object : ModelDownloadListener {
-                private var told = -25
-                override fun onProgress(percent: Int) { if (percent >= told + 25) { told = percent; note("embarqué : $target, $percent %") } }
-                override fun onSuccess() {
-                    note("embarqué : $target installée")
-                    done()
-                    if (!target.equals(lang, ignoreCase = true)) tags[lang] = target
-                    then()
-                }
-                override fun onScheduled() { note("embarqué : téléchargement de $target remis à plus tard par le téléphone"); done() }
-                override fun onError(error: Int) { note("embarqué : téléchargement de $target impossible (erreur $error)"); done() }
-            })
+            else {
+                r.triggerModelDownload(ask, ctx.mainExecutor, object : ModelDownloadListener {
+                    private var told = -25
+                    override fun onProgress(percent: Int) { if (percent >= told + 25) { told = percent; note("embarqué : $target, $percent %") } }
+                    override fun onSuccess() {
+                        note("embarqué : $target installée")
+                        asked.remove(target)
+                        done()
+                        if (!target.equals(lang, ignoreCase = true)) tags[lang] = target
+                        then()
+                    }
+                    override fun onScheduled() { note("embarqué : téléchargement de $target remis à plus tard par le téléphone"); done() }
+                    override fun onError(error: Int) { note("embarqué : téléchargement de $target impossible (erreur $error)"); asked.remove(target); done() }
+                })
+                // un téléphone qui ne dit jamais la suite : on ne garde pas ce lien ouvert pour toujours
+                main.postDelayed({ done() }, FETCH_WAIT)
+            }
         } catch (_: Exception) { done() }
     }
 
@@ -192,7 +203,7 @@ class PhoneEar(private val ctx: Context) : Ear {
                 // la reconnaissance embarquée peut avoir cette langue sous le nom d'une autre région
                 val tag = if (way == Ear.Way.EMBEDDED) tags[lang] ?: lang else lang
                 // une ligne par façon d'écouter et par langue, pas une par écoute
-                ("$way en $tag : $who" + (if (old) ", à l'ancienne" else "") + (if (hints.isNotEmpty() && Build.VERSION.SDK_INT >= 33) ", ${hints.size} lignes soufflées" else ""))
+                ("$way en $tag : $who" + (if (way == old) ", à l'ancienne" else "") + (if (hints.isNotEmpty() && Build.VERSION.SDK_INT >= 33) ", ${hints.size} lignes soufflées" else ""))
                     .let { if (it != said) { said = it; note(it) } }
                 r.startListening(request(tag, way))
             }
@@ -216,16 +227,19 @@ class PhoneEar(private val ctx: Context) : Ear {
      * [Ear.Way.ONLINE].
      *
      * Version d'essai ([setup]) : à l'ancienne, on ne demande pas la longue écoute et on reste sans internet, comme le
-     * faisait la version 6 ; et les paroles peuvent être soufflées au service (Android 13 et plus), qui est libre de
-     * s'en servir ou non.
+     * faisait la version 6. Cela ne vaut que pour la façon d'écouter de l'essai : si elle est impossible sur ce
+     * téléphone, les autres écoutent comme d'habitude, sinon plus rien ne marcherait là où le service n'a pas la langue
+     * en mémoire. Et les paroles peuvent être soufflées au service (Android 13 et plus), qui est libre de s'en servir
+     * ou non.
      */
     private fun request(lang: String, way: Ear.Way) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        if (way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE || old) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        val oldStyle = way == old
+        if (way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE || oldStyle) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        if (!old) {
+        if (!oldStyle) {
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, LONG_LISTEN)
             // depuis Android 13 : « une écoute en plusieurs phrases, qui dure le temps donné par ce réglage-là »
             if (Build.VERSION.SDK_INT >= 33) putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
@@ -259,6 +273,10 @@ class PhoneEar(private val ctx: Context) : Ear {
         const val LONG_LISTEN = 5 * 60 * 1000
         /** Le temps laissé au téléphone pour dire quelles langues sa reconnaissance embarquée a en mémoire. */
         const val SUPPORT_WAIT = 20_000L
+        /** Le temps pendant lequel on ne redemande pas le téléchargement d'une langue. */
+        const val ASK_AGAIN = 2 * 60_000L
+        /** Le plus long temps qu'on attend la fin d'un téléchargement avant de lâcher le lien avec le téléphone. */
+        const val FETCH_WAIT = 15 * 60_000L
         /** Le plus de lignes de paroles soufflées au moteur : de quoi couvrir une longue chanson. */
         const val MAX_HINTS = 300
         const val DICTATION_MODE = "android.speech.extra.DICTATION_MODE"

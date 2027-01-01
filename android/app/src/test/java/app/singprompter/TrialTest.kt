@@ -6,6 +6,7 @@ import app.singprompter.Ear.Way.ONLINE
 import app.singprompter.Ear.Way.PHONE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -49,7 +50,7 @@ class TrialTest {
         l.start("fr-FR", Trial.AUTO, lines)
         assertEquals(EMBEDDED, ear.last.way)
         assertTrue(ear.notes.toString(), ear.notes.any { it == "chanson en fr-FR" })
-        assertTrue(ear.hints.isEmpty()); assertFalse(ear.old)
+        assertTrue(ear.hints.isEmpty()); assertNull(ear.old)
     }
 
     @Test fun `les paroles ne sont soufflées que par l'essai qui le demande, et l'ancienne écoute que par le sien`() {
@@ -57,15 +58,16 @@ class TrialTest {
             val ear = FakeEar(phone = true); val l = listener(ear)
             l.start("fr-FR", t, lines)
             assertEquals("essai n°${t.number}", if (t == Trial.HINTS) lines else emptyList(), ear.hints)
-            assertEquals("essai n°${t.number}", t == Trial.DEFAULT, ear.old)
+            // à l'ancienne : pour la façon d'écouter de l'essai seulement, pas pour celles qui la remplacent si elle manque
+            assertEquals("essai n°${t.number}", if (t == Trial.DEFAULT) PHONE else null, ear.old)
         }
         // d'un essai au suivant, les réglages de l'essai d'avant ne restent pas
         val ear = FakeEar(phone = true); val l = listener(ear)
         l.start("fr-FR", Trial.HINTS, lines); l.stop()
         l.start("fr-FR", Trial.DEFAULT, lines)
-        assertTrue(ear.hints.isEmpty()); assertTrue(ear.old)
+        assertTrue(ear.hints.isEmpty()); assertEquals(PHONE, ear.old)
         l.stop(); l.start("fr-FR", Trial.AUTO, lines)
-        assertTrue(ear.hints.isEmpty()); assertFalse(ear.old)
+        assertTrue(ear.hints.isEmpty()); assertNull(ear.old)
     }
 
     @Test fun `changer d'essai repart d'un moteur neuf`() {
