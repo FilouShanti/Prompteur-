@@ -10,7 +10,7 @@ import org.junit.Test
  * Des paroles écrites pour ces essais : une histoire de village, avec un refrain de deux lignes chanté deux fois, et
  * pas la même suite après chacune.
  */
-private val BALLADE = listOf(
+internal val BALLADE = listOf(
     "le facteur roule sous la pluie",          // 0
     "il dépose trois lettres au moulin",       // 1
     "tourne tourne la grande roue de bois",    // 2, refrain
@@ -243,56 +243,6 @@ class PacedTrackerTest {
         assertEquals(2, t.track(heard, 0, heard.size))
         // le téléphone retire les trois derniers mots : ce n'est pas une nouvelle écoute, on ne recule pas d'une ligne finie
         assertEquals(2, t.track(heard.dropLast(3), 0, heard.size - 3))
-    }
-
-    /**
-     * Le suivi et le rythme ensemble, comme l'écran de chant les fait travailler. Le chanteur chante deux mots par
-     * seconde ; le téléphone rend chaque mot trois dixièmes de seconde plus tard, sauf ceux de [deaf], qu'il n'entend
-     * pas. Renvoie, pour chaque ligne chantée, la ligne allumée au milieu de cette ligne.
-     */
-    private fun lit(paced: Boolean, deaf: IntRange): List<Int> {
-        val tracker = Tracker(BALLADE, paced)
-        val pace = Pace(BALLADE)
-        val all = w.flatten()
-        val heard = ArrayList<String>()
-        var base = 0; var cur = 0
-        val mid = ArrayList<Int>()
-        var given = 0
-        for (now in 0L..(all.size * 500L) step 100L) {
-            // les mots chantés depuis assez longtemps arrivent
-            while (given < all.size && given * 500L + 300L <= now) {
-                val line = w.indices.last { first[it] <= given }
-                if (line !in deaf) {
-                    heard.add(all[given])
-                    val was = tracker.pos
-                    val l = tracker.track(heard.takeLast(Listener.MEMORY), 0, heard.size, if (paced) pace.expected() else null)
-                    if (paced && tracker.pos != was) pace.mark(now, tracker.pos)
-                    if (l != null) base = l
-                    cur = if (paced) pace.line(base) else base
-                }
-                given++
-            }
-            if (paced) { pace.tick(now, true); cur = maxOf(cur, pace.line(base)) }
-            // le milieu de chaque ligne chantée
-            for (i in w.indices) if (now == (first[i] * 500L + w[i].size * 250L) / 100 * 100) mid.add(cur)
-        }
-        return mid
-    }
-
-    @Test fun `le téléphone n'entend plus rien pendant trois lignes, la ligne allumée continue d'avancer`() {
-        val before = lit(paced = false, deaf = 6..8)
-        val after = lit(paced = true, deaf = 6..8)
-        // jusqu'ici : la ligne allumée attendait à la ligne 6 tout le long du trou
-        assertEquals(listOf(6, 6, 6), before.subList(6, 9))
-        // au rythme : elle suit, à une ligne près
-        for (i in 6..8) assertTrue("ligne $i chantée, ligne ${after[i]} allumée", after[i] in i - 1..i + 1)
-        // et hors du trou, rien n'est en avance de plus d'une ligne
-        for (i in BALLADE.indices) assertTrue("ligne $i chantée, ligne ${after[i]} allumée", after[i] in i - 1..i + 1)
-    }
-
-    @Test fun `quand le téléphone entend tout, le rythme ne met pas la ligne en avance`() {
-        val after = lit(paced = true, deaf = IntRange.EMPTY)
-        for (i in BALLADE.indices) assertEquals("au milieu de la ligne $i", i, after[i])
     }
 }
 

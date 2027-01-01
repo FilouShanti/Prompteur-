@@ -678,50 +678,27 @@ class MainActivity : ComponentActivity() {
             val lines = remember(song, maxChars) { shown(song, maxChars) }
             // on reprend au vers où l'on en était : retour d'une correction, écran qui change de taille
             val start = remember(lines) { lines.indexOfFirst { it.verse >= place }.let { if (it < 0) lines.lastIndex.coerceAtLeast(0) else it } }
-            val tracker = remember(lines) { Tracker(lines.map { it.text }, paced).apply { jumpToLine(start) } }
+            // la ligne allumée : ce que le suivi fait des mots entendus, et du rythme du chanteur à l'essai ([Follow])
+            val follow = remember(lines) { Follow(lines.map { it.text }, start, paced) }
             var cur by remember(lines) { mutableIntStateOf(start) }
-            // Au rythme (version d'essai) : la ligne allumée avance à la vitesse du chanteur entre deux mots reconnus.
-            // [base] est alors la ligne que donne le suivi, sur laquelle la ligne allumée peut avoir un peu d'avance.
-            val pace = remember(lines) { Pace(lines.map { it.text }) }
-            var base by remember(lines) { mutableIntStateOf(start) }
             // hauteur de chaque ligne dans la page, connue une fois la page mise en place (à refaire si l'écran change de taille)
             val ys = remember(lines, mw, mh) { IntArray(lines.size) }
             var laid by remember(lines, mw, mh) { mutableStateOf(false) }
             fun target(i: Int) = ((ys.getOrNull(i) ?: 0) - hPx * 0.34f).toInt().coerceAtLeast(0)
-            // pour le journal : combien de mots les paroles comptent avant chaque ligne, à comparer aux mots entendus
-            val before = remember(lines) { IntArray(lines.size + 1).also { a -> for (i in lines.indices) a[i + 1] = a[i] + Lyrics.words(lines[i].text).size } }
-            LaunchedEffect(tracker) { note("paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}" + if (paced) ", suivi au rythme" else "") }
-            fun rhythm() = pace.rate?.let { "${Math.round(it * 10) / 10.0} mots/s" } ?: "rythme inconnu"
-            LaunchedEffect(heard, tracker) {
-                val was = tracker.pos
-                val line = tracker.track(heard.words, heard.tail, heard.total, if (paced) pace.expected() else null)
-                val words = "après ${before[line ?: 0]} mots, ${heard.total} entendus" + if (heard.tail > 0) ", les ${heard.tail} derniers incertains" else ""
-                if (!paced) {
-                    if (line != null) { if (line != cur) note("ligne ${line + 1} $words"); cur = line }
-                    return@LaunchedEffect
-                }
-                // un mot reconnu pour de bon : un repère pour le rythme, et la ligne allumée se recale sur lui
-                if (tracker.pos != was) pace.mark(SystemClock.elapsedRealtime(), tracker.pos)
-                if (line != null) base = line
-                val lit = pace.line(base)
-                if (lit != cur) {
-                    note("ligne ${lit + 1} " + if (line != null && lit == line) "$words, ${rhythm()}" else "au rythme, ${rhythm()}, la ${base + 1} est sûre")
-                    cur = lit
-                }
+            LaunchedEffect(follow) { note(follow.opening) }
+            LaunchedEffect(heard, follow) {
+                follow.heard(heard, SystemClock.elapsedRealtime())?.let { note(it) }
+                cur = follow.line
             }
-            LaunchedEffect(mic, tracker) {
+            // au rythme (version d'essai) : entre deux mots reconnus, la ligne allumée avance à la vitesse du chanteur
+            LaunchedEffect(mic, follow) {
                 if (!paced) return@LaunchedEffect
-                if (mic == Listener.State.OFF) {
-                    // pause : le chanteur reprendra à la ligne qu'il voit allumée, et rien n'avance seul d'ici là
-                    pace.reset()
-                    if (cur > base) { tracker.jumpToLine(cur); base = cur }
-                }
+                if (mic == Listener.State.OFF) follow.paused()
                 while (mic == Listener.State.ON) {
                     delay(TICK)
                     val now = SystemClock.elapsedRealtime()
-                    pace.tick(now, singing(now))
-                    val lit = pace.line(base)
-                    if (lit > cur) { note("ligne ${lit + 1} au rythme, ${rhythm()}, la ${base + 1} est sûre"); cur = lit }
+                    follow.tick(now, singing(now))?.let { note(it) }
+                    cur = follow.line
                 }
             }
             // quand on reprend en cours de chanson, on se pose directement au bon vers ; ensuite la page glisse avec la voix
@@ -736,13 +713,12 @@ class MainActivity : ComponentActivity() {
                     // à un pixel près : les positions sont arrondies, et sans cette marge on retombait sur la ligne d'avant
                     val y = scroll.value + hPx * 0.34f + 1f
                     var best = 0; for (i in ys.indices) if (ys[i] <= y) best = i
-                    tracker.jumpToLine(best); touch = 0
+                    touch = 0
                     // comme pour une ligne touchée, les mots d'avant sont oubliés : ils ramenaient le suivi à l'ancien
                     // endroit, et il fallait cinq mots reconnus au lieu de deux pour que la ligne regardée s'allume.
                     // Pas si l'on est resté sur la ligne allumée : c'est alors la page qui vient de glisser avec la voix.
                     if (best != cur) listener.resetHeard()
-                    // au rythme : rien n'avance seul avant le prochain mot reconnu, et la ligne allumée ne bouge pas d'ici là
-                    pace.reset(); base = cur
+                    follow.scrolled(best); cur = follow.line
                     note("ligne ${best + 1} choisie en faisant défiler")
                     lines.getOrNull(best)?.let { place = it.verse }
                 }
@@ -756,7 +732,7 @@ class MainActivity : ComponentActivity() {
                     val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> look.next; i < cur -> look.past; else -> look.ahead }, tween(140), label = "a")
                     BasicText(ln.text, Modifier.fillMaxWidth().alpha(a)
                         .onGloballyPositioned { ys[i] = it.positionInParent().y.toInt(); if (i == lines.lastIndex) laid = true }
-                        .clickable(interactionSource = null, indication = null) { note("ligne ${i + 1} touchée"); cur = i; base = i; tracker.jumpToLine(i); pace.reset(); onTap() },
+                        .clickable(interactionSource = null, indication = null) { note("ligne ${i + 1} touchée"); follow.choose(i); cur = i; onTap() },
                         // l'arabe et l'hébreu s'alignent à droite ; une ligne qui déborde quand même se replie en morceaux égaux
                         style = TextStyle(color = if (i == cur) Color(look.now) else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson,
                             textDirection = TextDirection.Content, lineBreak = LineBreak.Heading))
