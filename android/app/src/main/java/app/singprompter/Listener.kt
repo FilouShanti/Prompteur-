@@ -35,6 +35,18 @@ interface Ear {
     fun quiet(on: Boolean): Boolean
     /** Une ligne pour le journal de l'écoute ([Journal]) : ce que fait le téléphone, jamais ce qui est chanté. */
     fun note(what: String) {}
+    /**
+     * Ce qu'on demande en plus au moteur pour la chanson qui commence (voir [Trial]) : [hints], les paroles à lui
+     * souffler ; [old], écouter à l'ancienne, une phrase à la fois et sans internet. Un téléphone qui ne sait pas
+     * faire n'en tient pas compte.
+     */
+    fun setup(hints: List<String>, old: Boolean) {}
+    /**
+     * La reconnaissance embarquée vient de refuser la langue [lang]. Le téléphone regarde ce qu'elle a en mémoire et
+     * le note au journal ; avec [fetch], il lui demande aussi de télécharger cette langue. [then] est appelé si la
+     * langue devient utilisable : tout de suite sous le nom d'une autre région, ou une fois téléchargée.
+     */
+    fun missing(lang: String, fetch: Boolean, then: () -> Unit) {}
 
     interface Engine {
         fun listen(lang: String)
@@ -44,6 +56,8 @@ interface Ear {
     interface Events {
         /** Le micro est ouvert ou du son arrive : le moteur écoute vraiment. */
         fun alive()
+        /** Du son arrive, à ce niveau (celui que donne le moteur, en décibels, de -2 à 10 chez Google). */
+        fun level(db: Float) = alive()
         /**
          * Mots reconnus dans la phrase en cours ; [final] à la fin de la phrase, ce qui termine l'écoute en cours.
          * [unsure] : les tout derniers mots, que le moteur donne à part tant qu'il peut encore les changer ; nul s'il
@@ -57,6 +71,35 @@ interface Ear {
         /** L'écoute en cours s'arrête sur une erreur (codes de SpeechRecognizer.ERROR_*). */
         fun error(code: Int)
     }
+}
+
+/**
+ * Version d'essai : les réglages d'écoute à comparer sur un vrai téléphone, numérotés de 1 à 5 dans le menu du logo.
+ * Chacun ne change qu'une chose par rapport au premier, qui est ce que fait l'appli sur un téléphone dont la
+ * reconnaissance embarquée n'a pas la langue de la chanson.
+ *
+ * [only] : la seule façon d'écouter permise tant qu'elle marche (nul : l'ordre habituel). [hints] : on souffle les
+ * paroles au moteur. [old] : écoute à l'ancienne, une phrase à la fois et sans internet, comme la version 6.
+ * [fetch] : on demande au téléphone de télécharger la langue qui manque à sa reconnaissance embarquée.
+ */
+enum class Trial(val only: Ear.Way? = null, val hints: Boolean = false, val old: Boolean = false, val fetch: Boolean = false) {
+    /** Pas d'essai : l'appli choisit, comme toujours. */
+    AUTO,
+    /** 1. Le service de Google, sans internet. */
+    OFFLINE(Ear.Way.OFFLINE),
+    /** 2. Le même, avec les paroles soufflées. */
+    HINTS(Ear.Way.OFFLINE, hints = true),
+    /** 3. Le service de Google, par internet. */
+    ONLINE(Ear.Way.ONLINE),
+    /** 4. La reconnaissance embarquée du téléphone, qui télécharge la langue s'il le faut. */
+    EMBEDDED(Ear.Way.EMBEDDED, fetch = true),
+    /** 5. Le service que le téléphone a choisi lui-même, à l'ancienne : ce que faisait la version 6. */
+    DEFAULT(Ear.Way.PHONE, old = true);
+
+    /** Le numéro affiché dans le menu ; 0 quand il n'y a pas d'essai. */
+    val number get() = ordinal
+
+    companion object { fun of(number: Int) = entries.getOrElse(number) { AUTO } }
 }
 
 /**
@@ -114,6 +157,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
 
     private var want = false
     private var lang = ""
+    private var trial = Trial.AUTO
     private var state = State.OFF
 
     private var engine: Ear.Engine? = null
@@ -146,12 +190,38 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
     private var total = 0                 // mots des phrases terminées, depuis le début de l'écoute
     private var runs = 0                  // écoutes lancées depuis le début, pour le journal
 
-    fun start(language: String) {
-        if (!available || (want && language == lang)) return
+    // version d'essai
+    private var kept: Ear.Way? = null     // la façon d'écouter qui a donné des mots pendant cette chanson : on s'y tient
+    private var strayed: Ear.Way? = null  // la façon d'écouter prise à la place de celle de l'essai, déjà notée au journal
+    private val sound = Level()           // le niveau du son depuis le début de l'écoute en cours
+    private val phraseSound = Level()     // et depuis la dernière phrase
+    private var phraseAt = 0L             // heure de la dernière phrase rendue, ou du début de l'écoute
+
+    /** Le niveau du son, tel que le moteur le donne : sa moyenne et son plus fort, pour le journal. */
+    private class Level {
+        private var sum = 0f; private var n = 0; private var max = 0f
+        fun add(db: Float) { sum += db; max = if (n == 0) db else maxOf(max, db); n++ }
+        fun clear() { sum = 0f; n = 0; max = 0f }
+        /** Vide quand le moteur ne dit rien du son. */
+        fun text() = if (n == 0) "" else ", son ${Math.round(sum / n)}, au plus ${Math.round(max)}"
+    }
+
+    /**
+     * [trial] : le réglage d'écoute choisi dans la version d'essai. [lines] : les paroles, pour les souffler au moteur
+     * quand l'essai le demande.
+     */
+    fun start(language: String, trial: Trial = Trial.AUTO, lines: List<String> = emptyList()) {
+        if (!available || (want && language == lang && trial == this.trial)) return
         if (want) { if (open) report("autre chanson"); open = false; close() }
-        want = true; lang = language
+        // d'un essai à l'autre, un moteur ouvert ne doit pas garder les réglages d'avant, ni ce qu'on a appris de lui
+        if (trial != this.trial) { close(); flows.clear() }
+        want = true; lang = language; this.trial = trial
         finals = emptyList(); partial = emptyList(); skip = 0; total = 0; runs = 0; fails = 0; faults = 0; barred.clear()
-        ear.note("chanson en $language")
+        kept = null; strayed = null
+        // l'essai de la reconnaissance embarquée la retente à chaque chanson : sa langue a pu finir d'arriver
+        if (trial.fetch) refused.remove(language)
+        ear.setup(if (trial.hints) lines else emptyList(), trial.old)
+        ear.note("chanson en $language" + if (trial == Trial.AUTO) "" else ", essai n°${trial.number}")
         muteStarts = minOf(muteStarts, MUTE_STARTS - 1) // un moteur resté muet a droit à un nouvel essai par chanson
         hush?.invoke(); hush = null // on reprend avant que le son soit revenu : il reste coupé
         show(State.STARTING)
@@ -185,7 +255,9 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         val next = pick()
         if (engine != null && next != way) close()
         began = ear.now(); aliveAt = null; lastSign = began; endAt = null; heardNow = false; wordsAt = null; phrases = 0; skip = 0; open = true
+        sound.clear(); phraseSound.clear(); phraseAt = began
         runs++
+        trial.only?.let { if (next != it && next != strayed) { strayed = next; ear.note("essai n°${trial.number} : $it impossible ici, écoute par $next") } }
         try {
             val e = engine ?: ear.open(next, Events(++serial)).also { engine = it; way = next }
             e.listen(lang)
@@ -214,8 +286,14 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         val can = Ear.Way.entries.filter { usable(it) }
         // aucune pour l'instant : on insiste, la langue finira peut-être d'arriver
         if (can.isEmpty()) return Ear.Way.entries.firstOrNull { ear.has(it) } ?: Ear.Way.ONLINE
-        return can[(can.indexOf(works[lang]).coerceAtLeast(0) + faults / 2) % can.size]
+        // Version d'essai : la façon d'écouter de l'essai passe devant. Si elle ne marche pas, les suivantes prennent
+        // le relais comme d'habitude, et on se tient à celle qui a donné des mots jusqu'à la fin de la chanson.
+        val first = if (trial.only == null) works[lang] else kept ?: trial.only
+        return can[(can.indexOf(first).coerceAtLeast(0) + faults / 2) % can.size]
     }
+
+    /** Cette façon d'écouter marche. Hors essai, on la retient pour la langue ; pendant un essai, pour la chanson seulement. */
+    private fun keep() { if (trial.only == null) works[lang] = way else kept = way }
 
     /**
      * Fin d'une écoute. [worked] : elle a servi. [engineFault] : c'est le moteur qui a flanché. [wait] : délai de
@@ -225,7 +303,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         report(why + if (reopen) (if (why.isEmpty()) "" else ", ") + "moteur neuf" else "")
         open = false
         if (partial.isNotEmpty()) { finals = (finals + partial).takeLast(MEMORY); total += partial.size; partial = emptyList() }
-        if (worked) { fails = 0; faults = 0; works[lang] = way } else { fails++; if (engineFault) faults++ }
+        if (worked) { fails = 0; faults = 0; keep() } else { fails++; if (engineFault) faults++ }
         // deux essais d'affilée pour rien : quelle que soit la raison, on repart d'un moteur neuf, comme un pause puis lecture
         if (reopen || fails >= 2) close()
         if (fails >= 2) show(State.STARTING)
@@ -238,7 +316,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
     private fun report(why: String) {
         val t = ear.now() - began
         ear.note("$way n°$runs, $t ms" + (aliveAt?.let { ", micro à ${it - began}" } ?: ", micro muet") + (wordsAt?.let { ", mots à ${it - began}" } ?: ", sans un mot") +
-            (if (phrases > 0) ", $phrases phrases" else "") + (if (why.isEmpty()) "" else ", $why"))
+            (if (phrases > 0) ", $phrases phrases" else "") + sound.text() + (if (why.isEmpty()) "" else ", $why"))
     }
 
     private fun close() {
@@ -257,6 +335,12 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
             sign()
         }
 
+        override fun level(db: Float) {
+            if (!mine) return
+            sound.add(db); phraseSound.add(db)
+            alive()
+        }
+
         private fun sign() {
             val now = ear.now()
             lastSign = now
@@ -266,7 +350,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         /** Des mots arrivent : cette façon d'écouter marche, on la retient pour cette langue sans attendre la fin de l'écoute. */
         private fun proven() {
             if (wordsAt == null) wordsAt = ear.now()
-            heardNow = true; fails = 0; faults = 0; works[lang] = way
+            heardNow = true; fails = 0; faults = 0; keep()
         }
 
         /** Nombre de mots par lesquels deux listes commencent pareil. */
@@ -312,6 +396,10 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
             // une phrase rendue vide alors que des mots étaient arrivés : on garde ces mots
             val w = Lyrics.words(text).drop(skip).ifEmpty { partial }
             skip = 0; partial = emptyList()
+            // au journal : quand cette phrase est arrivée, combien de mots elle compte, et le son pendant qu'elle était dite
+            val now = ear.now(); val d = (now - phraseAt) / 100
+            ear.note("phrase $phrases : ${w.size} mots en ${d / 10}.${d % 10} s" + phraseSound.text())
+            phraseAt = now; phraseSound.clear()
             if (w.isEmpty()) return
             proven()
             finals = (finals + w).takeLast(MEMORY); total += w.size
@@ -339,12 +427,29 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
                 SPEECH_TIMEOUT, NO_MATCH -> end(worked = heardNow || listened, engineFault = flat, wait = 120, reopen = false, why = why)
                 AUDIO -> end(worked = heardNow, engineFault = false, wait = 120, reopen = false, why = why)
                 BUSY -> end(worked = heardNow, engineFault = false, wait = 400, reopen = true, why = why)
-                LANG_UNSUPPORTED, LANG_UNAVAILABLE -> { if (embedded(way)) refused.add(lang); end(worked = false, engineFault = true, wait = 120, reopen = true, why = why) }
+                LANG_UNSUPPORTED, LANG_UNAVAILABLE -> {
+                    if (embedded(way)) { refused.add(lang); val l = lang; val t = trial; ear.missing(l, t.fetch) { arrived(l, t) } }
+                    end(worked = false, engineFault = true, wait = 120, reopen = true, why = why)
+                }
                 NETWORK, NETWORK_TIMEOUT -> end(worked = heardNow, engineFault = true, wait = 120, reopen = false, why = why)
                 TOO_MANY -> end(worked = false, engineFault = true, wait = 2000, reopen = true, why = why)
                 else -> end(worked = heardNow, engineFault = true, wait = 120, reopen = true, why = why)
             }
         }
+    }
+
+    /**
+     * La reconnaissance embarquée peut maintenant écouter la langue [l] qu'elle refusait pendant l'essai [t] : on la
+     * reprend tout de suite si c'est encore la chanson et l'essai en cours. Les essais qui imposent une autre façon
+     * d'écouter n'y touchent pas : ils doivent rester comparables d'une fois à l'autre.
+     */
+    private fun arrived(l: String, t: Trial) {
+        if (t.only != null && !t.fetch) return
+        refused.remove(l)
+        val current = want && l == lang && t == trial && !(open && embedded(way))
+        if (current && open) end(worked = true, engineFault = false, wait = 0, reopen = true, why = "langue arrivée")
+        // la façon d'écouter prise faute de mieux ne doit pas passer devant la reconnaissance embarquée à la prochaine écoute
+        if (t.only == null) works.remove(l) else if (current) { kept = null; strayed = null }
     }
 
     /** Pendant l'écoute : un moteur qui se tait trop longtemps, ou qui ne rend pas son résultat, est relancé. */
@@ -367,7 +472,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
  * Un appui long sur le logo le copie, pour l'envoyer quand le suivi se passe mal.
  */
 object Journal {
-    private const val KEEP = 400
+    private const val KEEP = 900
     private val lines = ArrayDeque<String>()
     private val facts = LinkedHashSet<String>()
     private var t0 = -1L
@@ -384,7 +489,7 @@ object Journal {
     }
 
     /** L'en-tête [head], puis les dernières lignes, dans la limite de [max] caractères. */
-    @Synchronized fun text(head: String, max: Int = 9000): String {
+    @Synchronized fun text(head: String, max: Int = 20_000): String {
         val top = listOf(head) + facts
         val kept = ArrayDeque<String>()
         var n = top.sumOf { it.length + 1 }

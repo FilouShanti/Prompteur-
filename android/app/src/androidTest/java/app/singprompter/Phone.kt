@@ -144,6 +144,9 @@ object Phone {
     /** Choisit le mode d'affichage de l'appli avant de la lancer, comme si on l'avait choisi dans le menu la fois d'avant. */
     fun mode(m: Mode) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putString("mode", m.name).commit() }
 
+    /** Choisit un réglage d'écoute de la version d'essai, comme l'appli l'enregistre ; à faire avant de l'ouvrir. */
+    fun trial(t: Trial) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putInt("trial", t.number).commit() }
+
     /** Le mode d'affichage demandé par essais.sh pour cette visite (« -e mode BLUE »), s'il y en a un. */
     val askedMode: Mode? get() = InstrumentationRegistry.getArguments().getString("mode")?.let { Look.mode(it) }
 

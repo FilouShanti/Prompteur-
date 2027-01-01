@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
@@ -308,6 +309,54 @@ class ParcoursTest {
         awaitBackground("retour au mode « comme le téléphone »", Look.palette(Mode.AUTO, Phone.dark()), x, y)
         assertEquals(Mode.AUTO, app.read { it.mode })
         Phone.note("modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois")
+    }
+
+    // ---------------------------------------------------------------- la version d'essai
+
+    /** Le rond numéroté [n] du menu, et s'il est cerclé. */
+    private fun trial(n: Int) = hasContentDescription("essai $n")
+    private fun chosen(n: Int) = ui.onNode(trial(n)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
+
+    @Test fun le_menu_propose_cinq_reglages_d_ecoute_a_l_essai() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        var app = open()
+        onLibrary()
+        assertEquals("au premier lancement, aucun essai n'est choisi", Trial.AUTO, app.read { it.trial })
+        ui.button(R.string.display).performClick()
+        for (n in 1..5) { ui.await("le rond de l'essai $n", trial(n)); assertFalse("essai $n : pas cerclé avant qu'on le touche", chosen(n)) }
+        ui.shot("63-essais-aucun-choisi")
+
+        // toucher un rond le choisit, le menu reste ouvert ; un autre rond le remplace
+        ui.onNode(trial(2)).performClick(); ui.waitForIdle()
+        assertEquals(Trial.HINTS, app.read { it.trial }); assertTrue("essai 2 cerclé", chosen(2))
+        ui.onNode(trial(3)).performClick(); ui.waitForIdle()
+        assertEquals(Trial.ONLINE, app.read { it.trial }); assertTrue("essai 3 cerclé", chosen(3)); assertFalse("essai 2 plus cerclé", chosen(2))
+        ui.shot("64-essai-3-choisi")
+
+        // la chanson s'ouvre avec ce réglage, et le journal le dit
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+        Thread.sleep(3000)
+        ui.button(R.string.back).performClick()
+        onLibrary()
+        ui.button(R.string.display).performTouchInput { longClick() }
+        ui.waitForIdle()
+        val clip = app.read { (it.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.text?.toString() } ?: ""
+        Phone.note("journal de l'essai n°3 :\n$clip")
+        assertTrue("l'en-tête du journal dit l'essai choisi : $clip", clip.lines().first().endsWith(", essai n°3 choisi"))
+        if (app.read { it.listener.available }) assertTrue("le journal dit avec quel essai la chanson a été écoutée : $clip", clip.contains("chanson en en-US, essai n°3"))
+
+        // le choix est gardé d'un lancement à l'autre
+        app.close()
+        app = open()
+        onLibrary()
+        assertEquals("l'essai choisi est gardé d'un lancement à l'autre", Trial.ONLINE, app.read { it.trial })
+        ui.button(R.string.display).performClick()
+        ui.await("le rond de l'essai 3", trial(3)); assertTrue("essai 3 encore cerclé", chosen(3))
+        // toucher de nouveau le rond choisi rend la main à l'appli
+        ui.onNode(trial(3)).performClick(); ui.waitForIdle()
+        assertEquals(Trial.AUTO, app.read { it.trial }); assertFalse("essai 3 plus cerclé", chosen(3))
+        Phone.note("version d'essai : cinq ronds numérotés dans le menu, choix gardé d'un lancement à l'autre, journal renseigné")
     }
 
     @Test fun un_appui_long_sur_le_logo_copie_le_journal_de_l_ecoute_sans_les_paroles() {

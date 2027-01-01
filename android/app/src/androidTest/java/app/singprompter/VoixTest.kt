@@ -29,6 +29,12 @@ class VoixTest {
 
     private val assets get() = InstrumentationRegistry.getInstrumentation().context.assets
 
+    /** Le réglage d'écoute à l'essai demandé par essais.sh (« -e essai 2 »), et les seules langues à dire (« -e langues pt-BR,en-US »). */
+    private val trial get() = Trial.of(InstrumentationRegistry.getArguments().getString("essai")?.toIntOrNull() ?: 0)
+    private val only get() = InstrumentationRegistry.getArguments().getString("langues")?.split(',')?.filter { it.isNotBlank() }
+    /** Ce qui distingue, dans les remarques et les noms des photos, un passage fait avec un réglage à l'essai. */
+    private val tag get() = if (trial == Trial.AUTO) "" else "-essai${trial.number}"
+
     @Before fun fresh() { Phone.reset() }
 
     @Suppress("UNCHECKED_CAST")
@@ -51,6 +57,7 @@ class VoixTest {
     /** Ouvre la chanson, attend que l'appli écoute, fait dire les paroles et regarde jusqu'où l'appli a suivi. */
     private fun sing(lang: String, title: String, text: String, last: Int): Sung {
         Phone.reset()
+        Phone.trial(trial)
         Phone.seed(listOf(Phone.song(1, title, text, lang = lang)))
         return ActivityScenario.launch(MainActivity::class.java).use { app ->
             ui.text(title).performClick()
@@ -72,20 +79,21 @@ class VoixTest {
                 ui.waitForIdle()
                 val place = app.read { it.place }
                 val now = "vers $place/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.words.takeLast(8).joinToString(" ")} »"
-                if (now != seen) { seen = now; Phone.note("voix $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
+                if (now != seen) { seen = now; Phone.note("voix$tag $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
                 // arrivée au dernier vers : on laisse la voix finir sa phrase et on s'arrête là
                 if (place >= last && doneAt == 0L) doneAt = System.currentTimeMillis()
                 if (doneAt != 0L && System.currentTimeMillis() - doneAt > 5000) break
                 Thread.sleep(700)
             }
             Log.i("VOIX", "fin $lang")
-            ui.shot("70-voix-$lang")
+            ui.shot("70-voix$tag-$lang")
             Sung(started, app.read { it.heard }.words.isNotEmpty(), app.read { it.place })
         }
     }
 
     @Test fun une_voix_dit_les_paroles_et_l_appli_suit() {
         val langs = (assets.list("") ?: emptyArray()).filter { it.startsWith("voix-") && it.endsWith(".txt") }.map { it.removePrefix("voix-").removeSuffix(".txt") }.sorted()
+            .filter { l -> only?.contains(l) ?: true }
         val reached = linkedMapOf<String, String>()
         val problems = mutableListOf<String>()
         var deaf = 0
@@ -111,7 +119,9 @@ class VoixTest {
                 got.place < last - 2 -> problems.add("$lang : l'appli n'a suivi que jusqu'au vers ${got.place} sur $last")
             }
         }
-        Phone.note("voix, vers atteint par langue : $reached" + if (deaf > 0) " ; reprises parce que le téléphone simulé n'entendait rien : $deaf" else "")
+        Phone.note("voix$tag, vers atteint par langue : $reached" + if (deaf > 0) " ; reprises parce que le téléphone simulé n'entendait rien : $deaf" else "")
+        // un réglage à l'essai : ce qu'il donne est noté pour être lu, pas exigé
+        if (trial != Trial.AUTO) { if (problems.isNotEmpty()) Phone.note("voix$tag, à regarder : $problems"); return }
         assertTrue("l'appli n'a pas suivi la voix : $problems", problems.isEmpty())
     }
 

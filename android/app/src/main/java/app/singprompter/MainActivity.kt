@@ -192,6 +192,8 @@ class MainActivity : ComponentActivity() {
     /** Le mode d'affichage choisi dans le menu du logo, et le réglage clair ou sombre du téléphone, que suit le mode automatique. */
     var mode by mutableStateOf(Mode.AUTO)
     private var phoneDark by mutableStateOf(false)
+    /** Version d'essai : le réglage d'écoute choisi dans le menu du logo ([Trial]). AUTO : aucun, l'appli choisit. */
+    var trial by mutableStateOf(Trial.AUTO)
     /** Les couleurs du mode en cours. Les écrans les relisent d'eux-mêmes quand le mode change. */
     val look get() = Look.palette(mode, phoneDark)
     private val Bg get() = Color(look.bg)
@@ -207,6 +209,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         mode = Look.mode(getSharedPreferences("ui", MODE_PRIVATE).getString("mode", null))
+        trial = Trial.of(getSharedPreferences("ui", MODE_PRIVATE).getInt("trial", 0))
         phoneDark = isDark(resources.configuration)
         dress()
         super.onCreate(savedInstanceState)
@@ -238,6 +241,9 @@ class MainActivity : ComponentActivity() {
 
     fun choose(m: Mode) { mode = m; getSharedPreferences("ui", MODE_PRIVATE).edit().putString("mode", m.name).apply() }
 
+    /** Version d'essai : choisit un réglage d'écoute ; le toucher de nouveau rend la main à l'appli. */
+    fun choose(t: Trial) { trial = if (t == trial) Trial.AUTO else t; getSharedPreferences("ui", MODE_PRIVATE).edit().putInt("trial", trial.number).apply() }
+
     // l'appli quitte l'écran : le son du téléphone revient tout de suite (voir Listener.stop)
     override fun onStop() { super.onStop(); listener.stop(now = true) }
 
@@ -266,7 +272,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun listen() { current?.let { listener.start(it.lang) } }
+    private fun listen() { current?.let { listener.start(it.lang, trial, it.sections.flatten()) } }
 
     /** La langue d'écoute des chansons enregistrées par une version d'avant le détecteur de langue : on la revérifie une fois. */
     private suspend fun recheckLanguages() {
@@ -319,7 +325,8 @@ class MainActivity : ComponentActivity() {
     private fun copyJournal() {
         @Suppress("DEPRECATION")
         val version = try { packageManager.getPackageInfo(packageName, 0).let { "${it.versionName} (${it.versionCode})" } } catch (_: Exception) { "?" }
-        val head = "Singer Prompter $version, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), téléphone en ${LocaleList.getDefault().toLanguageTags()}"
+        val head = "Singer Prompter $version, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), téléphone en ${LocaleList.getDefault().toLanguageTags()}" +
+            if (trial == Trial.AUTO) "" else ", essai n°${trial.number} choisi"
         try { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Singer Prompter", Journal.text(head))) } catch (_: Exception) {}
     }
 
@@ -415,7 +422,7 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.width(1.dp))
                 BasicText("Singer Prompter", style = TextStyle(color = Acc, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson, letterSpacing = 0.3.sp))
             }
-            AnimatedVisibility(menu) { ModeMenu() }
+            AnimatedVisibility(menu) { Column { ModeMenu(); TrialMenu() } }
             Row(Modifier.fillMaxWidth().padding(8.dp, 1.dp, 4.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(CardC).border(1.dp, LineC, RoundedCornerShape(23.dp)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -658,10 +665,12 @@ class MainActivity : ComponentActivity() {
             val ys = remember(lines, mw, mh) { IntArray(lines.size) }
             var laid by remember(lines, mw, mh) { mutableStateOf(false) }
             fun target(i: Int) = ((ys.getOrNull(i) ?: 0) - hPx * 0.34f).toInt().coerceAtLeast(0)
-            LaunchedEffect(tracker) { note("paroles : ${lines.size} lignes, on part de la ${start + 1}") }
+            // pour le journal : combien de mots les paroles comptent avant chaque ligne, à comparer aux mots entendus
+            val before = remember(lines) { IntArray(lines.size + 1).also { a -> for (i in lines.indices) a[i + 1] = a[i] + Lyrics.words(lines[i].text).size } }
+            LaunchedEffect(tracker) { note("paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}") }
             LaunchedEffect(heard, tracker) {
                 tracker.track(heard.words, heard.tail, heard.total)?.let {
-                    if (it != cur) note("ligne ${it + 1}, ${heard.total} mots entendus" + if (heard.tail > 0) ", les ${heard.tail} derniers incertains" else "")
+                    if (it != cur) note("ligne ${it + 1} après ${before[it]} mots, ${heard.total} entendus" + if (heard.tail > 0) ", les ${heard.tail} derniers incertains" else "")
                     cur = it
                 }
             }
@@ -800,6 +809,24 @@ class MainActivity : ComponentActivity() {
                         // la goutte garde la couleur de l'encre bleue, quel que soit le mode en cours
                         Mode.BLUE -> Image(rememberVectorPainter(remember(tint) { Icons.drop(Color(Look.blue.ink), tint) }), null, Modifier.size(28.dp))
                     }
+                }
+            }
+        }
+    }
+
+    /**
+     * Version d'essai, provisoire : sous les modes, cinq ronds numérotés pour comparer les réglages d'écoute ([Trial])
+     * sur un vrai téléphone. Le réglage choisi est cerclé de la couleur du mode ; le toucher de nouveau rend la main à
+     * l'appli, et aucun rond n'est alors cerclé.
+     */
+    @Composable
+    fun TrialMenu() {
+        Row(Modifier.padding(start = 20.dp, bottom = 15.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            for (t in Trial.entries.drop(1)) {
+                val on = t == trial
+                Box(Modifier.size(40.dp).clip(CircleShape).background(CardC).border(1.5.dp, if (on) Acc else LineC, CircleShape)
+                    .clickable { choose(t) }.semantics { contentDescription = "essai ${t.number}"; selected = on }, contentAlignment = Alignment.Center) {
+                    BasicText("${t.number}", style = TextStyle(color = if (on) Acc else Mute, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
                 }
             }
         }

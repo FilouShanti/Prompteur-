@@ -9,8 +9,12 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
+import android.speech.ModelDownloadListener
 import android.speech.RecognitionListener
 import android.speech.RecognitionService
+import android.speech.RecognitionSupport
+import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
@@ -35,10 +39,111 @@ class PhoneEar(private val ctx: Context) : Ear {
             val pick = google.firstNotNullOfOrNull { p -> all.firstOrNull { it.packageName == p && !it.name.isNullOrEmpty() && it.enabled && it.applicationInfo?.enabled != false } }
                 ?.let { ComponentName(it.packageName, it.name) }
             ("services vocaux : " + all.joinToString { it.packageName + "/" + it.name.orEmpty().substringAfterLast('.') }.ifEmpty { "aucun" } +
-                " ; choisi : " + (pick?.packageName ?: "celui du téléphone") + " ; embarqué : " + (if (has(Ear.Way.EMBEDDED)) "oui" else "non"))
+                " ; choisi : " + (pick?.packageName ?: "celui du téléphone") + " ; embarqué : " + (if (has(Ear.Way.EMBEDDED)) "oui" else "non") +
+                " ; par défaut : " + chosenByPhone())
                 .let { Log.i(TAG, it); Journal.fact(it) }
             pick
         } catch (_: Exception) { null }
+    }
+
+    /** Le service vocal que le téléphone a choisi lui-même ([Ear.Way.PHONE]), quand Android laisse lire ce réglage. */
+    private fun chosenByPhone(): String = try {
+        Settings.Secure.getString(ctx.contentResolver, "voice_recognition_service")?.takeIf { it.isNotBlank() }
+            ?.let { ComponentName.unflattenFromString(it) }?.let { it.packageName + "/" + it.className.substringAfterLast('.') } ?: "inconnu"
+    } catch (_: Exception) { "illisible" }
+
+    // ---------------------------------------------------------------- version d'essai
+    private var hints = ArrayList<String>()   // les paroles à souffler au moteur
+    private var old = false                   // écoute à l'ancienne : une phrase à la fois, sans internet
+
+    override fun setup(hints: List<String>, old: Boolean) {
+        // chaque ligne une seule fois, sans les lignes vides
+        this.hints = ArrayList(hints.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_HINTS))
+        this.old = old
+        said = ""
+    }
+
+    // ---------------------------------------------------------------- langues de la reconnaissance embarquée
+    private val checked = HashSet<String>()        // langues dont on a déjà demandé l'état
+    private val retried = HashSet<String>()        // langues redemandées une fois parce que le téléphone dit les avoir
+    private val tags = HashMap<String, String>()   // langue de la chanson -> la même langue, sous le nom de région que le téléphone a en mémoire
+
+    /** La même langue, quelle que soit la région : « en-GB » pour « en-US ». */
+    private fun same(a: String, b: String) = a.substringBefore('-').equals(b.substringBefore('-'), ignoreCase = true)
+    private fun List<String>.twin(lang: String) = firstOrNull { it.equals(lang, ignoreCase = true) } ?: firstOrNull { same(it, lang) }
+
+    override fun missing(lang: String, fetch: Boolean, then: () -> Unit) {
+        // une fois par langue ; avec [fetch], à chaque refus : le téléchargement a pu être remis à plus tard ou décliné
+        if (Build.VERSION.SDK_INT < 33) return
+        if (!checked.add(lang) && !fetch) return
+        val r = try { SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx) } catch (_: Exception) { return }
+        fun done() { try { r.destroy() } catch (_: Exception) {} }
+        // un téléphone qui ne répond jamais : on ne garde pas ce lien ouvert pour rien
+        var answered = false
+        main.postDelayed({ if (!answered) { answered = true; done() } }, SUPPORT_WAIT)
+        try {
+            r.checkRecognitionSupport(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang), ctx.mainExecutor, object : RecognitionSupportCallback {
+                override fun onSupportResult(s: RecognitionSupport) {
+                    if (answered) return
+                    answered = true
+                    val here = s.installedOnDeviceLanguages
+                    val soon = s.pendingOnDeviceLanguages
+                    val can = s.supportedOnDeviceLanguages
+                    val twin = here.twin(lang)
+                    val target = (soon + can).twin(lang)
+                    note("embarqué, $lang : " + when {
+                        twin != null && twin.equals(lang, ignoreCase = true) -> "installée"
+                        twin != null -> "installée sous le nom $twin"
+                        soon.twin(lang) != null -> "en cours de téléchargement"
+                        target != null -> "téléchargeable"
+                        else -> "inconnue"
+                    } + " ; installées : " + here.take(15).joinToString(" ").ifEmpty { "aucune" } + (if (here.size > 15) " …" else "") +
+                        " ; téléchargeables : ${can.size} ; par internet : ${s.onlineLanguages.size}")
+                    when {
+                        // Le téléphone dit avoir la langue, parfois sous le nom d'une autre région : on la redemande, sous ce
+                        // nom. Une seule fois par langue : s'il la refuse encore, on n'insiste pas.
+                        twin != null -> {
+                            val fresh = retried.add(lang)
+                            if (fresh && !twin.equals(lang, ignoreCase = true)) tags[lang] = twin
+                            done()
+                            if (fresh) then()
+                        }
+                        fetch && target != null -> fetch(r, lang, target, then)
+                        else -> done()
+                    }
+                }
+                override fun onError(error: Int) {
+                    if (answered) return
+                    answered = true
+                    note("embarqué, $lang : le téléphone ne dit pas ce qu'il a (erreur $error)")
+                    if (fetch) fetch(r, lang, lang, then) else done()
+                }
+            })
+        } catch (_: Exception) { answered = true; done() }
+    }
+
+    /** Demande au téléphone de télécharger [target] pour sa reconnaissance embarquée ; il peut poser la question à l'écran. */
+    private fun fetch(r: SpeechRecognizer, lang: String, target: String, then: () -> Unit) {
+        fun done() { try { r.destroy() } catch (_: Exception) {} }
+        val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, target)
+        note("embarqué : téléchargement de $target demandé")
+        try {
+            if (Build.VERSION.SDK_INT < 33) done()
+            // Android 13 : le téléphone télécharge sans rien nous dire de la suite
+            else if (Build.VERSION.SDK_INT < 34) { r.triggerModelDownload(ask); done() }
+            else r.triggerModelDownload(ask, ctx.mainExecutor, object : ModelDownloadListener {
+                private var told = -25
+                override fun onProgress(percent: Int) { if (percent >= told + 25) { told = percent; note("embarqué : $target, $percent %") } }
+                override fun onSuccess() {
+                    note("embarqué : $target installée")
+                    done()
+                    if (!target.equals(lang, ignoreCase = true)) tags[lang] = target
+                    then()
+                }
+                override fun onScheduled() { note("embarqué : téléchargement de $target remis à plus tard par le téléphone"); done() }
+                override fun onError(error: Int) { note("embarqué : téléchargement de $target impossible (erreur $error)"); done() }
+            })
+        } catch (_: Exception) { done() }
     }
 
     override fun has(way: Ear.Way): Boolean = try {
@@ -61,7 +166,7 @@ class PhoneEar(private val ctx: Context) : Ear {
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) = to.alive()
             override fun onBeginningOfSpeech() = to.alive()
-            override fun onRmsChanged(v: Float) = to.alive()
+            override fun onRmsChanged(v: Float) = to.level(v)
             override fun onPartialResults(b: Bundle?) {
                 val text = text(b)
                 val unsure = b?.getStringArrayList(UNSTABLE_TEXT)?.firstOrNull()
@@ -84,9 +189,12 @@ class PhoneEar(private val ctx: Context) : Ear {
         })
         return object : Ear.Engine {
             override fun listen(lang: String) {
+                // la reconnaissance embarquée peut avoir cette langue sous le nom d'une autre région
+                val tag = if (way == Ear.Way.EMBEDDED) tags[lang] ?: lang else lang
                 // une ligne par façon d'écouter et par langue, pas une par écoute
-                "$way en $lang : $who".let { if (it != said) { said = it; note(it) } }
-                r.startListening(request(lang, offline = way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE))
+                ("$way en $tag : $who" + (if (old) ", à l'ancienne" else "") + (if (hints.isNotEmpty() && Build.VERSION.SDK_INT >= 33) ", ${hints.size} lignes soufflées" else ""))
+                    .let { if (it != said) { said = it; note(it) } }
+                r.startListening(request(tag, way))
             }
             override fun close() {
                 try { r.cancel() } catch (_: Exception) {}
@@ -103,20 +211,28 @@ class PhoneEar(private val ctx: Context) : Ear {
      * cela l'écoute redémarre à chaque fin de phrase, et l'appli n'entend rien pendant ce temps. La durée se donne en
      * nombre entier : le service ignore un nombre long. Un service qui ne connaît pas ces réglages écoute comme avant.
      *
-     * [offline] : on demande au service de se passer d'internet. Certains refusent alors net une langue qu'ils n'ont pas
-     * en mémoire, au lieu de passer par internet : d'où [Ear.Way.ONLINE].
+     * Sans internet : pour la reconnaissance embarquée et [Ear.Way.OFFLINE], on demande au service de s'en passer.
+     * Certains refusent alors net une langue qu'ils n'ont pas en mémoire, au lieu de passer par internet : d'où
+     * [Ear.Way.ONLINE].
+     *
+     * Version d'essai ([setup]) : à l'ancienne, on ne demande pas la longue écoute et on reste sans internet, comme le
+     * faisait la version 6 ; et les paroles peuvent être soufflées au service (Android 13 et plus), qui est libre de
+     * s'en servir ou non.
      */
-    private fun request(lang: String, offline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+    private fun request(lang: String, way: Ear.Way) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        if (offline) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        if (way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE || old) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, LONG_LISTEN)
-        // depuis Android 13 : « une écoute en plusieurs phrases, qui dure le temps donné par ce réglage-là »
-        if (Build.VERSION.SDK_INT >= 33) putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
+        if (!old) {
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, LONG_LISTEN)
+            // depuis Android 13 : « une écoute en plusieurs phrases, qui dure le temps donné par ce réglage-là »
+            if (Build.VERSION.SDK_INT >= 33) putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
+        }
         // le même souhait, dit aux services plus anciens
         putExtra(DICTATION_MODE, true)
+        if (Build.VERSION.SDK_INT >= 33 && hints.isNotEmpty()) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, hints)
     }
 
     private var said = ""
@@ -141,6 +257,10 @@ class PhoneEar(private val ctx: Context) : Ear {
         const val TAG = "SingerPrompter"
         /** Cinq minutes, le plus que le service de Google accepte. */
         const val LONG_LISTEN = 5 * 60 * 1000
+        /** Le temps laissé au téléphone pour dire quelles langues sa reconnaissance embarquée a en mémoire. */
+        const val SUPPORT_WAIT = 20_000L
+        /** Le plus de lignes de paroles soufflées au moteur : de quoi couvrir une longue chanson. */
+        const val MAX_HINTS = 300
         const val DICTATION_MODE = "android.speech.extra.DICTATION_MODE"
         /** Dans un résultat en cours : la fin dont le service doute encore, donnée à part. */
         const val UNSTABLE_TEXT = "android.speech.extra.UNSTABLE_TEXT"
