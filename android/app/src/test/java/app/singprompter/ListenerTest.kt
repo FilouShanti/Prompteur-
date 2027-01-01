@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Un faux téléphone : on y rejoue, à la milliseconde, ce qu'un vrai service de reconnaissance fait de travers. */
-private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true, loud: Boolean = false, val phone: Boolean = false) : Ear {
+internal class FakeEar(val embedded: Boolean = true, val standard: Boolean = true, loud: Boolean = false, val phone: Boolean = false) : Ear {
     class Opened(val way: Ear.Way, val to: Ear.Events) { var listens = 0; var closed = false; val onDevice get() = way == EMBEDDED }
     private class Job(val at: Long, val what: () -> Unit) { var off = false }
 
@@ -38,6 +38,9 @@ private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true
     }
     override fun later(ms: Long, what: () -> Unit): () -> Unit { val j = Job(clock + ms, what); jobs.add(j); return { j.off = true } }
     override fun now() = clock
+    /** Le journal de l'écoute, tel que le téléphone le garderait. */
+    val notes = mutableListOf<String>()
+    override fun note(what: String) { notes.add(what) }
     override fun quiet(on: Boolean): Boolean {
         val fresh = on && !muted && !alreadyQuiet
         if (!alreadyQuiet) muted = on
@@ -58,7 +61,8 @@ private class FakeEar(val embedded: Boolean = true, val standard: Boolean = true
 class ListenerTest {
     private val states = mutableListOf<Listener.State>()
     private var heard = listOf<String>()
-    private fun listener(ear: FakeEar) = Listener(ear, { heard = it }, { states.add(it) })
+    private var tail = 0
+    private fun listener(ear: FakeEar) = Listener(ear, { heard = it.words; tail = it.tail }, { states.add(it) })
 
     @Test fun `démarrage normal, puis une phrase après l'autre sur le même moteur`() {
         val ear = FakeEar(); val l = listener(ear)

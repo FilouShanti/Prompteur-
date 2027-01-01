@@ -1,6 +1,7 @@
 package app.singprompter
 
 import android.Manifest
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -307,6 +308,30 @@ class ParcoursTest {
         awaitBackground("retour au mode « comme le téléphone »", Look.palette(Mode.AUTO, Phone.dark()), x, y)
         assertEquals(Mode.AUTO, app.read { it.mode })
         Phone.note("modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois")
+    }
+
+    @Test fun un_appui_long_sur_le_logo_copie_le_journal_de_l_ecoute_sans_les_paroles() {
+        Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
+        val app = open()
+        ui.text(TITLE).performClick()
+        onPlayScreen()
+        // le temps que l'écoute démarre, si ce téléphone sait écouter ; puis un vers touché, pour que le journal le raconte
+        Thread.sleep(3000)
+        ui.tapLine(2)
+        ui.waitForIdle()
+        ui.button(R.string.back).performClick()
+        onLibrary()
+        ui.button(R.string.display).performTouchInput { longClick() }
+        ui.waitForIdle()
+        assertFalse("un appui long sur le logo n'ouvre pas le menu des modes", ui.has(label(R.string.mode_day)))
+        val clip = app.read { (it.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.text?.toString() } ?: ""
+        Phone.note("journal copié par un appui long sur le logo :\n$clip")
+        assertTrue("le journal commence par la version de l'appli et le téléphone : $clip", clip.startsWith("Singer Prompter ") && clip.lines().first().contains("Android ${Build.VERSION.RELEASE}"))
+        assertTrue("le journal raconte la chanson ouverte et le vers touché : $clip", clip.contains("paroles : ") && clip.contains("ligne 3 touchée"))
+        if (app.read { it.listener.available }) assertTrue("le journal dit quels services vocaux a le téléphone : $clip", clip.contains("services vocaux : "))
+        // ni les paroles ni leur titre : seuls des comptes et des heures
+        val inJournal = Lyrics.words(clip).toSet()
+        for (w in Lyrics.words(SONG + " " + TITLE).filter { it.length >= 4 }.distinct()) assertFalse("« $w », un mot des paroles, est dans le journal : $clip", w in inJournal)
     }
 
     @Test fun le_mode_automatique_suit_le_telephone_meme_en_pleine_chanson() {

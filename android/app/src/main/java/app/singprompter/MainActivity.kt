@@ -1,6 +1,8 @@
 package app.singprompter
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -10,6 +12,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
+import android.os.SystemClock
+import android.util.Log
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
@@ -179,7 +183,7 @@ class MainActivity : ComponentActivity() {
     var here by mutableStateOf<String?>(null)
     var moving by mutableStateOf<String?>(null)
     var mic by mutableStateOf(Listener.State.OFF)
-    var heard by mutableStateOf<List<String>>(emptyList())
+    var heard by mutableStateOf(Heard())
     /** Le chanteur veut l'écoute. Faux après un appui sur pause, jusqu'au prochain appui sur lecture. */
     var wantListen = true
     /** Le vers où en est le chanteur : on y revient après une correction des paroles ou quand l'écran change de taille. */
@@ -304,12 +308,27 @@ class MainActivity : ComponentActivity() {
         screen = Screen.ADD
     }
 
+    /** Une ligne au journal de l'écoute : ce que fait l'écran de chant, avec l'heure. Jamais de paroles. */
+    private fun note(what: String) { Log.i("SingerPrompter", what); Journal.note(SystemClock.elapsedRealtime(), what) }
+
+    /**
+     * Un appui long sur le logo copie le journal de l'écoute, pour le coller dans un message à qui règle l'appli : le
+     * téléphone, ses services vocaux, chaque écoute et ses pannes, chaque changement de ligne avec son heure. Il ne
+     * contient ni les paroles ni les mots entendus.
+     */
+    private fun copyJournal() {
+        @Suppress("DEPRECATION")
+        val version = try { packageManager.getPackageInfo(packageName, 0).let { "${it.versionName} (${it.versionCode})" } } catch (_: Exception) { "?" }
+        val head = "Singer Prompter $version, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), téléphone en ${LocaleList.getDefault().toLanguageTags()}"
+        try { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Singer Prompter", Journal.text(head))) } catch (_: Exception) {}
+    }
+
     /** Affiche une chanson à l'écran de chant, au début ou, avec [resume], au vers où on en était. */
     fun openSong(s: Song, resume: Boolean = false) {
         current = s
         if (billing.locked) { screen = Screen.PAY; return }
         if (!resume) place = 0
-        heard = emptyList(); screen = Screen.PLAY
+        heard = Heard(); screen = Screen.PLAY
     }
 
     @Composable
@@ -388,7 +407,9 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             // le logo est aussi le bouton du menu des modes d'affichage : un rond discret l'entoure tant que le menu est ouvert
             Row(Modifier.padding(start = 11.dp, top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).clip(CircleShape).clickable { menu = !menu; sel = null }.semantics { contentDescription = displayLabel }, contentAlignment = Alignment.Center) {
+                // un appui long copie le journal de l'écoute (voir copyJournal)
+                Box(Modifier.size(48.dp).clip(CircleShape).combinedClickable(onClick = { menu = !menu; sel = null }, onLongClick = { copyJournal() })
+                    .semantics { contentDescription = displayLabel }, contentAlignment = Alignment.Center) {
                     Box(Modifier.size(42.dp).clip(CircleShape).background(if (menu) CardC else Color.Transparent), contentAlignment = Alignment.Center) { Logo(30.dp, label = null) }
                 }
                 Spacer(Modifier.width(1.dp))
@@ -607,7 +628,7 @@ class MainActivity : ComponentActivity() {
 
     // ---------------------------------------------------------------- lecture
     @Composable
-    fun PlayScreen(song: Song, heard: List<String>, mic: Listener.State, onBack: () -> Unit, onEdit: () -> Unit, onToggle: () -> Unit, onTap: () -> Unit) {
+    fun PlayScreen(song: Song, heard: Heard, mic: Listener.State, onBack: () -> Unit, onEdit: () -> Unit, onToggle: () -> Unit, onTap: () -> Unit) {
         DisposableEffect(Unit) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
@@ -637,7 +658,13 @@ class MainActivity : ComponentActivity() {
             val ys = remember(lines, mw, mh) { IntArray(lines.size) }
             var laid by remember(lines, mw, mh) { mutableStateOf(false) }
             fun target(i: Int) = ((ys.getOrNull(i) ?: 0) - hPx * 0.34f).toInt().coerceAtLeast(0)
-            LaunchedEffect(heard, tracker) { tracker.track(heard)?.let { cur = it } }
+            LaunchedEffect(tracker) { note("paroles : ${lines.size} lignes, on part de la ${start + 1}") }
+            LaunchedEffect(heard, tracker) {
+                tracker.track(heard.words, heard.tail, heard.total)?.let {
+                    if (it != cur) note("ligne ${it + 1}, ${heard.total} mots entendus" + if (heard.tail > 0) ", les ${heard.tail} derniers incertains" else "")
+                    cur = it
+                }
+            }
             // quand on reprend en cours de chanson, on se pose directement au bon vers ; ensuite la page glisse avec la voix
             LaunchedEffect(laid) { if (laid && cur > 0) scroll.scrollTo(target(cur)) }
             LaunchedEffect(cur) {
@@ -651,6 +678,7 @@ class MainActivity : ComponentActivity() {
                     val y = scroll.value + hPx * 0.34f + 1f
                     var best = 0; for (i in ys.indices) if (ys[i] <= y) best = i
                     tracker.jumpToLine(best); touch = 0
+                    note("ligne ${best + 1} choisie en faisant défiler")
                     lines.getOrNull(best)?.let { place = it.verse }
                 }
             }
@@ -663,7 +691,7 @@ class MainActivity : ComponentActivity() {
                     val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> look.next; i < cur -> look.past; else -> look.ahead }, tween(140), label = "a")
                     BasicText(ln.text, Modifier.fillMaxWidth().alpha(a)
                         .onGloballyPositioned { ys[i] = it.positionInParent().y.toInt(); if (i == lines.lastIndex) laid = true }
-                        .clickable(interactionSource = null, indication = null) { cur = i; tracker.jumpToLine(i); onTap() },
+                        .clickable(interactionSource = null, indication = null) { note("ligne ${i + 1} touchée"); cur = i; tracker.jumpToLine(i); onTap() },
                         // l'arabe et l'hébreu s'alignent à droite ; une ligne qui déborde quand même se replie en morceaux égaux
                         style = TextStyle(color = if (i == cur) Color(look.now) else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson,
                             textDirection = TextDirection.Content, lineBreak = LineBreak.Heading))

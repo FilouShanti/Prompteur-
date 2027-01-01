@@ -397,36 +397,6 @@ class LyricsTest {
     }
 }
 
-/** Le suivi de la voix : la ligne allumée avance avec les mots entendus. */
-class TrackerTest {
-    private val lines = listOf("Hangman, hangman, slack your rope", "Slack it for a while", "I think I see my father coming", "Riding many a mile",
-        "Father, have you brought me hope", "Or have you paid my fee", "Or have you come to see me hanging", "From the gallows tree")
-
-    @Test fun `la ligne suit les mots chantés et s'allume un peu avant la fin`() {
-        val t = Tracker(lines)
-        assertNull(t.track(listOf("hangman")))
-        assertEquals(0, t.track(listOf("hangman", "hangman", "slack")))
-        assertEquals(1, t.track(listOf("hangman", "hangman", "slack", "your", "rope")))
-        assertEquals(2, t.track(listOf("slack", "it", "for", "a", "while")))
-        assertEquals(2, t.track(listOf("i", "think", "i", "see", "my")))
-    }
-
-    @Test fun `des mots mal entendus ou étrangers à la chanson ne font pas sauter`() {
-        val t = Tracker(lines)
-        t.track(listOf("hangman", "hangman", "slack"))
-        assertNull(t.track(listOf("bonjour", "tout", "le", "monde")))
-        assertEquals(2, t.track(listOf("i", "sink", "i", "see", "my")))
-        assertEquals(3, t.track(listOf("i", "sink", "i", "see", "my", "fathers")))
-    }
-
-    @Test fun `toucher une ligne fait repartir de là`() {
-        val t = Tracker(lines)
-        t.jumpToLine(4)
-        assertEquals(5, t.track(listOf("father", "have", "you", "brought", "me", "hope")))
-        assertNull(Tracker(emptyList()).track(listOf("rien")))
-    }
-}
-
 /**
  * Le suivi dans d'autres langues, sans téléphone ni chanteur : on rejoue ce qu'envoie la reconnaissance vocale
  * (les mots un par un, sans ponctuation, un mot sur cinq mal entendu, un sur neuf avalé) et on vérifie qu'à la fin

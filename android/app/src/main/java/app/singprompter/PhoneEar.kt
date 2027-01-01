@@ -30,11 +30,14 @@ class PhoneEar(private val ctx: Context) : Ear {
         try {
             @Suppress("DEPRECATION")
             val all = ctx.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0).mapNotNull { it.serviceInfo }
-            Log.i(TAG, "services vocaux du téléphone : " + all.joinToString { it.packageName + "/" + it.name }.ifEmpty { "aucun" })
             // le service de Google a changé d'appli avec Android 13 : on prend d'abord celui de l'époque du téléphone
             val google = if (Build.VERSION.SDK_INT >= 33) listOf(SPEECH_SERVICES, GOOGLE_APP) else listOf(GOOGLE_APP, SPEECH_SERVICES)
-            google.firstNotNullOfOrNull { p -> all.firstOrNull { it.packageName == p && !it.name.isNullOrEmpty() && it.enabled && it.applicationInfo?.enabled != false } }
+            val pick = google.firstNotNullOfOrNull { p -> all.firstOrNull { it.packageName == p && !it.name.isNullOrEmpty() && it.enabled && it.applicationInfo?.enabled != false } }
                 ?.let { ComponentName(it.packageName, it.name) }
+            ("services vocaux : " + all.joinToString { it.packageName + "/" + it.name.orEmpty().substringAfterLast('.') }.ifEmpty { "aucun" } +
+                " ; choisi : " + (pick?.packageName ?: "celui du téléphone") + " ; embarqué : " + (if (has(Ear.Way.EMBEDDED)) "oui" else "non"))
+                .let { Log.i(TAG, it); Journal.fact(it) }
+            pick
         } catch (_: Exception) { null }
     }
 
@@ -59,15 +62,32 @@ class PhoneEar(private val ctx: Context) : Ear {
             override fun onReadyForSpeech(p: Bundle?) = to.alive()
             override fun onBeginningOfSpeech() = to.alive()
             override fun onRmsChanged(v: Float) = to.alive()
-            override fun onPartialResults(b: Bundle?) = to.words(text(b), false)
+            override fun onPartialResults(b: Bundle?) {
+                val text = text(b)
+                val unsure = b?.getStringArrayList(UNSTABLE_TEXT)?.firstOrNull()
+                when {
+                    // un paquet sans paroles (la langue reconnue, par exemple) : le service vit, rien de plus
+                    text.isNullOrEmpty() && unsure.isNullOrEmpty() -> to.alive()
+                    // avant Android 13, une phrase finie arrive ici, marquée comme telle, et l'écoute continue
+                    b?.getBoolean(FINAL_RESULT, false) == true -> to.phrase(text)
+                    else -> to.words(text, false, unsure)
+                }
+            }
+            // depuis Android 13 : une phrase est finie, l'écoute continue
+            override fun onSegmentResults(b: Bundle) { text(b).let { if (it.isNullOrEmpty()) to.alive() else to.phrase(it) } }
+            override fun onEndOfSegmentedSession() = to.words(null, true)
             override fun onResults(b: Bundle?) = to.words(text(b), true)
             override fun onEndOfSpeech() = to.endOfSpeech()
-            override fun onError(error: Int) { Log.i(TAG, "écoute $way : erreur $error"); to.error(error) }
+            override fun onError(error: Int) = to.error(error)
             override fun onBufferReceived(b: ByteArray?) {}
             override fun onEvent(t: Int, p: Bundle?) {}
         })
         return object : Ear.Engine {
-            override fun listen(lang: String) { Log.i(TAG, "écoute $way en $lang ($who)"); r.startListening(request(lang, offline = way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE)) }
+            override fun listen(lang: String) {
+                // une ligne par façon d'écouter et par langue, pas une par écoute
+                "$way en $lang : $who".let { if (it != said) { said = it; note(it) } }
+                r.startListening(request(lang, offline = way == Ear.Way.EMBEDDED || way == Ear.Way.OFFLINE))
+            }
             override fun close() {
                 try { r.cancel() } catch (_: Exception) {}
                 try { r.destroy() } catch (_: Exception) {}
@@ -78,8 +98,13 @@ class PhoneEar(private val ctx: Context) : Ear {
     private fun text(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
 
     /**
-     * Dictée longue, résultats au fil de l'eau. [offline] : on demande au service de se passer d'internet. Certains
-     * refusent alors net une langue qu'ils n'ont pas en mémoire, au lieu de passer par internet : d'où [Ear.Way.ONLINE].
+     * Écoute continue, résultats au fil de l'eau, réglée comme le fait Chrome sur Android : le service garde le micro
+     * ouvert cinq minutes au lieu de s'arrêter à chaque silence, et rend chaque phrase finie sans couper l'écoute. Sans
+     * cela l'écoute redémarre à chaque fin de phrase, et l'appli n'entend rien pendant ce temps. La durée se donne en
+     * nombre entier : le service ignore un nombre long. Un service qui ne connaît pas ces réglages écoute comme avant.
+     *
+     * [offline] : on demande au service de se passer d'internet. Certains refusent alors net une langue qu'ils n'ont pas
+     * en mémoire, au lieu de passer par internet : d'où [Ear.Way.ONLINE].
      */
     private fun request(lang: String, offline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -87,10 +112,18 @@ class PhoneEar(private val ctx: Context) : Ear {
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         if (offline) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 8000L)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 8000L)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L)
-        putExtra("android.speech.extra.DICTATION_MODE", true)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, LONG_LISTEN)
+        // depuis Android 13 : « une écoute en plusieurs phrases, qui dure le temps donné par ce réglage-là »
+        if (Build.VERSION.SDK_INT >= 33) putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
+        // le même souhait, dit aux services plus anciens
+        putExtra(DICTATION_MODE, true)
+    }
+
+    private var said = ""
+
+    override fun note(what: String) {
+        Log.i(TAG, what)
+        Journal.note(now(), what)
     }
 
     override fun later(ms: Long, what: () -> Unit): () -> Unit {
@@ -106,6 +139,13 @@ class PhoneEar(private val ctx: Context) : Ear {
     private companion object {
         /** Dans le journal du téléphone : la façon d'écouter, la langue et les refus du service. Jamais ce qui est chanté. */
         const val TAG = "SingerPrompter"
+        /** Cinq minutes, le plus que le service de Google accepte. */
+        const val LONG_LISTEN = 5 * 60 * 1000
+        const val DICTATION_MODE = "android.speech.extra.DICTATION_MODE"
+        /** Dans un résultat en cours : la fin dont le service doute encore, donnée à part. */
+        const val UNSTABLE_TEXT = "android.speech.extra.UNSTABLE_TEXT"
+        /** Dans un résultat en cours, avant Android 13 : cette phrase est finie. */
+        const val FINAL_RESULT = "final_result"
         /** Le service vocal de Google depuis Android 13 (« Speech Recognition & Synthesis »), et celui d'avant (l'appli Google). */
         const val SPEECH_SERVICES = "com.google.android.tts"
         const val GOOGLE_APP = "com.google.android.googlequicksearchbox"

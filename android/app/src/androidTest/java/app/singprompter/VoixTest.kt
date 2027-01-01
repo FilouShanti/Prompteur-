@@ -46,10 +46,10 @@ class VoixTest {
     }
 
     /** Ce qu'un passage de la voix a donné. */
-    private class Heard(val started: Boolean, val words: Boolean, val place: Int)
+    private class Sung(val started: Boolean, val words: Boolean, val place: Int)
 
     /** Ouvre la chanson, attend que l'appli écoute, fait dire les paroles et regarde jusqu'où l'appli a suivi. */
-    private fun sing(lang: String, title: String, text: String, last: Int): Heard {
+    private fun sing(lang: String, title: String, text: String, last: Int): Sung {
         Phone.reset()
         Phone.seed(listOf(Phone.song(1, title, text, lang = lang)))
         return ActivityScenario.launch(MainActivity::class.java).use { app ->
@@ -71,7 +71,7 @@ class VoixTest {
             while (System.currentTimeMillis() - t1 < length) {
                 ui.waitForIdle()
                 val place = app.read { it.place }
-                val now = "vers $place/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.takeLast(8).joinToString(" ")} »"
+                val now = "vers $place/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.words.takeLast(8).joinToString(" ")} »"
                 if (now != seen) { seen = now; Phone.note("voix $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
                 // arrivée au dernier vers : on laisse la voix finir sa phrase et on s'arrête là
                 if (place >= last && doneAt == 0L) doneAt = System.currentTimeMillis()
@@ -80,7 +80,7 @@ class VoixTest {
             }
             Log.i("VOIX", "fin $lang")
             ui.shot("70-voix-$lang")
-            Heard(started, app.read { it.heard }.isNotEmpty(), app.read { it.place })
+            Sung(started, app.read { it.heard }.words.isNotEmpty(), app.read { it.place })
         }
     }
 

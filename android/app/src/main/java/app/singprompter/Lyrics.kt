@@ -470,13 +470,36 @@ object Lyrics {
     }
 }
 
-/** Retrouve où l'on en est dans la chanson à partir des derniers mots entendus. */
+/**
+ * Retrouve où l'on en est dans la chanson à partir des derniers mots entendus, et dit quelle ligne allumer.
+ *
+ * La ligne allumée est celle qu'on chante. Elle passe à la suivante quand la ligne est finie (son dernier mot est
+ * confirmé, ou le téléphone a entendu autre chose après lui), ou quand un mot de la ligne suivante est entendu. Jamais
+ * avant : la ligne d'après ne doit pas s'allumer pendant qu'on chante encore le dernier mot de celle-ci.
+ *
+ * Le téléphone donne ses derniers mots avant d'en être sûr, puis les corrige. Ces mots incertains peuvent faire
+ * avancer (on suit la voix de plus près), jamais reculer : la ligne allumée ne fait pas d'allers-retours. Et ils ne
+ * font avancer que si avancer explique mieux ce qu'on entend que rester où l'on est.
+ *
+ * Une chanson répète ses lignes. Pour ne pas prendre une ligne pour sa jumelle, on compte les mots : si le dernier mot
+ * confirmé était le centième entendu, le cent-deuxième est attendu deux mots plus loin dans la chanson, pas ailleurs.
+ */
 class Tracker(lines: List<String>) {
     private data class Tok(val w: String, val line: Int)
+    /** Un endroit retrouvé : le mot de la chanson, le numéro du mot entendu qui y tombe, et combien de mots d'affilée y mènent sans trou. */
+    private class Hit(val at: Int, val n: Int, val run: Int)
     private val toks: List<Tok> = lines.flatMapIndexed { i, l -> Lyrics.words(l).map { Tok(it, i) } }
+    /** Le mot attendu : celui qui suit le dernier mot confirmé. */
     var pos = 0
+        private set
+    private var shown: Int? = null   // la ligne allumée
+    private var sureAt = -1          // le dernier mot confirmé, au tour d'avant
+    private var sureN = -1           // son numéro parmi tous les mots entendus ; -1 tant qu'on ne le sait pas
 
-    fun jumpToLine(line: Int) { val k = toks.indexOfFirst { it.line >= line }; if (k >= 0) pos = k }
+    fun jumpToLine(line: Int) {
+        val k = toks.indexOfFirst { it.line >= line }
+        if (k >= 0) { pos = k; shown = toks[k].line; sureAt = k - 1; sureN = -1 }
+    }
 
     private fun sim(a: String, b: String): Double {
         if (a == b) return 1.0
@@ -485,36 +508,129 @@ class Tracker(lines: List<String>) {
         return if (r >= 0.67) r else 0.0
     }
 
-    /** Renvoie la ligne à surligner, ou null si rien de sûr. */
-    fun track(heard: List<String>): Int? {
-        if (toks.isEmpty() || heard.isEmpty()) return null
+    /**
+     * Ce qu'il faut de mots reconnus d'affilée pour croire qu'on est à cet endroit : deux là où l'on en est, trois plus
+     * loin ou en arrière, quatre très loin. Deux petits mots courants se retrouvent partout dans une chanson.
+     */
+    private fun need(at: Int): Double {
+        val d = at - (pos - 1)
+        return when { d in -BACK..NEAR -> 3.0; d in -FAR..FAR -> 5.0; else -> 7.0 }
+    }
+
+    /**
+     * L'endroit de la chanson où finissent le mieux les derniers mots de [heard] (alignement local), ou null si rien
+     * de sûr. [first] : le numéro du premier mot de [heard] parmi tous les mots entendus.
+     *
+     * Avec [ahead], on ne cherche que plus loin que le dernier mot confirmé, parmi les endroits que [ahead] accepte ; et
+     * on ne rend rien si ce qu'on entend s'explique encore mieux sans avancer.
+     */
+    private fun find(heard: List<String>, first: Int, ahead: ((Hit) -> Boolean)? = null): Hit? {
+        if (heard.isEmpty()) return null
         val r = heard.takeLast(10)
+        val n0 = first + heard.size - r.size
         val lo = maxOf(0, pos - 40); val hi = minOf(toks.size, pos + 120)
         val w = toks.subList(lo, hi)
         var prev = DoubleArray(w.size + 1)
-        var best = -1.0; var bj = -1
+        var prevRun = IntArray(w.size + 1)
+        var best = -1.0; var hit: Hit? = null
+        var stay = -1.0
         for (i in 1..r.size) {
             val row = DoubleArray(w.size + 1)
+            val run = IntArray(w.size + 1)
             for (j in 1..w.size) {
                 val s = sim(r[i - 1], w[j - 1].w)
-                row[j] = maxOf(0.0, prev[j - 1] + if (s > 0) 2 * s else -1.0, prev[j] - 0.7, row[j - 1] - 0.7)
+                val match = if (s > 0) prev[j - 1] + 2 * s else -1.0
+                row[j] = maxOf(0.0, match, prev[j - 1] - 1.0, prev[j] - 0.7, row[j - 1] - 0.7)
+                // ce mot entendu tombe sur ce mot de la chanson, juste après le précédent sur le précédent
+                if (s > 0 && row[j] == match) run[j] = prevRun[j - 1] + 1
             }
-            if (i >= r.size - 2) for (j in 1..w.size) {
-                if (row[j] < 3) continue
-                val g = lo + j - 1
-                val adj = row[j] - 0.025 * maxOf(0, g - pos) - 0.12 * maxOf(0, pos - g - 1)
-                if (adj > best) { best = adj; bj = g }
+            // l'endroit doit finir sur l'un des trois derniers mots entendus
+            if (i >= r.size - 2) {
+                val n = n0 + i - 1
+                // où ce mot est attendu : autant de mots plus loin dans la chanson qu'il y a eu de mots entendus depuis
+                // le dernier mot confirmé ; à défaut de le savoir, juste après lui
+                val due = if (sureN >= 0) sureAt + (n - sureN) else pos
+                for (j in 1..w.size) {
+                    val g = lo + j - 1
+                    if (row[j] < need(g)) continue
+                    // plus loin que prévu coûte peu (le téléphone avale des mots), en arrière coûte plus
+                    val adj = row[j] - 0.025 * maxOf(0, g - due) - 0.12 * maxOf(0, due - g - if (sureN >= 0) 0 else 1)
+                    if (ahead != null && g < pos) stay = maxOf(stay, adj)
+                    else if (adj > best) Hit(g, n, run[j]).takeIf { ahead == null || ahead(it) }?.let { best = adj; hit = it }
+                }
             }
-            prev = row
+            prev = row; prevRun = run
         }
-        if (bj < 0) return null
-        pos = bj + 1
-        val ln = toks[bj].line
-        // on allume la ligne suivante un peu avant la fin de la ligne chantée
-        var left = 0; var k = bj + 1
-        while (k < toks.size && toks[k].line == ln) { left++; k++ }
-        val size = toks.count { it.line == ln }
-        val next = toks.getOrNull(k)?.line
-        return if (next != null && (left == 0 || (left == 1 && size >= 4))) next else ln
+        return hit?.takeIf { best > stay }
+    }
+
+    /**
+     * Un endroit trouvé grâce à des mots incertains ne compte que s'il n'est pas plus loin dans la chanson que le nombre
+     * de mots entendus depuis le dernier mot confirmé. Le téléphone avale des mots : on accepte donc d'aller plus loin,
+     * mais à la mesure de ce qui le prouve. Trois mots d'affilée : jusqu'à un couplet plus loin. Deux : deux lignes.
+     * Un seul mot, s'il est assez long pour ne pas se retrouver partout : un mot plus loin, et un de plus par quatre
+     * mots entendus depuis le dernier mot confirmé. Un petit mot seul (« et », « je », « the ») : rien de plus, il ouvre
+     * trop de lignes pour y croire tant qu'il n'est pas confirmé.
+     */
+    private fun follows(h: Hit, tail: Int): Boolean {
+        // un mot incertain ne compte que s'il est vraiment dans la chanson à cet endroit : pas de mot supposé mal entendu
+        if (h.run == 0) return false
+        val due = if (sureN >= 0) sureAt + (h.n - sureN) else pos + tail - 1
+        // plus le dernier mot confirmé est loin, plus le téléphone a pu avaler de mots depuis
+        val stale = if (sureN >= 0) (h.n - sureN) / 4 else 0
+        val slack = when {
+            h.run >= 3 -> FAR
+            h.run == 2 -> NEAR
+            toks[h.at].w.length >= SOLID -> 1 + stale
+            else -> 0
+        }
+        return h.at <= due + slack
+    }
+
+    /** La ligne que dit un mot confirmé : la sienne, ou la suivante s'il finit la sienne. */
+    private fun lineAfter(at: Int): Int {
+        val next = toks.getOrNull(at + 1)?.line ?: return toks[at].line
+        return if (next != toks[at].line) next else toks[at].line
+    }
+
+    /**
+     * Renvoie la ligne à allumer, ou null si rien de sûr.
+     * [heard] : les derniers mots entendus. Les [tail] derniers sont encore incertains : le téléphone peut les changer.
+     * [total] : le nombre de mots entendus depuis le début, ceux-là compris ; il dit où [heard] se place dans ce qui a été chanté.
+     */
+    fun track(heard: List<String>, tail: Int = 0, total: Int = heard.size): Int? {
+        if (toks.isEmpty() || heard.isEmpty()) return null
+        val t = tail.coerceIn(0, heard.size)
+        val first = total - heard.size
+        val hit = find(heard.subList(0, heard.size - t), first)
+        val sure = hit?.at
+        val before = sureAt
+        if (hit != null) { pos = hit.at + 1; sureAt = hit.at; sureN = hit.n }
+        val settled = sure?.let { lineAfter(it) }
+        // Un mot incertain dit quelle ligne on chante. S'il finit sa ligne et que le téléphone a entendu autre chose
+        // après lui, même sans le reconnaître, c'est que la voix est déjà plus loin : la ligne est finie.
+        val guess = (if (t == 0) null else find(heard, first) { follows(it, t) })
+            ?.let { if (it.n < total - 1) lineAfter(it.at) else toks[it.at].line }
+
+        val ahead = maxOf(settled ?: -1, guess ?: -1)
+        if (ahead < 0) return null
+        val cur = shown
+        if (cur == null || ahead >= cur) { shown = ahead; return ahead }
+        // Tout ce qu'on entend est en arrière de la ligne allumée. Le téléphone corrige sans cesse ses derniers mots :
+        // la fin d'une ligne disparaît, puis revient. On ne recule donc que sur des mots confirmés ; et d'une seule
+        // ligne, seulement s'ils y avancent (un mot confirmé plus loin qu'au tour d'avant), pas s'ils en perdent la fin.
+        if (sure == null || settled == null) return cur
+        if (settled == cur - 1 && sure <= before) return cur
+        shown = ahead
+        return ahead
+    }
+
+    private companion object {
+        /** En mots : un peu en arrière, à peu près deux lignes en avant, à peu près un couplet. */
+        const val BACK = 3
+        /** Un mot d'au moins autant de lettres ne se retrouve pas partout. */
+        const val SOLID = 4
+        const val NEAR = 14
+        const val FAR = 45
     }
 }
