@@ -212,7 +212,7 @@ class TrialTest {
         assertTrue(notes, ear.notes.contains("phrase 2 : 4 mots en 2.5 s, son 1, au plus 1"))
         assertTrue(notes, ear.notes.contains("phrase 3 : 1 mots en 1.2 s"))
         val last = ear.notes.last { it.startsWith("OFFLINE n°1") }
-        assertTrue(last, last.contains("3 phrases, son 4, au plus 8, arrêtée"))
+        assertTrue(last, last.contains("3 phrases, son 4, au plus 8, 3 niveaux, arrêtée"))
         for (w in listOf("girafe", "violette", "danse", "pluie", "fine", "lentement")) assertFalse("« $w » est dans le journal : $notes", notes.contains(w))
     }
 

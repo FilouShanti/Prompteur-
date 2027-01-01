@@ -35,7 +35,9 @@ class VoixTest {
     private val trial get() = Trial.of(InstrumentationRegistry.getArguments().getString("essai")?.toIntOrNull() ?: 0)
     private val only get() = InstrumentationRegistry.getArguments().getString("langues")?.split(',')?.filter { it.isNotBlank() }
     /** Ce qui distingue, dans les remarques et les noms des photos, un passage fait avec un réglage à l'essai. */
-    private val tag get() = if (trial == Trial.AUTO) "" else "-essai${trial.number}"
+    /** Le suivi au rythme, sixième rond de la version d'essai, demandé par essais.sh (« -e rythme 1 »). */
+    private val paced get() = InstrumentationRegistry.getArguments().getString("rythme") == "1"
+    private val tag get() = (if (trial == Trial.AUTO) "" else "-essai${trial.number}") + if (paced) "-rythme" else ""
 
     /**
      * Le réglage n°4 demande au téléphone de télécharger la langue de sa reconnaissance embarquée, et Android pose alors
@@ -78,6 +80,7 @@ class VoixTest {
     private fun sing(lang: String, title: String, text: String, last: Int, again: String = ""): Sung {
         Phone.reset()
         Phone.trial(trial)
+        Phone.pace(paced)
         Phone.seed(listOf(Phone.song(1, title, text, lang = lang)))
         return ActivityScenario.launch(MainActivity::class.java).use { app ->
             ui.text(title).performClick()
@@ -154,7 +157,7 @@ class VoixTest {
             Phone.note("voix$tag, après le téléchargement de la langue, vers atteint : $after")
         }
         // un réglage à l'essai : ce qu'il donne est noté pour être lu, pas exigé
-        if (trial != Trial.AUTO) { if (problems.isNotEmpty()) Phone.note("voix$tag, à regarder : $problems"); return }
+        if (trial != Trial.AUTO || paced) { if (problems.isNotEmpty()) Phone.note("voix$tag, à regarder : $problems"); return }
         assertTrue("l'appli n'a pas suivi la voix : $problems", problems.isEmpty())
     }
 

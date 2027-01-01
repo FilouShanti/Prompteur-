@@ -1,0 +1,104 @@
+package app.singprompter
+
+/**
+ * Le rythme du chanteur. Le téléphone n'entend qu'une partie des mots chantés, avec un temps de retard, et parfois
+ * presque aucun pendant dix secondes : la ligne allumée attendait alors sur place, puis sautait d'un coup plusieurs
+ * lignes plus loin. Ici, d'un mot reconnu pour de bon au suivant ([mark]), on mesure à quelle vitesse le chanteur
+ * avance dans les paroles. On sait alors à peu près où il en est entre deux mots reconnus ([expected]), et la ligne
+ * allumée avance à cette vitesse ([line]), de quelques lignes au plus tant qu'aucun mot ne le confirme.
+ *
+ * Kotlin pur : l'heure et le son lui sont donnés, pour que les tests rejouent une chanson sans téléphone.
+ */
+class Pace(lines: List<String>) {
+    /** La ligne de chaque mot des paroles. */
+    private val lineOf: IntArray = lines.flatMapIndexed { i, l -> List(Lyrics.words(l).size) { i } }.toIntArray()
+    private val lastLine = (lines.size - 1).coerceAtLeast(0)
+    private var at = -1L                       // heure du dernier repère ; -1 : aucun, on n'avance pas seul
+    private var pos = 0                        // le mot attendu à ce repère
+    private var sung = 0L                      // temps chanté depuis ce repère, en millisecondes
+    private var clock = -1L                    // heure du dernier [tick]
+    private val rates = ArrayDeque<Double>()   // mots des paroles par seconde chantée, d'un repère au suivant
+
+    private fun lineAt(word: Int) = if (word in lineOf.indices) lineOf[word] else lastLine
+
+    /** Le temps passe. [voice] : on entend chanter en ce moment ; un silence ne fait pas avancer. */
+    fun tick(now: Long, voice: Boolean) {
+        if (voice && clock >= 0) sung += (now - clock).coerceIn(0L, GAP)
+        clock = now
+    }
+
+    /**
+     * Un repère : le suivi vient de reconnaître un mot pour de bon, le mot attendu est maintenant [next]
+     * ([Tracker.pos]). D'un repère au suivant, on mesure le rythme.
+     */
+    fun mark(now: Long, next: Int) {
+        if (at >= 0 && next > pos && sung > SHORT && sung < LONG) {
+            rates.addLast((next - pos) * 1000.0 / sung)
+            if (rates.size > KEEP) rates.removeFirst()
+        }
+        at = now; pos = next; sung = 0L
+    }
+
+    /** Le chanteur choisit une ligne, ou l'écoute s'arrête : on n'avance plus seul avant le prochain mot reconnu. */
+    fun reset() { at = -1L; sung = 0L; clock = -1L }
+
+    /** Mots par seconde chantée : la médiane des dernières mesures, qu'un saut du suivi ne fausse pas. Nul tant qu'on en a trop peu. */
+    val rate: Double? get() = if (rates.size >= SAMPLES) rates.sorted()[rates.size / 2] else null
+
+    private fun ahead(ms: Long): Int? {
+        val r = rate ?: return null
+        return if (at < 0) null else pos + (ms / 1000.0 * r).toInt()
+    }
+
+    /** Le mot des paroles où le chanteur en est sans doute ; nul tant qu'on ne sait pas. */
+    fun expected(): Int? = ahead(sung)
+
+    /**
+     * La ligne à allumer : [base], celle que donne le suivi, ou plus loin si le rythme dit que le chanteur y est déjà.
+     * On compte [LEAD] de plus, le retard du téléphone à rendre ses mots. Jamais plus de [AHEAD] lignes au-delà de ce
+     * qui est sûr : si le rythme trompe (un pont instrumental, une note tenue), on attend là le prochain mot reconnu.
+     */
+    fun line(base: Int): Int {
+        val e = ahead(sung + LEAD) ?: return base
+        return maxOf(base, minOf(lineAt(e), lineAt(pos) + AHEAD, base + AHEAD))
+    }
+
+    companion object {
+        /** Le retard du téléphone à rendre un mot chanté, rattrapé quand on avance au rythme. */
+        const val LEAD = 400L
+        /** Lignes au plus au-delà de la dernière ligne sûre. */
+        const val AHEAD = 3
+        /** Il faut autant de mesures pour croire au rythme, et on garde les dernières. */
+        const val SAMPLES = 3
+        const val KEEP = 7
+        /** Une mesure ne vaut qu'entre deux repères ni trop proches ni trop éloignés. */
+        const val SHORT = 300L
+        const val LONG = 12_000L
+        /** Entre deux [tick], on ne compte jamais plus que ce temps : l'appli a pu dormir. */
+        const val GAP = 1000L
+    }
+}
+
+/**
+ * Dit si l'on entend chanter, d'après le niveau du son que donne le moteur d'écoute (chez Google : de -2, le silence,
+ * à 10). L'échelle change d'un téléphone à l'autre : on compare chaque niveau au plus faible et au plus fort entendus
+ * depuis le début. Un instrument joué près du téléphone compte comme du chant : on ne sait pas les séparer.
+ */
+class Loud {
+    private var lo = Float.NaN
+    private var hi = Float.NaN
+
+    /** Un niveau arrive ; renvoie vrai si c'est du son. Tant qu'on n'a pas entendu de différence, on le suppose. */
+    fun add(db: Float): Boolean {
+        lo = if (lo.isNaN()) db else minOf(lo, db)
+        hi = if (hi.isNaN()) db else maxOf(hi, db)
+        return hi - lo < RANGE || db > lo + SHARE * (hi - lo)
+    }
+
+    private companion object {
+        /** En dessous de cet écart entre le plus faible et le plus fort, on n'a encore rien pour comparer. */
+        const val RANGE = 3f
+        /** Au-dessus de cette part de l'écart, c'est du son. */
+        const val SHARE = 0.35f
+    }
+}

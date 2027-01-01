@@ -317,13 +317,14 @@ class ParcoursTest {
     private fun trial(n: Int) = hasContentDescription("essai $n")
     private fun chosen(n: Int) = ui.onNode(trial(n)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
 
-    @Test fun le_menu_propose_cinq_reglages_d_ecoute_a_l_essai() {
+    @Test fun le_menu_propose_six_ronds_a_l_essai() {
         Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
         var app = open()
         onLibrary()
         assertEquals("au premier lancement, aucun essai n'est choisi", Trial.AUTO, app.read { it.trial })
         ui.button(R.string.display).performClick()
-        for (n in 1..5) { ui.await("le rond de l'essai $n", trial(n)); assertFalse("essai $n : pas cerclé avant qu'on le touche", chosen(n)) }
+        for (n in 1..6) { ui.await("le rond de l'essai $n", trial(n)); assertFalse("essai $n : pas cerclé avant qu'on le touche", chosen(n)) }
+        assertFalse("au premier lancement, le suivi au rythme est éteint", app.read { it.paced })
         ui.shot("63-essais-aucun-choisi")
 
         // toucher un rond le choisit, le menu reste ouvert ; un autre rond le remplace
@@ -332,6 +333,11 @@ class ParcoursTest {
         ui.onNode(trial(3)).performClick(); ui.waitForIdle()
         assertEquals(Trial.ONLINE, app.read { it.trial }); assertTrue("essai 3 cerclé", chosen(3)); assertFalse("essai 2 plus cerclé", chosen(2))
         ui.shot("64-essai-3-choisi")
+        // le sixième rond est à part : le suivi au rythme s'ajoute au réglage d'écoute choisi
+        ui.onNode(trial(6)).performClick(); ui.waitForIdle()
+        assertTrue("le suivi au rythme est allumé", app.read { it.paced }); assertTrue("essai 6 cerclé", chosen(6))
+        assertEquals(Trial.ONLINE, app.read { it.trial }); assertTrue("essai 3 toujours cerclé", chosen(3))
+        ui.shot("65-essais-3-et-6-choisis")
 
         // la chanson s'ouvre avec ce réglage, et le journal le dit
         ui.text(TITLE).performClick()
@@ -343,7 +349,8 @@ class ParcoursTest {
         ui.waitForIdle()
         val clip = app.read { (it.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.text?.toString() } ?: ""
         Phone.note("journal de l'essai n°3 :\n$clip")
-        assertTrue("l'en-tête du journal dit l'essai choisi : $clip", clip.lines().first().endsWith(", essai n°3 choisi"))
+        assertTrue("l'en-tête du journal dit l'essai choisi : $clip", clip.lines().first().endsWith(", essai n°3 choisi, suivi au rythme"))
+        assertTrue("le journal dit que la chanson a été suivie au rythme : $clip", clip.lines().any { it.contains("paroles : ") && it.endsWith(", suivi au rythme") })
         if (app.read { it.listener.available }) assertTrue("le journal dit avec quel essai la chanson a été écoutée : $clip", clip.contains("chanson en en-US, essai n°3"))
 
         // le choix est gardé d'un lancement à l'autre
@@ -353,9 +360,13 @@ class ParcoursTest {
         assertEquals("l'essai choisi est gardé d'un lancement à l'autre", Trial.ONLINE, app.read { it.trial })
         ui.button(R.string.display).performClick()
         ui.await("le rond de l'essai 3", trial(3)); assertTrue("essai 3 encore cerclé", chosen(3))
+        assertTrue("le suivi au rythme est gardé d'un lancement à l'autre", app.read { it.paced }); assertTrue("essai 6 encore cerclé", chosen(6))
         // toucher de nouveau le rond choisi rend la main à l'appli
         ui.onNode(trial(3)).performClick(); ui.waitForIdle()
         assertEquals(Trial.AUTO, app.read { it.trial }); assertFalse("essai 3 plus cerclé", chosen(3))
+        assertTrue("le sixième rond ne dépend pas des cinq autres", chosen(6))
+        ui.onNode(trial(6)).performClick(); ui.waitForIdle()
+        assertFalse("le suivi au rythme est éteint", app.read { it.paced }); assertFalse("essai 6 plus cerclé", chosen(6))
         Phone.note("version d'essai : cinq ronds numérotés dans le menu, choix gardé d'un lancement à l'autre, journal renseigné")
     }
 

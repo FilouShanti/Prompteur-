@@ -158,6 +158,11 @@ private fun shown(song: Song, maxChars: Int): List<Shown> {
 /** Au-delà, un texte en cours de saisie n'est pas confié à Android quand l'appli passe en arrière-plan (limite du système). */
 private const val SAVED_TEXT_MAX = 50_000
 
+/** Suivi au rythme : la ligne allumée est recalculée à cet intervalle, en millisecondes. */
+private const val TICK = 100L
+/** Suivi au rythme : un moteur qui ne dit plus rien du son depuis ce temps n'entend plus rien. */
+private const val QUIET = 1500L
+
 /** Garde un texte en cours de saisie si Android ferme l'appli en arrière-plan. */
 private val TextSaver = Saver<MutableState<String>, String>(save = { it.value.takeIf { t -> t.length <= SAVED_TEXT_MAX } }, restore = { mutableStateOf(it) })
 
@@ -194,6 +199,13 @@ class MainActivity : ComponentActivity() {
     private var phoneDark by mutableStateOf(false)
     /** Version d'essai : le réglage d'écoute choisi dans le menu du logo ([Trial]). AUTO : aucun, l'appli choisit. */
     var trial by mutableStateOf(Trial.AUTO)
+    /** Version d'essai : le suivi au rythme du chanteur ([Pace]), sixième rond du menu. Il s'ajoute au réglage d'écoute choisi. */
+    var paced by mutableStateOf(false)
+    // Le son que donne le moteur d'écoute, pour le suivi au rythme : chante-t-on en ce moment ? Tant que le moteur n'a
+    // rien dit du son, on le suppose.
+    private var loud = Loud()
+    private var voice = true
+    private var voiceAt = -1L
     /** Les couleurs du mode en cours. Les écrans les relisent d'eux-mêmes quand le mode change. */
     val look get() = Look.palette(mode, phoneDark)
     private val Bg get() = Color(look.bg)
@@ -210,11 +222,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         mode = Look.mode(getSharedPreferences("ui", MODE_PRIVATE).getString("mode", null))
         trial = Trial.of(getSharedPreferences("ui", MODE_PRIVATE).getInt("trial", 0))
+        paced = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("pace", false)
         phoneDark = isDark(resources.configuration)
         dress()
         super.onCreate(savedInstanceState)
         store = Store(this)
-        listener = Listener(PhoneEar(this), { heard = it }, { mic = it })
+        listener = Listener(PhoneEar(this), { heard = it }, { mic = it }, { voice = loud.add(it); voiceAt = SystemClock.elapsedRealtime() })
         billing = Billing(this).also { it.connect() }
         if (savedInstanceState != null) restore(savedInstanceState) else handleShare(intent)
         setContent { App() }
@@ -244,6 +257,12 @@ class MainActivity : ComponentActivity() {
     /** Version d'essai : choisit un réglage d'écoute ; le toucher de nouveau rend la main à l'appli. */
     fun choose(t: Trial) { trial = if (t == trial) Trial.AUTO else t; getSharedPreferences("ui", MODE_PRIVATE).edit().putInt("trial", trial.number).apply() }
 
+    /** Version d'essai : allume ou éteint le suivi au rythme, quel que soit le réglage d'écoute choisi. */
+    fun choosePace() { paced = !paced; getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("pace", paced).apply() }
+
+    /** Entend-on chanter en ce moment ? Un moteur qui ne dit plus rien du son depuis un moment n'entend rien. */
+    private fun singing(now: Long) = voiceAt < 0 || (voice && now - voiceAt < QUIET)
+
     // l'appli quitte l'écran : le son du téléphone revient tout de suite (voir Listener.stop)
     override fun onStop() { super.onStop(); listener.stop(now = true) }
 
@@ -272,7 +291,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun listen() { current?.let { listener.start(it.lang, trial, it.sections.flatten()) } }
+    private fun listen() { current?.let { loud = Loud(); voice = true; voiceAt = -1L; listener.start(it.lang, trial, it.sections.flatten()) } }
 
     /** La langue d'écoute des chansons enregistrées par une version d'avant le détecteur de langue : on la revérifie une fois. */
     private suspend fun recheckLanguages() {
@@ -326,7 +345,7 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         val version = try { packageManager.getPackageInfo(packageName, 0).let { "${it.versionName} (${it.versionCode})" } } catch (_: Exception) { "?" }
         val head = "Singer Prompter $version, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), téléphone en ${LocaleList.getDefault().toLanguageTags()}" +
-            if (trial == Trial.AUTO) "" else ", essai n°${trial.number} choisi"
+            (if (trial == Trial.AUTO) "" else ", essai n°${trial.number} choisi") + if (paced) ", suivi au rythme" else ""
         try { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Singer Prompter", Journal.text(head))) } catch (_: Exception) {}
     }
 
@@ -659,19 +678,50 @@ class MainActivity : ComponentActivity() {
             val lines = remember(song, maxChars) { shown(song, maxChars) }
             // on reprend au vers où l'on en était : retour d'une correction, écran qui change de taille
             val start = remember(lines) { lines.indexOfFirst { it.verse >= place }.let { if (it < 0) lines.lastIndex.coerceAtLeast(0) else it } }
-            val tracker = remember(lines) { Tracker(lines.map { it.text }).apply { jumpToLine(start) } }
+            val tracker = remember(lines) { Tracker(lines.map { it.text }, paced).apply { jumpToLine(start) } }
             var cur by remember(lines) { mutableIntStateOf(start) }
+            // Au rythme (version d'essai) : la ligne allumée avance à la vitesse du chanteur entre deux mots reconnus.
+            // [base] est alors la ligne que donne le suivi, sur laquelle la ligne allumée peut avoir un peu d'avance.
+            val pace = remember(lines) { Pace(lines.map { it.text }) }
+            var base by remember(lines) { mutableIntStateOf(start) }
             // hauteur de chaque ligne dans la page, connue une fois la page mise en place (à refaire si l'écran change de taille)
             val ys = remember(lines, mw, mh) { IntArray(lines.size) }
             var laid by remember(lines, mw, mh) { mutableStateOf(false) }
             fun target(i: Int) = ((ys.getOrNull(i) ?: 0) - hPx * 0.34f).toInt().coerceAtLeast(0)
             // pour le journal : combien de mots les paroles comptent avant chaque ligne, à comparer aux mots entendus
             val before = remember(lines) { IntArray(lines.size + 1).also { a -> for (i in lines.indices) a[i + 1] = a[i] + Lyrics.words(lines[i].text).size } }
-            LaunchedEffect(tracker) { note("paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}") }
+            LaunchedEffect(tracker) { note("paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}" + if (paced) ", suivi au rythme" else "") }
+            fun rhythm() = pace.rate?.let { "${Math.round(it * 10) / 10.0} mots/s" } ?: "rythme inconnu"
             LaunchedEffect(heard, tracker) {
-                tracker.track(heard.words, heard.tail, heard.total)?.let {
-                    if (it != cur) note("ligne ${it + 1} après ${before[it]} mots, ${heard.total} entendus" + if (heard.tail > 0) ", les ${heard.tail} derniers incertains" else "")
-                    cur = it
+                val was = tracker.pos
+                val line = tracker.track(heard.words, heard.tail, heard.total, if (paced) pace.expected() else null)
+                val words = "après ${before[line ?: 0]} mots, ${heard.total} entendus" + if (heard.tail > 0) ", les ${heard.tail} derniers incertains" else ""
+                if (!paced) {
+                    if (line != null) { if (line != cur) note("ligne ${line + 1} $words"); cur = line }
+                    return@LaunchedEffect
+                }
+                // un mot reconnu pour de bon : un repère pour le rythme, et la ligne allumée se recale sur lui
+                if (tracker.pos != was) pace.mark(SystemClock.elapsedRealtime(), tracker.pos)
+                if (line != null) base = line
+                val lit = pace.line(base)
+                if (lit != cur) {
+                    note("ligne ${lit + 1} " + if (line != null && lit == line) "$words, ${rhythm()}" else "au rythme, ${rhythm()}, la ${base + 1} est sûre")
+                    cur = lit
+                }
+            }
+            LaunchedEffect(mic, tracker) {
+                if (!paced) return@LaunchedEffect
+                if (mic == Listener.State.OFF) {
+                    // pause : le chanteur reprendra à la ligne qu'il voit allumée, et rien n'avance seul d'ici là
+                    pace.reset()
+                    if (cur > base) { tracker.jumpToLine(cur); base = cur }
+                }
+                while (mic == Listener.State.ON) {
+                    delay(TICK)
+                    val now = SystemClock.elapsedRealtime()
+                    pace.tick(now, singing(now))
+                    val lit = pace.line(base)
+                    if (lit > cur) { note("ligne ${lit + 1} au rythme, ${rhythm()}, la ${base + 1} est sûre"); cur = lit }
                 }
             }
             // quand on reprend en cours de chanson, on se pose directement au bon vers ; ensuite la page glisse avec la voix
@@ -687,6 +737,12 @@ class MainActivity : ComponentActivity() {
                     val y = scroll.value + hPx * 0.34f + 1f
                     var best = 0; for (i in ys.indices) if (ys[i] <= y) best = i
                     tracker.jumpToLine(best); touch = 0
+                    // comme pour une ligne touchée, les mots d'avant sont oubliés : ils ramenaient le suivi à l'ancien
+                    // endroit, et il fallait cinq mots reconnus au lieu de deux pour que la ligne regardée s'allume.
+                    // Pas si l'on est resté sur la ligne allumée : c'est alors la page qui vient de glisser avec la voix.
+                    if (best != cur) listener.resetHeard()
+                    // au rythme : rien n'avance seul avant le prochain mot reconnu, et la ligne allumée ne bouge pas d'ici là
+                    pace.reset(); base = cur
                     note("ligne ${best + 1} choisie en faisant défiler")
                     lines.getOrNull(best)?.let { place = it.verse }
                 }
@@ -700,7 +756,7 @@ class MainActivity : ComponentActivity() {
                     val a by animateFloatAsState(when { i == cur -> 1f; i == cur + 1 -> look.next; i < cur -> look.past; else -> look.ahead }, tween(140), label = "a")
                     BasicText(ln.text, Modifier.fillMaxWidth().alpha(a)
                         .onGloballyPositioned { ys[i] = it.positionInParent().y.toInt(); if (i == lines.lastIndex) laid = true }
-                        .clickable(interactionSource = null, indication = null) { note("ligne ${i + 1} touchée"); cur = i; tracker.jumpToLine(i); onTap() },
+                        .clickable(interactionSource = null, indication = null) { note("ligne ${i + 1} touchée"); cur = i; base = i; tracker.jumpToLine(i); pace.reset(); onTap() },
                         // l'arabe et l'hébreu s'alignent à droite ; une ligne qui déborde quand même se replie en morceaux égaux
                         style = TextStyle(color = if (i == cur) Color(look.now) else Ink, fontSize = fs, lineHeight = fs * 1.15f, fontWeight = FontWeight.Bold, fontFamily = Atkinson,
                             textDirection = TextDirection.Content, lineBreak = LineBreak.Heading))
@@ -815,20 +871,24 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Version d'essai, provisoire : sous les modes, cinq ronds numérotés pour comparer les réglages d'écoute ([Trial])
-     * sur un vrai téléphone. Le réglage choisi est cerclé de la couleur du mode ; le toucher de nouveau rend la main à
-     * l'appli, et aucun rond n'est alors cerclé.
+     * Version d'essai, provisoire : sous les modes, des ronds numérotés pour comparer sur un vrai téléphone. Les cinq
+     * premiers sont les réglages d'écoute ([Trial]) : le réglage choisi est cerclé de la couleur du mode ; le toucher de
+     * nouveau rend la main à l'appli, et aucun des cinq n'est alors cerclé. Le sixième est à part : il allume ou éteint
+     * le suivi au rythme du chanteur ([Pace]), qui s'ajoute au réglage d'écoute choisi.
      */
     @Composable
     fun TrialMenu() {
-        Row(Modifier.padding(start = 20.dp, bottom = 15.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            for (t in Trial.entries.drop(1)) {
-                val on = t == trial
-                Box(Modifier.size(40.dp).clip(CircleShape).background(CardC).border(1.5.dp, if (on) Acc else LineC, CircleShape)
-                    .clickable { choose(t) }.semantics { contentDescription = "essai ${t.number}"; selected = on }, contentAlignment = Alignment.Center) {
-                    BasicText("${t.number}", style = TextStyle(color = if (on) Acc else Mute, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
-                }
+        @Composable
+        fun Round(n: Int, on: Boolean, onClick: () -> Unit) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(CardC).border(1.5.dp, if (on) Acc else LineC, CircleShape)
+                .clickable(onClick = onClick).semantics { contentDescription = "essai $n"; selected = on }, contentAlignment = Alignment.Center) {
+                BasicText("$n", style = TextStyle(color = if (on) Acc else Mute, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
             }
+        }
+        // six ronds tiennent sur le plus étroit des téléphones (320 points)
+        Row(Modifier.padding(start = 20.dp, bottom = 15.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (t in Trial.entries.drop(1)) Round(t.number, t == trial) { choose(t) }
+            Round(Trial.entries.size, paced) { choosePace() }
         }
     }
 

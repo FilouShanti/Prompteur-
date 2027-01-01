@@ -147,6 +147,9 @@ object Phone {
     /** Choisit un réglage d'écoute de la version d'essai, comme l'appli l'enregistre ; à faire avant de l'ouvrir. */
     fun trial(t: Trial) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putInt("trial", t.number).commit() }
 
+    /** Allume ou éteint le suivi au rythme de la version d'essai (le sixième rond), comme l'appli l'enregistre ; à faire avant de l'ouvrir. */
+    fun pace(on: Boolean) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("pace", on).commit() }
+
     /** Le mode d'affichage demandé par essais.sh pour cette visite (« -e mode BLUE »), s'il y en a un. */
     val askedMode: Mode? get() = InstrumentationRegistry.getArguments().getString("mode")?.let { Look.mode(it) }
 

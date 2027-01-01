@@ -483,8 +483,14 @@ object Lyrics {
  *
  * Une chanson répète ses lignes. Pour ne pas prendre une ligne pour sa jumelle, on compte les mots : si le dernier mot
  * confirmé était le centième entendu, le cent-deuxième est attendu deux mots plus loin dans la chanson, pas ailleurs.
+ *
+ * [paced] : le suivi au rythme du chanteur, à l'essai (voir [Pace]). Le téléphone n'entend souvent qu'un mot chanté
+ * sur trois : compter les mots entendus ne dit plus où en est le chanteur, alors que le temps écoulé le dit. Le suivi
+ * reçoit donc l'endroit où le rythme l'attend et s'y recale sur deux mots reconnus, au lieu d'en exiger trois ou quatre
+ * parce que c'est loin du dernier mot confirmé. Et un mot déjà compté ne sert pas une seconde fois beaucoup plus
+ * loin : un refrain chanté ne fait plus sauter à sa répétition suivante.
  */
-class Tracker(lines: List<String>) {
+class Tracker(lines: List<String>, private val paced: Boolean = false) {
     private data class Tok(val w: String, val line: Int)
     /** Un endroit retrouvé : le mot de la chanson, le numéro du mot entendu qui y tombe, et combien de mots d'affilée y mènent sans trou. */
     private class Hit(val at: Int, val n: Int, val run: Int)
@@ -495,6 +501,7 @@ class Tracker(lines: List<String>) {
     private var shown: Int? = null   // la ligne allumée
     private var sureAt = -1          // le dernier mot confirmé, au tour d'avant
     private var sureN = -1           // son numéro parmi tous les mots entendus ; -1 tant qu'on ne le sait pas
+    private var reach = 0            // de combien de mots le chanteur a sans doute avancé depuis, d'après son rythme
 
     fun jumpToLine(line: Int) {
         val k = toks.indexOfFirst { it.line >= line }
@@ -511,10 +518,11 @@ class Tracker(lines: List<String>) {
     /**
      * Ce qu'il faut de mots reconnus d'affilée pour croire qu'on est à cet endroit : deux là où l'on en est, trois plus
      * loin ou en arrière, quatre très loin. Deux petits mots courants se retrouvent partout dans une chanson.
+     * « Là où l'on en est » va jusqu'à l'endroit où le rythme attend le chanteur ([reach]).
      */
     private fun need(at: Int): Double {
         val d = at - (pos - 1)
-        return when { d in -BACK..NEAR -> 3.0; d in -FAR..FAR -> 5.0; else -> 7.0 }
+        return when { d in -BACK..NEAR + reach -> 3.0; d in -FAR..FAR + reach -> 5.0; else -> 7.0 }
     }
 
     /**
@@ -537,8 +545,12 @@ class Tracker(lines: List<String>) {
         for (i in 1..r.size) {
             val row = DoubleArray(w.size + 1)
             val run = IntArray(w.size + 1)
+            // Au rythme : un mot déjà compté a eu sa place dans la chanson. Il ne sert pas une seconde fois bien plus
+            // loin que là où le chanteur peut être, sinon les mots d'un refrain, suivis de deux mots mal entendus,
+            // font sauter à sa répétition suivante.
+            val spent = paced && sureN >= 0 && n0 + i - 1 <= sureN
             for (j in 1..w.size) {
-                val s = sim(r[i - 1], w[j - 1].w)
+                val s = if (spent && lo + j - 1 > sureAt + ONCE + reach) 0.0 else sim(r[i - 1], w[j - 1].w)
                 val match = if (s > 0) prev[j - 1] + 2 * s else -1.0
                 row[j] = maxOf(0.0, match, prev[j - 1] - 1.0, prev[j] - 0.7, row[j - 1] - 0.7)
                 // ce mot entendu tombe sur ce mot de la chanson, juste après le précédent sur le précédent
@@ -597,9 +609,14 @@ class Tracker(lines: List<String>) {
      * Renvoie la ligne à allumer, ou null si rien de sûr.
      * [heard] : les derniers mots entendus. Les [tail] derniers sont encore incertains : le téléphone peut les changer.
      * [total] : le nombre de mots entendus depuis le début, ceux-là compris ; il dit où [heard] se place dans ce qui a été chanté.
+     * [expected] : au rythme, le mot des paroles où le chanteur en est sans doute ([Pace.expected]) ; nul si on ne sait pas.
      */
-    fun track(heard: List<String>, tail: Int = 0, total: Int = heard.size): Int? {
+    fun track(heard: List<String>, tail: Int = 0, total: Int = heard.size, expected: Int? = null): Int? {
         if (toks.isEmpty() || heard.isEmpty()) return null
+        reach = if (paced) ((expected ?: pos) - pos).coerceIn(0, REACH) else 0
+        // L'écoute a repris après une pause : le compte des mots entendus repart de zéro, l'ancien ne dit plus rien.
+        // Sans cela, tout paraissait très en avance sur le compte, et il fallait quatre mots d'affilée pour s'y retrouver.
+        if (sureN >= 0 && total - 1 < sureN - RESTART) sureN = -1
         val t = tail.coerceIn(0, heard.size)
         val first = total - heard.size
         val hit = find(heard.subList(0, heard.size - t), first)
@@ -632,5 +649,11 @@ class Tracker(lines: List<String>) {
         const val SOLID = 4
         const val NEAR = 14
         const val FAR = 45
+        /** Au rythme : le plus loin où l'on croit le chanteur sans un mot confirmé, à peu près une douzaine de lignes courtes. */
+        const val REACH = 60
+        /** Au rythme : un mot déjà compté ne sert plus au-delà, à peu près quatre lignes après l'endroit attendu. */
+        const val ONCE = 2 * NEAR
+        /** Le téléphone peut retirer quelques mots ; si le compte recule de plus que ça, c'est qu'il est reparti de zéro. */
+        const val RESTART = 10
     }
 }

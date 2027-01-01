@@ -99,6 +99,10 @@ if [ "${1:-}" = voix ]; then
     adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/voix-ecoute.txt"
     adb logcat -d -v time | grep -i -E "recogni|greco|soda|ErrorProcessor|ErrorReporter" | grep -v -E "ESSAI|SingerPrompter|	at " | tail -n 300 >> "$out/voix-reconnaissance.txt"
   done
+  # Le suivi au rythme (le sixième rond de la version d'essai) : rejoué en anglais et en français, avec l'écoute que
+  # l'appli choisit d'elle-même. Le journal de l'écoute dit quelles lignes le rythme a allumées avant le suivi.
+  run voix-rythme -e class "$pkg.VoixTest" -e rythme 1 -e langues "en-US,fr-FR"
+  adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/voix-ecoute.txt"
   kill "$inj" 2> /dev/null; wait "$inj" 2> /dev/null
   pkill -f "adb logcat -T 1" 2> /dev/null
   echo "---- envoi de la voix au micro"; cat "$out/injecte.txt"
