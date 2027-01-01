@@ -55,9 +55,9 @@ class LookTest {
         for ((n, p) in all) {
             atLeast(3.0, "$n, icônes", p.mute, p.bg)
             atLeast(3.0, "$n, pause et lecture", p.mic, p.bg)
-            atLeast(3.0, "$n, logo et titre dorés", p.acc, p.bg)
+            atLeast(3.0, "$n, logo et titre", p.acc, p.bg)
             atLeast(3.0, "$n, corbeille", p.danger, p.card)
-            atLeast(7.0, "$n, signe sur un bouton doré", p.onGold, p.gold)
+            atLeast(7.0, "$n, signe sur un bouton plein", p.onFill, p.fill)
             // le crayon reste discret, mais on doit le trouver
             atLeast(2.0, "$n, crayon", p.pen, p.bg)
         }
@@ -73,6 +73,18 @@ class LookTest {
             assertTrue("$n : le vers chanté ressort nettement du suivant", now >= 2 * faded(p.next))
             assertTrue("$n : chanté > suivant > à venir > passés", faded(p.next) > faded(p.ahead) && faded(p.ahead) > faded(p.past))
         }
+    }
+
+    @Test fun l_or_reste_a_la_nuit_et_les_modes_clairs_n_ont_plus_de_jaune() {
+        assertEquals(0xFFFFD23F, Look.night.acc); assertEquals(0xFFFFD23F, Look.night.fill)
+        // jaune ou doré : beaucoup de rouge et de vert, peu de bleu
+        fun yellow(c: Long) = ((c shr 16) and 0xFF) > 150 && ((c shr 8) and 0xFF) > 110 && (c and 0xFF) < 100
+        assertTrue(yellow(Look.night.acc) && yellow(0xFFA07C1C))
+        for ((n, p) in all.drop(1)) for ((what, c) in listOf("logo et titre" to p.acc, "bouton plein" to p.fill, "pause et lecture" to p.mic))
+            assertTrue("$n, $what : encore du jaune", !yellow(c))
+        // le jour en bordeaux, le mode bleu tout en bleus
+        assertEquals(0xFF8C1C23, Look.day.acc); assertEquals(Look.day.acc, Look.day.fill); assertEquals(Look.day.acc, Look.day.mic)
+        for (c in listOf(Look.blue.acc, Look.blue.fill, Look.blue.mic, Look.blue.ink)) assertTrue("le bleu domine", (c and 0xFF) > ((c shr 16) and 0xFF) && (c and 0xFF) > ((c shr 8) and 0xFF))
     }
 
     @Test fun les_deux_modes_clairs_ont_le_meme_fond_et_des_icones_de_telephone_sombres() {

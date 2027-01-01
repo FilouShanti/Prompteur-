@@ -201,8 +201,8 @@ class MainActivity : ComponentActivity() {
     private val LineC get() = Color(look.line)
     private val CardC get() = Color(look.card)
     private val Acc get() = Color(look.acc)
-    private val Gold get() = Color(look.gold)
-    private val OnGold get() = Color(look.onGold)
+    private val Fill get() = Color(look.fill)
+    private val OnFill get() = Color(look.onFill)
     private val Danger get() = Color(look.danger)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -462,9 +462,9 @@ class MainActivity : ComponentActivity() {
                 if (folders.isEmpty() && songs.isEmpty() && editing == null)
                     Box(Modifier.fillMaxSize().alpha(.25f), contentAlignment = Alignment.Center) { Logo(110.dp, big = true) }
                 // le bouton + s'efface quand il gênerait : sur les actions de la ligne choisie, ou quand le clavier ne laisse presque rien
-                if (sel == null && maxHeight >= 150.dp) Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Gold)
+                if (sel == null && maxHeight >= 150.dp) Box(Modifier.align(Alignment.BottomEnd).padding(22.dp).size(66.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(Fill)
                     .clickable { inputs.clear(); pasteText = ""; screen = Screen.ADD }.semantics { contentDescription = addLabel }, contentAlignment = Alignment.Center) {
-                    Ico(Icons.plus, OnGold, 32.dp)
+                    Ico(Icons.plus, OnFill, 32.dp)
                 }
             }
         }
@@ -587,7 +587,7 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { inputs.clear(); pasteText = ""; screen = Screen.LIB }
-                if (busy) Spinner() else IconBtn(Icons.ok, stringResource(R.string.done), OnGold, Gold) { process() }
+                if (busy) Spinner() else IconBtn(Icons.ok, stringResource(R.string.done), OnFill, Fill) { process() }
             }
             BasicTextField(pasteText, { pasteText = it }, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).focusRequester(fr)
                 .semantics { contentDescription = lyricsLabel }.alpha(if (busy) .35f else 1f),
@@ -734,7 +734,7 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Icons.close, stringResource(R.string.cancel), Ink) { onClose(song) }
-                IconBtn(Icons.ok, stringResource(R.string.save), OnGold, Gold) {
+                IconBtn(Icons.ok, stringResource(R.string.save), OnFill, Fill) {
                     val secs = Lyrics.fromEdited(v)
                     // tout effacer ne supprime pas la chanson : on la retrouve comme elle était
                     if (secs.isEmpty()) onClose(song) else if (!saving) {
@@ -764,8 +764,8 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Logo(120.dp, big = true)
                 Spacer(Modifier.height(36.dp))
-                Box(Modifier.clip(RoundedCornerShape(33.dp)).background(Gold).clickable { billing.buy(this@MainActivity) }.padding(horizontal = 40.dp, vertical = 18.dp)) {
-                    BasicText(billing.price ?: "…", style = TextStyle(color = OnGold, fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
+                Box(Modifier.clip(RoundedCornerShape(33.dp)).background(Fill).clickable { billing.buy(this@MainActivity) }.padding(horizontal = 40.dp, vertical = 18.dp)) {
+                    BasicText(billing.price ?: "…", style = TextStyle(color = OnFill, fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
                 }
             }
         }
@@ -782,7 +782,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Le menu des modes d'affichage, ouvert par le logo : comme le téléphone, jour, nuit, encre bleue. Sans un mot ;
-     * le mode choisi est en or, et l'écran change aussitôt qu'on en touche un autre.
+     * le mode choisi est cerclé de la couleur du mode, et l'écran change aussitôt qu'on en touche un autre.
      */
     @Composable
     fun ModeMenu() {
