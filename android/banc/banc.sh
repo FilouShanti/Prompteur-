@@ -11,7 +11,9 @@
 #
 # Réglé par trois variables : DUREE (secondes par chanson), PASSAGES (les passages, séparés par des espaces) et,
 # pour prepare.py, CHANSONS. Un passage : <nom>:<réglage d'écoute>:<langue>:<chansons>[:souffle]
-#   réglage d'écoute : le numéro d'un réglage de la version d'essai (3 : par internet, 4 : reconnaissance embarquée…)
+#   réglage d'écoute : le numéro d'un réglage de la version d'essai (1 : service de Google sans internet, 3 : par
+#              internet, 4 : reconnaissance embarquée…) ; « pack » : pas de chanson, on demande seulement au service de
+#              Google de télécharger la langue pour écouter sans internet
 #   chansons : s00,s03m,… (« m » : avec tout l'orchestre) ; « en-US=40 » : la voix de synthèse des essais, 40 secondes,
 #              pour laisser au téléphone le temps de télécharger une langue avant les vraies chansons
 #   souffle : les paroles sont soufflées au moteur
@@ -53,8 +55,13 @@ for passage in $PASSAGES; do
   adb logcat -v raw -s BANC:I > "$R/$tag.evt" 2> /dev/null & l1=$!
   adb logcat -v time -s SingerPrompter:I > "$R/$tag.ecoute" 2> /dev/null & l2=$!
   adb logcat -v raw -s ESSAI:I > "$R/$tag.notes" 2> /dev/null & l3=$!
-  adb shell am instrument -w -e class "$pkg.BancTest" -e essai "$essai" -e langue "$lang" -e chansons "$list" ${souffle:+-e souffle 1} \
-    "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$out/$tag.txt" 2>&1
+  if [ "$essai" = pack ]; then
+    adb shell am instrument -w -e class "$pkg.BancTest#le_service_de_google_telecharge_sa_langue" -e langue "$lang" \
+      "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$out/$tag.txt" 2>&1
+  else
+    adb shell am instrument -w -e class "$pkg.BancTest#le_telephone_ecoute_des_chansons" -e essai "$essai" -e langue "$lang" -e chansons "$list" ${souffle:+-e souffle 1} \
+      "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$out/$tag.txt" 2>&1
+  fi
   sleep 3
   kill "$l1" "$l2" "$l3" 2> /dev/null; wait "$l1" "$l2" "$l3" 2> /dev/null
   tail -n +"$((n0 + 1))" "$R/injecte.txt" > "$R/$tag.inj"
@@ -63,7 +70,7 @@ for passage in $PASSAGES; do
   adb logcat -d -v time '*:E' | grep -E "AndroidRuntime|FATAL EXCEPTION|ANR in" | tail -n 40 > "$out/$tag-erreurs.txt"
   tail -n 5 "$out/$tag.txt"
   echo "   $(grep -c "^H " "$R/$tag.evt") paquets de mots notés, $(grep -c "^t " "$R/$tag.inj") demi-secondes de son envoyées"
-  tags="$tags $tag"
+  [ "$essai" = pack ] || tags="$tags $tag"
 done
 
 kill "$inj" 2> /dev/null; wait "$inj" 2> /dev/null

@@ -21,6 +21,7 @@ object Until {
 }
 class UiDevice private constructor() {
     fun findObject(s: BySelector): UiObject2? = null
+    fun findObjects(s: BySelector): List<UiObject2> = emptyList()
     fun hasObject(s: BySelector): Boolean = false
     fun <U> wait(c: SearchCondition<U>, ms: Long): U = TODO("doublure")
     fun waitForIdle() {}
