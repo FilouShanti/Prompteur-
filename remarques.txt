@@ -1,0 +1,8 @@
+[normal] banc, réglage 4, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, OFFLINE 1, ONLINE 2, 81 paquets de mots, 40 mots entendus
+[normal] banc : Android demande s'il peut télécharger la langue, accepté
+[normal] banc, réglage 4, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 2, OFFLINE 1, ONLINE 1, 72 paquets de mots, 34 mots entendus
+[normal] banc, réglage 4, s00 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 370 paquets de mots, 185 mots entendus
+[normal] banc, réglage 4, s01 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 349 paquets de mots, 170 mots entendus
+[normal] banc, réglage 4, s02 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 291 paquets de mots, 148 mots entendus
+[normal] banc, réglage 4, s03 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 351 paquets de mots, 172 mots entendus
+[normal] banc, réglage 4, s04 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 348 paquets de mots, 172 mots entendus
