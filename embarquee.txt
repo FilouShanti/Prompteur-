@@ -1,0 +1,8 @@
+
+app.singprompter.BancTest:.
+
+Time: 849.785
+
+OK (1 test)
+
+

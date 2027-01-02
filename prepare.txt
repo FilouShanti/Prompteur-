@@ -1,0 +1,7 @@
+s09 French   Pop       extrait de 120 s à partir de 4 s : 198 mots chantés, 64 lignes de téléphone, voix isolée en 65 s
+s10 French   Jazz      extrait de 120 s à partir de 20 s : 185 mots chantés, 63 lignes de téléphone, voix isolée en 65 s
+s11 French   Pop       extrait de 120 s à partir de 6 s : 196 mots chantés, 61 lignes de téléphone, voix isolée en 63 s
+s12 French   Rock      extrait de 120 s à partir de 12 s : 320 mots chantés, 110 lignes de téléphone, voix isolée en 64 s
+s13 French   Rock      extrait de 120 s à partir de 15 s : 182 mots chantés, 50 lignes de téléphone, voix isolée en 63 s
+s14 French   Country   extrait de 120 s à partir de 15 s : 211 mots chantés, 72 lignes de téléphone, voix isolée en 64 s
+6 chansons prêtes

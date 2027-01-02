@@ -1,0 +1,14 @@
+== chauffe : aucune chanson
+
+== embarquee : ce que le moteur entend, puis la ligne allumée sans et avec le suivi au rythme (juste / une ligne de retard / perdu / en avance, en % du temps chanté)
+   (son : secondes de son envoyées ; retenu : temps où le simulateur n'a pas pris le son ; attente : temps entre le départ du son et l'ouverture du micro ; retard : d'un mot sur sa fin chantée, médiane, puis dans la première et la seconde moitié ; écoutes : combien ont été lancées, et comment)
+      langue     son retenu attente  mots retrouvés   l appli compte  justes  retard  début    fin  trou trous>5s     sans le rythme        avec le rythme      écoutes
+s09   French    120s   0.0s    0.0s   210       42%       49% de 206     64%    1.7s   1.8s   1.6s   13s      42s    22%  37%  41%   0%    25%  39%  33%   3%   embarquée 1
+s10   French    120s   0.0s    0.1s   200       76%       78% de 209     84%    1.3s   1.3s   1.3s    2s       0s    53%  35%  12%   0%    57%  36%   7%   0%   embarquée 1
+s11   French    120s   0.0s    0.1s   215       48%       54% de 226     60%    1.4s   1.4s   1.4s    6s      16s    43%  33%  23%   1%    53%  27%  16%   4%   embarquée 1
+s12   French    120s   0.0s    0.1s   345        8%       15% de 196     53%    1.3s   1.3s   1.5s   14s      89s    18%   4%  79%   0%     4%   8%  72%  16%   embarquée 2
+s13   French    120s   0.0s    0.0s   200       44%       41% de 278     81%    1.5s   1.5s   1.6s    9s      45s    20%  34%  46%   0%    23%  34%  42%   0%   embarquée 1
+s14   French    120s   0.0s    0.0s   229       70%       68% de 259     83%    1.4s   1.4s   1.4s    8s       8s    43%  40%  17%   0%    43%  42%  15%   0%   embarquée 2
+-- French, voix isolée, 6 chansons : mots retrouvés 48 % (l'appli en compte 51 % sur 1374 mots), justes parmi les mots rendus 71 %, retard médian 1.4 s, temps dans des trous de plus de 5 s : 200 s
+   sans le rythme : juste 33 %, une ligne de retard 30 %, perdu 36 %, en avance 0 % ; lignes allumées avant la fin de la précédente 1 % (plus de 0,5 s : 0 %) ; retard médian à l'allumage +1.6 s ; reprises 7 dont bonnes 6, en avance 0, en retard 1, ligne trop loin pendant 0 % du passage ; reculs 0.6/min, sauts de 3 lignes ou plus 1.9/min
+   avec le rythme : juste 34 %, une ligne de retard 31 %, perdu 31 %, en avance 4 % ; lignes allumées avant la fin de la précédente 2 % (plus de 0,5 s : 1 %) ; retard médian à l'allumage +1.5 s ; reprises 7 dont bonnes 4, en avance 2, en retard 1, ligne trop loin pendant 22 % du passage ; reculs 1.0/min, sauts de 3 lignes ou plus 1.8/min

@@ -1,0 +1,16 @@
+[normal] banc, réglage 3, fr-FR : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 3, 102 paquets de mots, 51 mots entendus
+[normal] banc, réglage 3, fr-FR : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 3, 97 paquets de mots, 50 mots entendus
+[normal] banc, pack fr-FR de la reconnaissance embarquée : installées 0, en cours 0, téléchargeables 10 dont fr-FR, par internet 0
+[normal] banc, pack fr-FR de la reconnaissance embarquée : téléchargement demandé (demande n°1)
+[normal] banc : Android demande s'il peut télécharger la langue, accepté
+[normal] banc, pack fr-FR de la reconnaissance embarquée : 8 %
+[normal] banc, pack fr-FR de la reconnaissance embarquée : 54 %
+[normal] banc, pack fr-FR de la reconnaissance embarquée : 100 %
+[normal] banc, pack fr-FR de la reconnaissance embarquée : installé, question acceptée, 1 demandes en 9 s
+[normal] banc, réglage 4, fr-FR : écoute ouverte 1.788 s après le son, écoutes lancées : EMBEDDED 1, 85 paquets de mots, 52 mots entendus
+[normal] banc, réglage 4, s09 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 328 paquets de mots, 138 mots entendus
+[normal] banc, réglage 4, s10 : écoute ouverte 0.26 s après le son, écoutes lancées : EMBEDDED 1, 388 paquets de mots, 182 mots entendus
+[normal] banc, réglage 4, s11 : écoute ouverte 0.26 s après le son, écoutes lancées : EMBEDDED 1, 347 paquets de mots, 171 mots entendus
+[normal] banc, réglage 4, s12 : écoute ouverte 0.261 s après le son, écoutes lancées : EMBEDDED 2, 180 paquets de mots, 51 mots entendus
+[normal] banc, réglage 4, s13 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 271 paquets de mots, 110 mots entendus
+[normal] banc, réglage 4, s14 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 2, 425 paquets de mots, 194 mots entendus
