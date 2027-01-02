@@ -104,6 +104,8 @@ class BancTest {
         for (entry in (args.getString("chansons") ?: "").split(',').filter { it.isNotBlank() }) {
             val key = entry.substringBefore(':')
             val ms = (entry.substringAfter(':', "60").toLongOrNull() ?: 60) * 1000
+            // une fenêtre « ne répond pas » du téléphone simulé prendrait la place de l'appli devant le micro
+            Phone.calm()
             val hints = if (!hinted) null else
                 Phone.device.executeShellCommand("cat /data/local/tmp/banc/${key.trimEnd('m')}.txt").lines().filter { it.isNotBlank() }
             val state = AtomicReference(Listener.State.OFF)
@@ -184,6 +186,9 @@ class BancTest {
         if (Build.VERSION.SDK_INT < 34) { Phone.note("$what : ce téléphone est trop ancien pour le demander"); return }
         val app = ActivityScenario.launch(MainActivity::class.java)
         Thread.sleep(1500)
+        // Le téléphone simulé affiche parfois « Pixel Launcher isn't responding » par-dessus l'appli : tant que cette
+        // fenêtre est là, Android ne pose pas sa question (vu le 2 janvier 2027, huit demandes sans suite). On la referme.
+        Phone.calm()
         val end = AtomicReference<String?>(null)
         val rec = AtomicReference<SpeechRecognizer?>(null)
         val asks = AtomicInteger()
@@ -231,6 +236,7 @@ class BancTest {
         val t0 = now()
         var asked = t0; var looked = t0; var seen = false
         while (end.get() == null && now() - t0 < PACK_WAIT) {
+            Phone.calm()
             acceptDownload(true)
             // pas de bouton « télécharger » au bout de 8 s : on note ce qu'Android affiche, pour savoir quoi toucher
             if (!accepted && !seen && now() - t0 > 8000) { seen = true; Phone.note("$what : à l'écran, ${screen()}") }

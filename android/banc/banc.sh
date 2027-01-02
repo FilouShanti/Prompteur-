@@ -43,6 +43,20 @@ echo "mémoire du téléphone simulé : $(adb shell cat /proc/meminfo 2> /dev/nu
 "$py" android/injecte.py "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/emulator" "$P/voix" banc > "$R/injecte.txt" 2>&1 & inj=$!
 for _ in $(seq 120); do grep -q "^micro simulé : prêt" "$R/injecte.txt" 2> /dev/null && break; kill -0 "$inj" 2> /dev/null || break; sleep 1; done
 
+# Un téléphone simulé qui peine affiche « Pixel Launcher isn't responding » par-dessus l'appli. Tant que cette fenêtre
+# est là, Android ne pose pas la question du téléchargement d'une langue : on la referme avant chaque passage.
+calme() {
+  local qui
+  for _ in $(seq 12); do
+    qui="$(adb shell dumpsys window windows 2> /dev/null | grep -o "Application Not Responding: [A-Za-z0-9._:]*" | sort -u | tr '\n' ' ')"
+    [ -z "$qui" ] && return 0
+    echo "   le téléphone simulé peine ($qui) : on referme sa fenêtre et on patiente"
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1
+    sleep 10
+  done
+  echo "   le téléphone simulé ne se calme pas : $qui"
+}
+
 tags=""
 sans_langue=""   # langues que la reconnaissance embarquée n'a pas pu télécharger : leurs passages au réglage 4 sont sautés
 for passage in $PASSAGES; do
@@ -59,6 +73,7 @@ for passage in $PASSAGES; do
     case "$k" in *=*) list="$list${list:+,}${k%%=*}:${k#*=}" ;; *) list="$list${list:+,}$k:$DUREE" ;; esac
   done
   echo "== passage $tag : réglage $essai, $lang, $list${souffle:+, paroles soufflées}"
+  calme
   n0=$(wc -l < "$R/injecte.txt")
   adb logcat -c || true
   adb logcat -v raw -s BANC:I > "$R/$tag.evt" 2> /dev/null & l1=$!
@@ -79,7 +94,7 @@ for passage in $PASSAGES; do
   grep -v "^-----" "$R/$tag.notes" >> "$out/remarques.txt"
   adb logcat -d -v time '*:E' | grep -E "AndroidRuntime|FATAL EXCEPTION|ANR in" | tail -n 40 > "$out/$tag-erreurs.txt"
   tail -n 5 "$out/$tag.txt"
-  if [ "$essai" = langue ] && ! grep -q "de la reconnaissance embarquée : \(déjà \)\?installé" "$R/$tag.notes"; then sans_langue="$sans_langue $lang"; fi
+  if [ "$essai" = langue ] && ! grep -q "de la reconnaissance embarquée : \(déjà \)\?installé, " "$R/$tag.notes"; then sans_langue="$sans_langue $lang"; fi
   echo "   $(grep -c "^H " "$R/$tag.evt") paquets de mots notés, $(grep -c "^t " "$R/$tag.inj") demi-secondes de son envoyées"
   # Un passage qui n'a pas écouté de la façon demandée mesure autre chose : on le dit en tête des résultats.
   case "$essai" in
