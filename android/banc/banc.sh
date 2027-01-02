@@ -13,7 +13,8 @@
 # pour prepare.py, CHANSONS. Un passage : <nom>:<réglage d'écoute>:<langue>:<chansons>[:souffle]
 #   réglage d'écoute : le numéro d'un réglage de la version d'essai (1 : service de Google sans internet, 3 : par
 #              internet, 4 : reconnaissance embarquée…) ; « pack » : pas de chanson, on demande seulement au service de
-#              Google de télécharger la langue pour écouter sans internet
+#              Google de télécharger la langue pour écouter sans internet ; « langue » : la même demande, faite à la
+#              reconnaissance embarquée (à placer avant un passage au réglage 4, après un court passage d'échauffement)
 #   chansons : s00,s03m,… (« m » : avec tout l'orchestre) ; « en-US=40 » : la voix de synthèse des essais, 40 secondes,
 #              pour laisser au téléphone le temps de télécharger une langue avant les vraies chansons
 #   souffle : les paroles sont soufflées au moteur
@@ -43,8 +44,16 @@ echo "mémoire du téléphone simulé : $(adb shell cat /proc/meminfo 2> /dev/nu
 for _ in $(seq 120); do grep -q "^micro simulé : prêt" "$R/injecte.txt" 2> /dev/null && break; kill -0 "$inj" 2> /dev/null || break; sleep 1; done
 
 tags=""
+sans_langue=""   # langues que la reconnaissance embarquée n'a pas pu télécharger : leurs passages au réglage 4 sont sautés
 for passage in $PASSAGES; do
   IFS=: read -r tag essai lang keys souffle <<< "$passage"
+  case " $sans_langue " in *" $lang "*)
+    if [ "$essai" = 4 ]; then
+      echo "== passage $tag sauté : la reconnaissance embarquée n'a pas $lang"
+      echo "ATTENTION, passage $tag sauté : la reconnaissance embarquée du téléphone simulé n'a pas pu télécharger $lang (voir les remarques)." >> "$out/attention.txt"
+      continue
+    fi ;;
+  esac
   list=""
   for k in ${keys//,/ }; do
     case "$k" in *=*) list="$list${list:+,}${k%%=*}:${k#*=}" ;; *) list="$list${list:+,}$k:$DUREE" ;; esac
@@ -55,8 +64,9 @@ for passage in $PASSAGES; do
   adb logcat -v raw -s BANC:I > "$R/$tag.evt" 2> /dev/null & l1=$!
   adb logcat -v time -s SingerPrompter:I > "$R/$tag.ecoute" 2> /dev/null & l2=$!
   adb logcat -v raw -s ESSAI:I > "$R/$tag.notes" 2> /dev/null & l3=$!
-  if [ "$essai" = pack ]; then
-    adb shell am instrument -w -e class "$pkg.BancTest#le_service_de_google_telecharge_sa_langue" -e langue "$lang" \
+  if [ "$essai" = pack ] || [ "$essai" = langue ]; then
+    if [ "$essai" = pack ]; then quoi=le_service_de_google_telecharge_sa_langue; else quoi=la_reconnaissance_embarquee_telecharge_sa_langue; fi
+    adb shell am instrument -w -e class "$pkg.BancTest#$quoi" -e langue "$lang" \
       "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$out/$tag.txt" 2>&1
   else
     adb shell am instrument -w -e class "$pkg.BancTest#le_telephone_ecoute_des_chansons" -e essai "$essai" -e langue "$lang" -e chansons "$list" ${souffle:+-e souffle 1} \
@@ -69,8 +79,21 @@ for passage in $PASSAGES; do
   grep -v "^-----" "$R/$tag.notes" >> "$out/remarques.txt"
   adb logcat -d -v time '*:E' | grep -E "AndroidRuntime|FATAL EXCEPTION|ANR in" | tail -n 40 > "$out/$tag-erreurs.txt"
   tail -n 5 "$out/$tag.txt"
+  if [ "$essai" = langue ] && ! grep -q "de la reconnaissance embarquée : \(déjà \)\?installé" "$R/$tag.notes"; then sans_langue="$sans_langue $lang"; fi
   echo "   $(grep -c "^H " "$R/$tag.evt") paquets de mots notés, $(grep -c "^t " "$R/$tag.inj") demi-secondes de son envoyées"
-  [ "$essai" = pack ] || tags="$tags $tag"
+  # Un passage qui n'a pas écouté de la façon demandée mesure autre chose : on le dit en tête des résultats.
+  case "$essai" in
+    1) voulu=OFFLINE ;; 2) voulu=OFFLINE ;; 3) voulu=ONLINE ;; 4) voulu=EMBEDDED ;; *) voulu="" ;;
+  esac
+  if [ -n "$voulu" ]; then
+    bonnes=$(grep -c "$voulu n°.*mots à" "$out/$tag-ecoute.txt")
+    autres=$(grep -E "(EMBEDDED|OFFLINE|ONLINE|PHONE) n°.*mots à" "$out/$tag-ecoute.txt" | grep -v -c "$voulu n°")
+    echo "   écoutes qui ont rendu des mots : $bonnes par $voulu, $autres par une autre façon"
+    if [ "$autres" -gt 0 ] || [ "$bonnes" -eq 0 ]; then
+      echo "ATTENTION, passage $tag : $bonnes écoutes par $voulu ont rendu des mots, $autres par une autre façon d'écouter. Ce passage ne mesure pas (seulement) le réglage $essai : voir la colonne « écoutes »." >> "$out/attention.txt"
+    fi
+  fi
+  case "$essai" in pack|langue) ;; *) tags="$tags $tag" ;; esac
 done
 
 kill "$inj" 2> /dev/null; wait "$inj" 2> /dev/null
@@ -80,6 +103,6 @@ grep -v -E "^t " "$R/injecte.txt" > "$out/injecte.txt"
 echo "---- remarques de l'essai"; cat "$out/remarques.txt"
 
 # la note : des nombres seulement
-"$py" -I android/banc/note.py "$P/songs.json" "$R" "$W/cls:/tmp/kotlinc/lib/kotlin-stdlib.jar" $tags > "$out/resultats.txt" 2>&1
+{ cat "$out/attention.txt" 2> /dev/null; "$py" -I android/banc/note.py "$P/songs.json" "$R" "$W/cls:/tmp/kotlinc/lib/kotlin-stdlib.jar" $tags; } > "$out/resultats.txt" 2>&1
 cat "$out/resultats.txt"
 exit 0

@@ -41,7 +41,8 @@ import org.junit.runner.RunWith
  * « W heure façon » elle est demandée, « A heure » son micro est ouvert, « P heure » une phrase est rendue,
  * « E heure » le moteur a entendu une fin de phrase, « X heure code » elle s'arrête sur une erreur.
  *
- * Un second essai, [le_service_de_google_telecharge_sa_langue], prépare le service de Google pour l'écoute sans internet.
+ * Deux autres essais préparent le téléphone avant les chansons : [la_reconnaissance_embarquee_telecharge_sa_langue] et
+ * [le_service_de_google_telecharge_sa_langue] lui font télécharger la langue pour écouter sans internet.
  *
  * Arguments : -e essai <n° du réglage d'écoute> -e langue <en-US> -e chansons <s00:75,s03:75> (durée en secondes) ;
  * -e souffle 1 : les paroles (lues dans /data/local/tmp/banc/<chanson>.txt) sont soufflées au moteur.
@@ -80,6 +81,7 @@ class BancTest {
 
     /** Le réglage n°4 peut faire demander par Android s'il télécharge la langue : on dit oui, une fois. */
     private var accepted = false
+    private var told = false
     private val download = By.text(Pattern.compile("(?i)download|t[ée]l[ée]charger"))
     private fun acceptDownload(wanted: Boolean) {
         if (!wanted || accepted) return
@@ -132,6 +134,10 @@ class BancTest {
             while (now() - t1 < ms + MARGIN) {
                 acceptDownload(trial.fetch)
                 if (opened < 0 && state.get() == Listener.State.ON) opened = now() - t1
+                // la reconnaissance embarquée écoute ailleurs que prévu et aucune question n'est à l'écran : on note ce qu'il montre, une fois
+                if (trial.fetch && !accepted && !told && now() - t1 > 10_000 && synchronized(ways) { ways.lastOrNull() } != Ear.Way.EMBEDDED) {
+                    told = true; Phone.note("banc, réglage ${trial.number}, $key : pas de question de téléchargement ; à l'écran, ${screen()}")
+                }
                 Thread.sleep(250)
             }
             Log.i("VOIX", "fin $key")
@@ -147,75 +153,104 @@ class BancTest {
         app.close()
     }
 
+    /** Ce qu'Android affiche : les textes à l'écran et la fenêtre qui a la main. Sert à savoir pourquoi une question attendue n'est pas là. */
+    private fun screen(): String {
+        val texts = try { Phone.device.findObjects(By.text(Pattern.compile(".+"))).mapNotNull { it.text }.filter { it.isNotBlank() } } catch (_: Exception) { emptyList() }
+        val focus = try { Phone.device.executeShellCommand("dumpsys window").lines().filter { "mCurrentFocus" in it }.joinToString(" ") { it.trim() } } catch (_: Exception) { "" }
+        return (if (texts.isEmpty()) "aucun texte" else texts.take(12).joinToString(" | ").take(300)) + " ; " + focus.take(200)
+    }
+
     /**
      * Demande au service vocal de Google (celui qui écoute « sans internet » et « par internet ») de télécharger la
      * langue [langue], comme l'appli le demande à la reconnaissance embarquée. Sur le téléphone simulé, ce service n'a
      * aucune langue en mémoire : sans cela, l'écoute sans internet par ce service ne peut pas y être mesurée. L'essai
      * note ce que le service répond et ne fait jamais échouer le banc.
      */
-    @Test fun le_service_de_google_telecharge_sa_langue() {
+    @Test fun le_service_de_google_telecharge_sa_langue() = fetchPack(embedded = false)
+
+    /**
+     * La même demande, faite à la reconnaissance embarquée du téléphone. L'appli la fait d'elle-même pendant une
+     * chanson, mais le téléphone simulé n'y répond pas toujours (passage du 2 janvier 2027 : onze demandes sans qu'aucune
+     * question n'apparaisse, et le banc a mesuré à la place l'écoute par internet). Ici on insiste, on note ce que
+     * l'écran montre, et on ne passe aux chansons qu'une fois la langue installée, ou le temps écoulé.
+     */
+    @Test fun la_reconnaissance_embarquee_telecharge_sa_langue() = fetchPack(embedded = true)
+
+    private fun fetchPack(embedded: Boolean) {
         val inst = InstrumentationRegistry.getInstrumentation()
         val lang = InstrumentationRegistry.getArguments().getString("langue") ?: "en-US"
         val ctx = inst.targetContext
-        if (Build.VERSION.SDK_INT < 34) { Phone.note("banc, pack $lang : ce téléphone est trop ancien pour le demander"); return }
+        val what = "banc, pack $lang " + if (embedded) "de la reconnaissance embarquée" else "du service de Google"
+        if (Build.VERSION.SDK_INT < 34) { Phone.note("$what : ce téléphone est trop ancien pour le demander"); return }
         val app = ActivityScenario.launch(MainActivity::class.java)
         Thread.sleep(1500)
         val end = AtomicReference<String?>(null)
         val rec = AtomicReference<SpeechRecognizer?>(null)
-        inst.runOnMainSync {
+        val asks = AtomicInteger()
+        val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+        if (!embedded) ask.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        /** Regarde ce que le service a en mémoire ; avec [fetch], lui demande la langue si elle n'y est pas. */
+        fun look(fetch: Boolean) = inst.runOnMainSync {
             try {
-                @Suppress("DEPRECATION")
-                val info = ctx.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0).mapNotNull { it.serviceInfo }
-                    .firstOrNull { it.packageName == "com.google.android.tts" && !it.name.isNullOrEmpty() }
-                if (info == null) { end.set("le téléphone n'a pas ce service"); return@runOnMainSync }
-                val r = SpeechRecognizer.createSpeechRecognizer(ctx, ComponentName(info.packageName, info.name))
-                rec.set(r)
-                val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
-                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                fun fetch() {
+                val r = rec.get() ?: run {
+                    if (embedded) SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx) else {
+                        @Suppress("DEPRECATION")
+                        val info = ctx.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0).mapNotNull { it.serviceInfo }
+                            .firstOrNull { it.packageName == "com.google.android.tts" && !it.name.isNullOrEmpty() }
+                        if (info == null) { end.set("le téléphone n'a pas ce service"); return@runOnMainSync }
+                        SpeechRecognizer.createSpeechRecognizer(ctx, ComponentName(info.packageName, info.name))
+                    }
+                }.also { rec.set(it) }
+                fun send() {
+                    val n = asks.incrementAndGet()
                     try {
                         r.triggerModelDownload(ask, ctx.mainExecutor, object : ModelDownloadListener {
                             private var told = -25
-                            override fun onProgress(percent: Int) { if (percent >= told + 25) { told = percent; Phone.note("banc, pack $lang : $percent %") } }
-                            override fun onSuccess() { end.set("installé") }
-                            override fun onScheduled() { end.set("remis à plus tard par le téléphone") }
-                            override fun onError(error: Int) { end.set("impossible (erreur $error)") }
+                            override fun onProgress(percent: Int) { if (percent >= told + 25) { told = percent; Phone.note("$what : $percent %") } }
+                            override fun onSuccess() { end.compareAndSet(null, "installé") }
+                            override fun onScheduled() { Phone.note("$what : remis à plus tard par le téléphone (demande n°$n)") }
+                            override fun onError(error: Int) { Phone.note("$what : demande n°$n refusée (erreur $error)") }
                         })
-                        Phone.note("banc, pack $lang : téléchargement demandé au service de Google")
-                    } catch (e: Exception) { end.set("demande refusée (${e.javaClass.simpleName})") }
+                        Phone.note("$what : téléchargement demandé (demande n°$n)")
+                    } catch (e: Exception) { Phone.note("$what : demande n°$n impossible (${e.javaClass.simpleName})") }
                 }
                 r.checkRecognitionSupport(ask, ctx.mainExecutor, object : RecognitionSupportCallback {
                     override fun onSupportResult(s: RecognitionSupport) {
                         val here = s.installedOnDeviceLanguages
-                        Phone.note("banc, pack $lang : installées ${here.size}" + (if (here.isEmpty()) "" else " (" + here.take(8).joinToString(" ") + ")") +
+                        if (fetch) Phone.note("$what : installées ${here.size}" + (if (here.isEmpty()) "" else " (" + here.take(8).joinToString(" ") + ")") +
                             ", en cours ${s.pendingOnDeviceLanguages.size}, téléchargeables ${s.supportedOnDeviceLanguages.size}" +
                             (if (s.supportedOnDeviceLanguages.any { it.equals(lang, ignoreCase = true) }) " dont $lang" else "") + ", par internet ${s.onlineLanguages.size}")
-                        if (here.any { it.equals(lang, ignoreCase = true) }) end.set("déjà installé") else fetch()
+                        if (here.any { it.equals(lang, ignoreCase = true) }) end.compareAndSet(null, if (asks.get() == 0) "déjà installé" else "installé")
+                        else if (fetch) send()
                     }
-                    override fun onError(error: Int) { Phone.note("banc, pack $lang : le service ne dit pas ce qu'il a (erreur $error)"); fetch() }
+                    override fun onError(error: Int) { if (fetch) { Phone.note("$what : le service ne dit pas ce qu'il a (erreur $error)"); send() } }
                 })
-            } catch (e: Exception) { end.set("service injoignable (${e.javaClass.simpleName})") }
+            } catch (e: Exception) { Phone.note("$what : service injoignable (${e.javaClass.simpleName})") }
         }
+        look(fetch = true)
         val t0 = now()
-        var seen = false
+        var asked = t0; var looked = t0; var seen = false
         while (end.get() == null && now() - t0 < PACK_WAIT) {
             acceptDownload(true)
             // pas de bouton « télécharger » au bout de 8 s : on note ce qu'Android affiche, pour savoir quoi toucher
-            if (!accepted && !seen && now() - t0 > 8000) {
-                seen = true
-                val texts = try { Phone.device.findObjects(By.text(Pattern.compile(".+"))).mapNotNull { it.text }.filter { it.isNotBlank() } } catch (_: Exception) { emptyList() }
-                Phone.note("banc, pack $lang : à l'écran, " + (if (texts.isEmpty()) "aucun texte" else texts.take(12).joinToString(" | ").take(300)))
-            }
+            if (!accepted && !seen && now() - t0 > 8000) { seen = true; Phone.note("$what : à l'écran, ${screen()}") }
+            // toujours aucune question : on redemande, le téléphone simulé n'est peut-être pas encore prêt à la poser
+            if (!accepted && now() - asked > PACK_AGAIN) { asked = now(); look(fetch = true) }
+            // la question est acceptée : on regarde de temps en temps si la langue est arrivée, au cas où on ne nous le dirait pas
+            if (accepted && now() - looked > 5000) { looked = now(); look(fetch = false) }
             Thread.sleep(500)
         }
-        Phone.note("banc, pack $lang du service de Google : " + (end.get() ?: "aucune réponse en ${PACK_WAIT / 1000} s") + (if (accepted) ", question acceptée" else ", aucune question posée"))
+        Phone.note("$what : " + (end.get() ?: "aucune réponse en ${PACK_WAIT / 1000} s") + (if (accepted) ", question acceptée" else ", aucune question posée") +
+            ", ${asks.get()} demandes en ${(now() - t0) / 1000} s" + if (end.get() == null && !seen) "" else if (end.get() == null) " ; à l'écran à la fin, ${screen()}" else "")
         inst.runOnMainSync { try { rec.get()?.destroy() } catch (_: Exception) {} }
         app.close()
     }
 
     private companion object {
         /** Temps laissé au service de Google pour télécharger une langue. */
-        const val PACK_WAIT = 150_000L
+        const val PACK_WAIT = 300_000L
+        /** Sans question à l'écran au bout de ce temps, la langue est redemandée. */
+        const val PACK_AGAIN = 40_000L
         /** On attend l'ouverture de l'écoute ce temps-là, pas plus : le chien de garde de l'écoute se réveille à 4 s. */
         const val WAIT = 1500L
         /** Après la fin du son, on laisse aux derniers mots le temps d'arriver, en millisecondes. */
