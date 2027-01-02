@@ -1,0 +1,147 @@
+package app.singprompter
+
+import android.Manifest
+import android.os.SystemClock
+import android.util.Log
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.By
+import java.util.Collections
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import java.util.regex.Pattern
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Banc de chansons chantées : le téléphone simulé écoute de vraies chansons, et l'essai note ce que l'écoute de
+ * l'appli en tire. L'appli reste sur sa bibliothèque : l'écoute de l'appli (Listener et PhoneEar) est lancée telle quelle, avec le réglage
+ * demandé, et chaque paquet de mots qu'elle donnerait au suivi est écrit dans le journal du téléphone (étiquette
+ * BANC) avec son heure. android/banc/banc.sh recueille ce journal sur la machine qui fait l'essai, où note.py le
+ * compare aux paroles. Rien de ce qui est entendu n'est publié : seuls des nombres sortent de là.
+ *
+ * Comme pour VoixTest, « pret <chanson> » dans le journal fait envoyer le son au micro (injecte.py), et « fin
+ * <chanson> » l'arrête. Cet essai ne tourne que lancé par banc.sh.
+ *
+ * Ce qu'il écrit (étiquette BANC), l'heure étant celle du téléphone, en millisecondes depuis son démarrage :
+ * « K heure chanson état » le son est demandé ; « H heure total incertains mots… » un paquet de mots ;
+ * « S heure état » l'écoute change d'état ; « F heure chanson » le son est arrêté. Et pour chaque écoute lancée :
+ * « W heure façon » elle est demandée, « A heure » son micro est ouvert, « P heure » une phrase est rendue,
+ * « E heure » le moteur a entendu une fin de phrase, « X heure code » elle s'arrête sur une erreur.
+ *
+ * Arguments : -e essai <n° du réglage d'écoute> -e langue <en-US> -e chansons <s00:75,s03:75> (durée en secondes) ;
+ * -e souffle 1 : les paroles (lues dans /data/local/tmp/banc/<chanson>.txt) sont soufflées au moteur.
+ */
+@RunWith(AndroidJUnit4::class)
+class BancTest {
+    @get:Rule val micro: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.RECORD_AUDIO)
+
+    private fun log(what: String) { Log.i("BANC", what) }
+    private fun now() = SystemClock.elapsedRealtime()
+
+    /**
+     * L'oreille de l'appli, observée : ce qui arrive à chaque écoute est noté ([said]), jamais les mots. Avec [lines],
+     * ces paroles sont toujours soufflées au moteur, quel que soit le réglage d'écoute.
+     */
+    private class Spy(private val ear: Ear, private val lines: List<String>?, private val began: (Ear.Way) -> Unit,
+                      private val said: (String) -> Unit) : Ear by ear {
+        override fun setup(hints: List<String>, old: Ear.Way?) = ear.setup(lines ?: hints, old)
+        override fun open(way: Ear.Way, to: Ear.Events): Ear.Engine {
+            var fresh = false
+            fun heardSound() { if (fresh) { fresh = false; said("A") } }
+            val engine = ear.open(way, object : Ear.Events {
+                override fun alive() { heardSound(); to.alive() }
+                override fun level(db: Float) { heardSound(); to.level(db) }
+                override fun words(text: String?, final: Boolean, unsure: String?) { if (final) said("P"); to.words(text, final, unsure) }
+                override fun phrase(text: String?) { said("P"); to.phrase(text) }
+                override fun endOfSpeech() { said("E"); to.endOfSpeech() }
+                override fun error(code: Int) { said("X $code"); to.error(code) }
+            })
+            return object : Ear.Engine {
+                override fun listen(lang: String) { fresh = true; began(way); engine.listen(lang) }
+                override fun close() = engine.close()
+            }
+        }
+    }
+
+    /** Le réglage n°4 peut faire demander par Android s'il télécharge la langue : on dit oui, une fois. */
+    private var accepted = false
+    private val download = By.text(Pattern.compile("(?i)download|t[ée]l[ée]charger"))
+    private fun acceptDownload(trial: Trial) {
+        if (!trial.fetch || accepted) return
+        val yes = try { Phone.device.findObject(download) } catch (_: Exception) { null } ?: return
+        try { yes.click() } catch (_: Exception) { return }
+        accepted = true
+        Phone.note("banc : Android demande s'il peut télécharger la langue, accepté")
+    }
+
+    @Test fun le_telephone_ecoute_des_chansons() {
+        val args = InstrumentationRegistry.getArguments()
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val trial = Trial.of(args.getString("essai")?.toIntOrNull() ?: 0)
+        val lang = args.getString("langue") ?: "en-US"
+        val hinted = args.getString("souffle") == "1"
+        // l'appli est à l'écran, sur sa bibliothèque, comme chez quelqu'un qui s'en sert : Android ne donne le micro
+        // qu'à une appli qu'on voit. Son écoute à elle ne tourne pas, c'est celle de l'essai qui écoute.
+        val app = ActivityScenario.launch(MainActivity::class.java)
+        Thread.sleep(1500)
+        for (entry in (args.getString("chansons") ?: "").split(',').filter { it.isNotBlank() }) {
+            val key = entry.substringBefore(':')
+            val ms = (entry.substringAfter(':', "60").toLongOrNull() ?: 60) * 1000
+            val hints = if (!hinted) null else
+                Phone.device.executeShellCommand("cat /data/local/tmp/banc/${key.trimEnd('m')}.txt").lines().filter { it.isNotBlank() }
+            val state = AtomicReference(Listener.State.OFF)
+            val packets = AtomicInteger()
+            val total = AtomicInteger()
+            val ways = Collections.synchronizedList(ArrayList<Ear.Way>())
+            val listener = AtomicReference<Listener>()
+            inst.runOnMainSync {
+                val ear = Spy(PhoneEar(inst.targetContext), hints, { way -> ways.add(way); log("W ${now()} $way") }) { what ->
+                    val code = what.substringAfter(' ', "")
+                    log(what.substringBefore(' ') + " ${now()}" + if (code.isEmpty()) "" else " $code")
+                }
+                val l = Listener(ear,
+                    { h -> packets.incrementAndGet(); total.set(h.total); log("H ${now()} ${h.total} ${h.tail} ${h.words.joinToString(" ")}") },
+                    { s -> state.set(s); log("S ${now()} $s") })
+                listener.set(l)
+                l.start(lang, trial, hints ?: emptyList())
+            }
+            // Le son part presque aussitôt : sur le téléphone simulé, un moteur qui ouvre le micro sans qu'aucun son
+            // n'y arrive peut rester sans réaction. Si l'écoute n'est pas encore ouverte, le son l'attend, et note.py
+            // en tient compte pour dater les mots.
+            val t0 = now()
+            while (state.get() != Listener.State.ON && now() - t0 < WAIT) Thread.sleep(50)
+            log("K ${now()} $key ${state.get()}")
+            Log.i("VOIX", "pret $key")
+            val t1 = now()
+            var opened = if (state.get() == Listener.State.ON) 0L else -1L
+            while (now() - t1 < ms + MARGIN) {
+                acceptDownload(trial)
+                if (opened < 0 && state.get() == Listener.State.ON) opened = now() - t1
+                Thread.sleep(250)
+            }
+            Log.i("VOIX", "fin $key")
+            inst.runOnMainSync { listener.get().stop(now = true) }
+            log("F ${now()} $key")
+            val by = synchronized(ways) { ways.groupingBy { it }.eachCount() }.entries.joinToString(", ") { "${it.key} ${it.value}" }
+            Phone.note("banc, réglage ${trial.number}${if (hinted) " avec paroles soufflées" else ""}, $key : écoute " +
+                (if (opened < 0) "JAMAIS ouverte" else "ouverte ${opened / 1000.0} s après le son") +
+                ", écoutes lancées : ${by.ifEmpty { "aucune" }}, ${packets.get()} paquets de mots, ${total.get()} mots entendus")
+            // le micro simulé met un moment à se libérer
+            Thread.sleep(REST)
+        }
+        app.close()
+    }
+
+    private companion object {
+        /** On attend l'ouverture de l'écoute ce temps-là, pas plus : le chien de garde de l'écoute se réveille à 4 s. */
+        const val WAIT = 1500L
+        /** Après la fin du son, on laisse aux derniers mots le temps d'arriver, en millisecondes. */
+        const val MARGIN = 6000L
+        /** Pause entre deux chansons. */
+        const val REST = 8000L
+    }
+}

@@ -4,7 +4,8 @@ name: Android
 # les photos d'écran et les remarques de ces essais sont rangées dans la branche « essais ».
 on:
   push:
-    branches: [main, 'claude/**']
+    # les branches claude/banc** sont celles du banc de chansons chantées (banc.yml), qui a ses propres essais
+    branches: [main, 'claude/**', '!claude/banc**']
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:

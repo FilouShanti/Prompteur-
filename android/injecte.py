@@ -10,18 +10,30 @@ Ce qu'il faut savoir du simulateur :
 - quand aucun programme du téléphone n'écoute, il ne prend pas le son et l'envoi attend. Il ne faut donc rien lui
   envoyer d'autre que la voix : du silence envoyé en continu s'entasse et retarde la voix de dizaines de secondes.
 
-Usage : injecte.py <dossier du simulateur> <dossier des .wav>
+Usage : injecte.py <dossier du simulateur> <dossier des .wav> [banc]
 Il lui faut les modules grpcio et grpcio-tools, et adb.
+
+Avec « banc » (le banc de chansons chantées, android/banc), il note de quoi dater chaque mot entendu dans la chanson :
+« t <voix> <seconde du son> <heure de cette machine> » toutes les demi-secondes de son envoyé, et, à chaque envoi,
+« sync <voix> <heure de cette machine> <secondes depuis le démarrage du téléphone> ». Et il n'envoie jamais
+le son plus vite qu'il n'est chanté : un envoi que le simulateur a retenu un moment ne se rattrape pas.
 """
-import array, glob, os, subprocess, sys, time, wave
+import array, glob, os, subprocess, sys, threading, time, wave
 
 emu, sounds = sys.argv[1], sys.argv[2]
+bench = len(sys.argv) > 3 and sys.argv[3] == "banc"
 RATE = 44100   # ce que le micro simulé attend par défaut
 CHUNK = 0.02   # secondes de son par envoi
 
 
+out = threading.Lock()
+
+
 def say(*a):
-    print(*a, flush=True)
+    # une ligne entière à la fois : le son part d'un autre fil que celui qui suit le journal du téléphone
+    with out:
+        sys.stdout.write(" ".join(str(x) for x in a) + "\n")
+        sys.stdout.flush()
 
 
 def pcm(path):
@@ -83,15 +95,39 @@ except grpc.RpcError as e:
     say("simulateur injoignable :", e.code(), e.details())
 
 
-def packets(data):
+def packets(data, lang):
     fmt = pb.AudioFormat(samplingRate=RATE, channels=pb.AudioFormat.Mono, format=pb.AudioFormat.AUD_FMT_S16)
     step = int(RATE * CHUNK) * 2
-    t0 = time.monotonic()
+    t0 = due = time.monotonic()
     for n, i in enumerate(range(0, len(data), step)):
-        wait = t0 + n * CHUNK - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
+        if bench:
+            now = time.monotonic()
+            if due > now:
+                time.sleep(due - now)
+            due = max(due, time.monotonic() - 0.1) + CHUNK  # retenu par le simulateur : on ne rattrape qu'un dixième de seconde
+            if n % 25 == 0:
+                say("t %s %.2f %.3f" % (lang, n * CHUNK, time.time()))
+        else:
+            wait = t0 + n * CHUNK - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
         yield pb.AudioPacket(format=fmt, timestamp=int(time.time() * 1e6), audio=data[i:i + step])
+
+
+def sync(lang):
+    """Compare l'horloge de cette machine à celle du téléphone : cinq mesures, on garde la plus rapide."""
+    best = None
+    for _ in range(5):
+        a = time.time()
+        try:
+            up = float(subprocess.run(["adb", "shell", "cat", "/proc/uptime"], capture_output=True, text=True, timeout=10).stdout.split()[0])
+        except Exception:
+            continue
+        b = time.time()
+        if best is None or b - a < best[0]:
+            best = (b - a, (a + b) / 2, up)
+    if best:
+        say("sync %s %.3f %.3f" % (lang, best[1], best[2]))
 
 
 current = None  # l'envoi en cours : (langue, appel, heure de début)
@@ -123,7 +159,7 @@ def start(lang):
     stop()
     t0 = time.monotonic()
     while True:
-        call = stub.injectAudio.future(packets(voices[lang]), metadata=auth, timeout=len(voices[lang]) / 2 / RATE + 90)
+        call = stub.injectAudio.future(packets(voices[lang], lang), metadata=auth, timeout=len(voices[lang]) / 2 / RATE + 90)
         time.sleep(0.3)
         busy = call.done() and not call.cancelled() and call.exception() is not None and call.exception().code() == grpc.StatusCode.FAILED_PRECONDITION
         if not busy or time.monotonic() - t0 > 12:
@@ -131,6 +167,8 @@ def start(lang):
         time.sleep(0.4)  # le micro simulé est encore pris par l'envoi précédent
     current = (lang, call, t0)
     call.add_done_callback(lambda c: outcome(lang, c, t0))
+    if bench:
+        sync(lang)  # une fois le son parti : il ne doit pas attendre
 
 
 log = subprocess.Popen(["adb", "logcat", "-T", "1", "-v", "raw", "-s", "VOIX:I"], stdout=subprocess.PIPE, text=True, errors="replace")
