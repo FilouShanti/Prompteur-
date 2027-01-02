@@ -1,0 +1,26 @@
+01-02 12:21:38.407 I/SingerPrompter( 5094): chanson en en-US, essai n°3
+01-02 12:21:38.732 I/SingerPrompter( 5094): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 12:21:38.739 I/SingerPrompter( 5094): ONLINE en en-US : com.google.android.tts
+01-02 12:21:42.576 I/SingerPrompter( 5094): phrase 1 : 4 mots en 3.8 s, son 4, au plus 10
+01-02 12:21:45.712 I/SingerPrompter( 5094): phrase 2 : 4 mots en 3.1 s, son 4, au plus 10
+01-02 12:21:53.918 I/SingerPrompter( 5094): phrase 3 : 12 mots en 8.2 s, son 4, au plus 10
+01-02 12:21:58.703 I/SingerPrompter( 5094): phrase 4 : 5 mots en 4.7 s, son 4, au plus 10
+01-02 12:22:03.735 I/SingerPrompter( 5094): phrase 5 : 3 mots en 5.0 s, son 6, au plus 10
+01-02 12:22:06.804 I/SingerPrompter( 5094): phrase 6 : 4 mots en 3.0 s
+01-02 12:22:14.719 I/SingerPrompter( 5094): phrase 7 : 3 mots en 7.9 s
+01-02 12:22:21.090 I/SingerPrompter( 5094): phrase 8 : 5 mots en 6.3 s
+01-02 12:22:41.102 I/SingerPrompter( 5094): ONLINE n°1, 62365 ms, micro à 150, mots à 2703, 8 phrases, son 4, au plus 10, 219 niveaux, plus un signe, moteur neuf
+01-02 12:22:44.964 I/SingerPrompter( 5094): ONLINE n°2, 3859 ms, micro à 53, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 12:22:53.009 I/SingerPrompter( 5094): chanson en en-US, essai n°3
+01-02 12:22:53.318 I/SingerPrompter( 5094): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 12:22:53.318 I/SingerPrompter( 5094): ONLINE en en-US : com.google.android.tts
+01-02 12:22:56.981 I/SingerPrompter( 5094): phrase 1 : 4 mots en 3.6 s, son 4, au plus 10
+01-02 12:22:59.654 I/SingerPrompter( 5094): phrase 2 : 4 mots en 2.6 s, son 6, au plus 10
+01-02 12:23:05.958 I/SingerPrompter( 5094): phrase 3 : 12 mots en 6.3 s, son 3, au plus 10
+01-02 12:23:08.787 I/SingerPrompter( 5094): phrase 4 : 5 mots en 2.8 s, son 4, au plus 10
+01-02 12:23:11.714 I/SingerPrompter( 5094): phrase 5 : 3 mots en 2.9 s, son 5, au plus 10
+01-02 12:23:14.166 I/SingerPrompter( 5094): phrase 6 : 4 mots en 2.4 s, son 5, au plus 10
+01-02 12:23:21.213 I/SingerPrompter( 5094): phrase 7 : 3 mots en 7.0 s, son 4, au plus 10
+01-02 12:23:26.895 I/SingerPrompter( 5094): phrase 8 : 5 mots en 5.6 s
+01-02 12:23:46.898 I/SingerPrompter( 5094): ONLINE n°1, 53581 ms, micro à 25, mots à 2557, 8 phrases, son 4, au plus 10, 218 niveaux, plus un signe, moteur neuf
+01-02 12:23:59.418 I/SingerPrompter( 5094): ONLINE n°2, 12519 ms, micro à 51, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée

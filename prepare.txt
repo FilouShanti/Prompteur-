@@ -1,0 +1,7 @@
+s00 English  Pop       extrait de 90 s à partir de 17 s : 145 mots chantés, 41 lignes de téléphone, voix isolée en 48 s
+s03 English  Indie     extrait de 90 s à partir de 27 s : 141 mots chantés, 46 lignes de téléphone, voix isolée en 47 s
+s05 English  RNB       extrait de 90 s à partir de 6 s : 184 mots chantés, 52 lignes de téléphone, voix isolée en 47 s
+s06 English  Pop       extrait de 90 s à partir de 7 s : 130 mots chantés, 41 lignes de téléphone, voix isolée en 47 s
+s07 English  RNB       extrait de 90 s à partir de 3 s : 226 mots chantés, 71 lignes de téléphone, voix isolée en 47 s
+s08 English  Hip-Hop   extrait de 90 s à partir de 13 s : 333 mots chantés, 103 lignes de téléphone, voix isolée en 47 s
+6 chansons prêtes
