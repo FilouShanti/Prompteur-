@@ -1,0 +1,74 @@
+01-02 11:19:49.665 I/SingerPrompter( 5315): chanson en en-US, essai n°1
+01-02 11:19:49.974 I/SingerPrompter( 5315): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:19:49.975 I/SingerPrompter( 5315): OFFLINE en en-US : com.google.android.tts
+01-02 11:19:50.353 I/SingerPrompter( 5315): OFFLINE n°1, 378 ms, micro à 131, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:19:50.713 I/SingerPrompter( 5315): OFFLINE n°2, 204 ms, micro à 155, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:19:50.964 I/SingerPrompter( 5315): essai n°1 : OFFLINE impossible ici, écoute par ONLINE
+01-02 11:19:50.964 I/SingerPrompter( 5315): ONLINE en en-US : com.google.android.tts
+01-02 11:19:54.108 I/SingerPrompter( 5315): phrase 1 : 4 mots en 3.1 s, son 4, au plus 10
+01-02 11:19:56.278 I/SingerPrompter( 5315): phrase 2 : 4 mots en 2.1 s, son 4, au plus 10
+01-02 11:20:00.026 I/SingerPrompter( 5315): phrase 3 : 12 mots en 3.7 s, son 4, au plus 10
+01-02 11:20:02.593 I/SingerPrompter( 5315): phrase 4 : 5 mots en 2.5 s, son 3, au plus 10
+01-02 11:20:05.786 I/SingerPrompter( 5315): phrase 5 : 3 mots en 3.1 s, son 5, au plus 10
+01-02 11:20:07.979 I/SingerPrompter( 5315): phrase 6 : 4 mots en 2.1 s, son 5, au plus 10
+01-02 11:20:10.411 I/SingerPrompter( 5315): phrase 7 : 3 mots en 2.4 s, son 5, au plus 10
+01-02 11:20:12.470 I/SingerPrompter( 5315): phrase 8 : 5 mots en 2.0 s, son 3, au plus 10
+01-02 11:20:26.152 I/SingerPrompter( 5315): ONLINE n°3, 35188 ms, micro à 71, mots à 1987, 8 phrases, son 4, au plus 10, 200 niveaux, arrêtée
+01-02 11:20:34.165 I/SingerPrompter( 5315): chanson en en-US, essai n°1
+01-02 11:20:34.471 I/SingerPrompter( 5315): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:20:34.471 I/SingerPrompter( 5315): OFFLINE en en-US : com.google.android.tts
+01-02 11:20:34.507 I/SingerPrompter( 5315): OFFLINE n°1, 36 ms, micro à 18, sans un mot, erreur 13, moteur neuf
+01-02 11:20:34.705 I/SingerPrompter( 5315): OFFLINE n°2, 62 ms, micro à 43, sans un mot, erreur 13, moteur neuf
+01-02 11:20:34.974 I/SingerPrompter( 5315): essai n°1 : OFFLINE impossible ici, écoute par ONLINE
+01-02 11:20:34.974 I/SingerPrompter( 5315): ONLINE en en-US : com.google.android.tts
+01-02 11:21:04.262 I/SingerPrompter( 5315): phrase 1 : 41 mots en 29.2 s, son 4, au plus 10
+01-02 11:21:09.368 I/SingerPrompter( 5315): phrase 2 : 9 mots en 5.1 s, son 5, au plus 10
+01-02 11:21:16.134 I/SingerPrompter( 5315): phrase 3 : 16 mots en 6.7 s, son 5, au plus 10
+01-02 11:21:34.540 I/SingerPrompter( 5315): phrase 4 : 33 mots en 18.4 s, son 5, au plus 10
+01-02 11:21:40.564 I/SingerPrompter( 5315): ONLINE n°3, 65590 ms, micro à 131, mots à 10655, 4 phrases, son 5, au plus 10, 2339 niveaux, arrêtée
+01-02 11:21:48.571 I/SingerPrompter( 5315): chanson en en-US, essai n°1
+01-02 11:21:48.878 I/SingerPrompter( 5315): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:21:48.879 I/SingerPrompter( 5315): OFFLINE en en-US : com.google.android.tts
+01-02 11:21:48.911 I/SingerPrompter( 5315): OFFLINE n°1, 32 ms, micro à 21, sans un mot, erreur 13, moteur neuf
+01-02 11:21:49.112 I/SingerPrompter( 5315): OFFLINE n°2, 73 ms, micro à 68, sans un mot, erreur 13, moteur neuf
+01-02 11:21:49.387 I/SingerPrompter( 5315): essai n°1 : OFFLINE impossible ici, écoute par ONLINE
+01-02 11:21:49.387 I/SingerPrompter( 5315): ONLINE en en-US : com.google.android.tts
+01-02 11:22:13.033 I/SingerPrompter( 5315): ONLINE n°3, 23647 ms, micro à 133, sans un mot, son -1, au plus 0, 22 niveaux, plus un signe, moteur neuf
+01-02 11:22:36.047 I/SingerPrompter( 5315): ONLINE n°4, 23013 ms, micro à 45, sans un mot, son -1, au plus 0, 17 niveaux, plus un signe, moteur neuf
+01-02 11:22:55.002 I/SingerPrompter( 5315): ONLINE n°5, 18953 ms, micro à 38, sans un mot, son -1, au plus 0, 17 niveaux, arrêtée
+01-02 11:23:03.012 I/SingerPrompter( 5315): chanson en en-US, essai n°1
+01-02 11:23:03.317 I/SingerPrompter( 5315): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:23:03.318 I/SingerPrompter( 5315): OFFLINE en en-US : com.google.android.tts
+01-02 11:23:03.330 I/SingerPrompter( 5315): OFFLINE n°1, 13 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:23:03.503 I/SingerPrompter( 5315): OFFLINE n°2, 52 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:23:03.754 I/SingerPrompter( 5315): essai n°1 : OFFLINE impossible ici, écoute par ONLINE
+01-02 11:23:03.755 I/SingerPrompter( 5315): ONLINE en en-US : com.google.android.tts
+01-02 11:23:11.977 I/SingerPrompter( 5315): phrase 1 : 14 mots en 8.2 s, son 3, au plus 10
+01-02 11:23:19.464 I/SingerPrompter( 5315): phrase 2 : 7 mots en 7.4 s, son 4, au plus 10
+01-02 11:23:33.934 I/SingerPrompter( 5315): phrase 3 : 7 mots en 14.4 s, son 6, au plus 10
+01-02 11:23:49.617 I/SingerPrompter( 5315): phrase 4 : 10 mots en 15.6 s, son 5, au plus 10
+01-02 11:24:03.947 I/SingerPrompter( 5315): phrase 5 : 11 mots en 14.3 s, son 3, au plus 10
+01-02 11:24:09.918 I/SingerPrompter( 5315): ONLINE n°3, 66164 ms, micro à 124, mots à 4136, 5 phrases, son 4, au plus 10, 1730 niveaux, arrêtée
+01-02 11:24:17.925 I/SingerPrompter( 5315): chanson en en-US, essai n°1
+01-02 11:24:18.232 I/SingerPrompter( 5315): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:24:18.233 I/SingerPrompter( 5315): OFFLINE en en-US : com.google.android.tts
+01-02 11:24:18.257 I/SingerPrompter( 5315): OFFLINE n°1, 24 ms, micro à 19, sans un mot, erreur 13, moteur neuf
+01-02 11:24:18.434 I/SingerPrompter( 5315): OFFLINE n°2, 47 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:24:18.685 I/SingerPrompter( 5315): essai n°1 : OFFLINE impossible ici, écoute par ONLINE
+01-02 11:24:18.685 I/SingerPrompter( 5315): ONLINE en en-US : com.google.android.tts
+01-02 11:24:24.706 I/SingerPrompter( 5315): phrase 1 : 3 mots en 6.0 s, son 3, au plus 10
+01-02 11:24:28.097 I/SingerPrompter( 5315): phrase 2 : 3 mots en 3.3 s, son 4, au plus 10
+01-02 11:24:53.963 I/SingerPrompter( 5315): phrase 3 : 13 mots en 25.8 s, son 6, au plus 10
+01-02 11:24:57.018 I/SingerPrompter( 5315): phrase 4 : 6 mots en 3.0 s, son 6, au plus 10
+01-02 11:25:04.203 I/SingerPrompter( 5315): phrase 5 : 13 mots en 7.1 s, son 6, au plus 10
+01-02 11:25:19.674 I/SingerPrompter( 5315): phrase 6 : 4 mots en 15.4 s, son 6, au plus 10
+01-02 11:25:24.340 I/SingerPrompter( 5315): ONLINE n°3, 65654 ms, micro à 154, mots à 4101, 6 phrases, son 6, au plus 10, 1708 niveaux, arrêtée
+01-02 11:25:32.347 I/SingerPrompter( 5315): chanson en en-US, essai n°1
+01-02 11:25:32.655 I/SingerPrompter( 5315): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:25:32.656 I/SingerPrompter( 5315): OFFLINE en en-US : com.google.android.tts
+01-02 11:25:32.683 I/SingerPrompter( 5315): OFFLINE n°1, 28 ms, micro à 17, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:25:32.926 I/SingerPrompter( 5315): OFFLINE n°2, 112 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:25:33.188 I/SingerPrompter( 5315): essai n°1 : OFFLINE impossible ici, écoute par ONLINE
+01-02 11:25:33.189 I/SingerPrompter( 5315): ONLINE en en-US : com.google.android.tts
+01-02 11:26:24.810 I/SingerPrompter( 5315): ONLINE n°3, 51621 ms, micro à 159, sans un mot, son -1, au plus 1, 35 niveaux, plus un signe, moteur neuf
+01-02 11:26:38.739 I/SingerPrompter( 5315): ONLINE n°4, 13929 ms, micro à 44, sans un mot, son -1, au plus 0, 17 niveaux, arrêtée

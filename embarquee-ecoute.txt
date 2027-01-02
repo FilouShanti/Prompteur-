@@ -1,0 +1,68 @@
+01-02 11:26:53.782 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:26:54.092 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:26:54.093 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:26:54.131 I/SingerPrompter( 6679): EMBEDDED n°1, 39 ms, micro à 36, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:26:54.158 I/SingerPrompter( 6679): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 10 ; par internet : 0
+01-02 11:26:54.158 I/SingerPrompter( 6679): embarqué : téléchargement de en-US demandé
+01-02 11:26:54.253 I/SingerPrompter( 6679): essai n°4 : EMBEDDED impossible ici, écoute par OFFLINE
+01-02 11:26:54.253 I/SingerPrompter( 6679): OFFLINE en en-US : com.google.android.tts
+01-02 11:26:54.375 I/SingerPrompter( 6679): OFFLINE n°2, 121 ms, micro à 91, sans un mot, erreur 13, moteur neuf
+01-02 11:26:54.705 I/SingerPrompter( 6679): essai n°4 : EMBEDDED impossible ici, écoute par ONLINE
+01-02 11:26:54.705 I/SingerPrompter( 6679): ONLINE en en-US : com.google.android.tts
+01-02 11:26:57.364 I/SingerPrompter( 6679): embarqué : en-US, 23 %
+01-02 11:26:58.168 I/SingerPrompter( 6679): phrase 1 : 4 mots en 3.4 s, son 4, au plus 10
+01-02 11:26:59.356 I/SingerPrompter( 6679): embarqué : en-US, 73 %
+01-02 11:27:00.899 I/SingerPrompter( 6679): embarqué : en-US installée
+01-02 11:27:00.900 I/SingerPrompter( 6679): ONLINE n°3, 6195 ms, micro à 192, mots à 2382, 1 phrases, son 5, au plus 10, 44 niveaux, langue arrivée, moteur neuf
+01-02 11:27:00.903 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:27:00.904 I/SingerPrompter( 6679): embarqué : en-US, 100 %
+01-02 11:27:07.520 I/SingerPrompter( 6679): phrase 1 : 13 mots en 6.6 s, son 5, au plus 10
+01-02 11:27:10.901 I/SingerPrompter( 6679): embarqué : téléchargement de en-US remis à plus tard par le téléphone
+01-02 11:27:17.765 I/SingerPrompter( 6679): phrase 2 : 17 mots en 10.2 s, son 4, au plus 10
+01-02 11:27:45.376 I/SingerPrompter( 6679): EMBEDDED n°4, 44474 ms, micro à 145, mots à 1493, 2 phrases, son 5, au plus 10, 16 niveaux, arrêtée
+01-02 11:27:53.386 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:27:53.693 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:27:53.694 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:28:07.237 I/SingerPrompter( 6679): phrase 1 : 23 mots en 13.5 s, son 4, au plus 10
+01-02 11:28:16.838 I/SingerPrompter( 6679): phrase 2 : 17 mots en 9.6 s, son 4, au plus 10
+01-02 11:28:19.811 I/SingerPrompter( 6679): EMBEDDED n°1, 26118 ms, micro à 89, mots à 3290, 2 phrases, son 4, au plus 10, 20 niveaux, arrêtée
+01-02 11:28:27.822 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:28:28.128 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:28:28.129 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:29:28.405 I/SingerPrompter( 6679): phrase 1 : 103 mots en 60.2 s, son 8, au plus 10
+01-02 11:29:34.276 I/SingerPrompter( 6679): EMBEDDED n°1, 66148 ms, micro à 88, mots à 5207, 1 phrases, son 7, au plus 10, 106 niveaux, arrêtée
+01-02 11:29:42.284 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:29:42.590 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:29:42.590 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:29:53.566 I/SingerPrompter( 6679): phrase 1 : 12 mots en 10.9 s, son 6, au plus 10
+01-02 11:29:58.038 I/SingerPrompter( 6679): phrase 2 : 4 mots en 4.4 s, son 9, au plus 10
+01-02 11:30:02.523 I/SingerPrompter( 6679): phrase 3 : 11 mots en 4.4 s, son 6, au plus 10
+01-02 11:30:11.495 I/SingerPrompter( 6679): phrase 4 : 14 mots en 8.9 s, son 7, au plus 10
+01-02 11:30:18.521 I/SingerPrompter( 6679): phrase 5 : 6 mots en 7.0 s, son 7, au plus 10
+01-02 11:30:42.207 I/SingerPrompter( 6679): phrase 6 : 39 mots en 23.6 s, son 9, au plus 10
+01-02 11:30:48.728 I/SingerPrompter( 6679): EMBEDDED n°1, 66137 ms, micro à 80, mots à 5202, 6 phrases, son 8, au plus 10, 92 niveaux, arrêtée
+01-02 11:30:56.735 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:30:57.044 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:30:57.045 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:31:06.738 I/SingerPrompter( 6679): phrase 1 : 14 mots en 9.6 s, son 2, au plus 10
+01-02 11:31:13.775 I/SingerPrompter( 6679): phrase 2 : 12 mots en 7.0 s, son 4, au plus 10
+01-02 11:31:28.500 I/SingerPrompter( 6679): phrase 3 : 16 mots en 14.7 s, son 6, au plus 10
+01-02 11:31:43.862 I/SingerPrompter( 6679): phrase 4 : 24 mots en 15.3 s, son 6, au plus 10
+01-02 11:31:57.939 I/SingerPrompter( 6679): phrase 5 : 11 mots en 14.0 s, son 5, au plus 10
+01-02 11:32:03.185 I/SingerPrompter( 6679): EMBEDDED n°1, 66139 ms, micro à 81, mots à 5202, 5 phrases, son 5, au plus 10, 35 niveaux, arrêtée
+01-02 11:32:11.195 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:32:11.501 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:32:11.502 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:32:19.281 I/SingerPrompter( 6679): phrase 1 : 4 mots en 7.7 s, son 1, au plus 10
+01-02 11:32:22.477 I/SingerPrompter( 6679): phrase 2 : 2 mots en 3.1 s, son 2, au plus 10
+01-02 11:32:51.288 I/SingerPrompter( 6679): phrase 3 : 47 mots en 28.8 s, son 6, au plus 10
+01-02 11:32:58.316 I/SingerPrompter( 6679): phrase 4 : 13 mots en 7.0 s, son 7, au plus 10
+01-02 11:33:13.689 I/SingerPrompter( 6679): phrase 5 : 28 mots en 15.3 s, son 8, au plus 10
+01-02 11:33:17.638 I/SingerPrompter( 6679): EMBEDDED n°1, 66137 ms, micro à 85, mots à 5206, 5 phrases, son 6, au plus 10, 98 niveaux, arrêtée
+01-02 11:33:25.649 I/SingerPrompter( 6679): chanson en en-US, essai n°4
+01-02 11:33:25.957 I/SingerPrompter( 6679): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:33:25.958 I/SingerPrompter( 6679): EMBEDDED en en-US : embarqué
+01-02 11:33:51.594 I/SingerPrompter( 6679): phrase 1 : 48 mots en 25.6 s, son 4, au plus 10
+01-02 11:34:26.798 I/SingerPrompter( 6679): phrase 2 : 52 mots en 35.2 s, son 6, au plus 10
+01-02 11:34:29.984 I/SingerPrompter( 6679): phrase 3 : 3 mots en 3.1 s, son -2, au plus -2
+01-02 11:34:33.231 I/SingerPrompter( 6679): EMBEDDED n°1, 67273 ms, micro à 1299, mots à 5779, 3 phrases, son 5, au plus 10, 35 niveaux, arrêtée

@@ -1,0 +1,33 @@
+voix prêtes : de-DE (25 s), en-US (23 s), es-ES (27 s), fr-FR (26 s), it-IT (28 s), pt-BR (30 s), s00 (60 s), s00m (60 s), s01 (60 s), s01m (60 s), s02 (60 s), s02m (60 s), s03 (60 s), s03m (60 s), s04 (60 s), s04m (60 s)
+description : /usr/local/lib/android/sdk/emulator/lib/emulator_controller.proto
+réglages du son reconnus : samplingRate, channels, format, mode
+simulateur annoncé dans /run/user/1001/avd/running/pid_4520.ini
+port 8554 sans jeton
+simulateur joint : version: "37.3.10.0 (37.3.10-16970787)" uptime: 79913 booted: true vmConfig {   hypervisorType: KVM   numberOfCpuCores: 4   ramSizeBytes: 4294967296 } hardwareConfig {   entry {     key: "avd.api_level"     value: "34"   }   entry {     key: "requires.emulator.version"   }   entry {     key: "firstb
+micro simulé : prêt
+sync en-US 1798888790.637 92.680
+voix en-US : envoyée au micro en 23.0 s
+sync s00 1798888835.315 137.360
+voix s00 : envoyée au micro en 60.3 s
+sync s01 1798888909.519 211.560
+voix s01 : envoi arrêté après 66.1 s
+sync s02 1798888984.408 286.440
+voix s02 : envoyée au micro en 60.3 s
+sync s03 1798889058.872 360.900
+voix s03 : envoyée au micro en 60.3 s
+sync s04 1798889133.228 435.260
+voix s04 : envoi arrêté après 66.0 s
+sync en-US 1798889215.025 517.060
+voix en-US : envoyée au micro en 23.0 s
+sync en-US 1798889274.317 576.350
+voix en-US : envoyée au micro en 23.0 s
+sync s00 1798889308.750 610.780
+voix s00 : envoyée au micro en 60.3 s
+sync s01 1798889383.409 685.450
+voix s01 : envoyée au micro en 60.3 s
+sync s02 1798889457.817 759.850
+voix s02 : envoyée au micro en 60.3 s
+sync s03 1798889532.399 834.430
+voix s03 : envoyée au micro en 60.3 s
+sync s04 1798889607.747 909.770
+voix s04 : envoyée au micro en 60.3 s

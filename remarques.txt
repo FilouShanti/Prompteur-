@@ -1,0 +1,19 @@
+[normal] banc, pack en-US : le service ne dit pas ce qu'il a (erreur 14)
+[normal] banc, pack en-US : téléchargement demandé au service de Google
+[normal] banc, pack en-US : le service ne dit pas ce qu'il a (erreur 14)
+[normal] banc, pack en-US : téléchargement demandé au service de Google
+[normal] banc, pack en-US du service de Google : impossible (erreur 15), aucune question posée
+[normal] banc, réglage 1, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : OFFLINE 2, ONLINE 1, 81 paquets de mots, 40 mots entendus
+[normal] banc, réglage 1, s00 : écoute ouverte 0.0 s après le son, écoutes lancées : OFFLINE 2, ONLINE 1, 188 paquets de mots, 99 mots entendus
+[normal] banc, réglage 1, s01 : écoute ouverte 0.0 s après le son, écoutes lancées : OFFLINE 2, ONLINE 3, 0 paquets de mots, 0 mots entendus
+[normal] banc, réglage 1, s02 : écoute ouverte 0.0 s après le son, écoutes lancées : OFFLINE 2, ONLINE 1, 121 paquets de mots, 49 mots entendus
+[normal] banc, réglage 1, s03 : écoute ouverte 0.0 s après le son, écoutes lancées : OFFLINE 2, ONLINE 1, 112 paquets de mots, 42 mots entendus
+[normal] banc, réglage 1, s04 : écoute ouverte 0.0 s après le son, écoutes lancées : OFFLINE 2, ONLINE 2, 0 paquets de mots, 0 mots entendus
+[normal] banc : Android demande s'il peut télécharger la langue, accepté
+[normal] banc, réglage 4, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 2, OFFLINE 1, ONLINE 1, 84 paquets de mots, 38 mots entendus
+[normal] banc, réglage 4, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 94 paquets de mots, 40 mots entendus
+[normal] banc, réglage 4, s00 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 204 paquets de mots, 103 mots entendus
+[normal] banc, réglage 4, s01 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 176 paquets de mots, 86 mots entendus
+[normal] banc, réglage 4, s02 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 151 paquets de mots, 77 mots entendus
+[normal] banc, réglage 4, s03 : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 199 paquets de mots, 94 mots entendus
+[normal] banc, réglage 4, s04 : écoute ouverte 0.251 s après le son, écoutes lancées : EMBEDDED 1, 209 paquets de mots, 103 mots entendus
