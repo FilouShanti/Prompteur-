@@ -235,7 +235,18 @@ class BancTest {
             // pas de bouton « télécharger » au bout de 8 s : on note ce qu'Android affiche, pour savoir quoi toucher
             if (!accepted && !seen && now() - t0 > 8000) { seen = true; Phone.note("$what : à l'écran, ${screen()}") }
             // toujours aucune question : on redemande, le téléphone simulé n'est peut-être pas encore prêt à la poser
-            if (!accepted && now() - asked > PACK_AGAIN) { asked = now(); look(fetch = true) }
+            if (!accepted && now() - asked > PACK_AGAIN) {
+                asked = now()
+                // Deux demandes sans suite : le service est peut-être resté sur un premier refus (le 2 janvier, onze demandes
+                // de suite sont restées sans question). On le relance à neuf, une fois, avant de redemander.
+                if (embedded && asks.get() == 2) {
+                    inst.runOnMainSync { try { rec.getAndSet(null)?.destroy() } catch (_: Exception) {} }
+                    try { Phone.device.executeShellCommand("am force-stop com.google.android.as") } catch (_: Exception) {}
+                    Phone.note("$what : toujours aucune question, le service de reconnaissance embarquée est relancé à neuf")
+                    Thread.sleep(3000)
+                }
+                look(fetch = true)
+            }
             // la question est acceptée : on regarde de temps en temps si la langue est arrivée, au cas où on ne nous le dirait pas
             if (accepted && now() - looked > 5000) { looked = now(); look(fetch = false) }
             Thread.sleep(500)

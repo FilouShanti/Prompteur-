@@ -167,7 +167,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         const val FINE = 0.60f
         /** En dessous de cette part, on réessaie l'autre façon même si une comparaison a déjà été faite pour cette langue. */
         const val POOR = 0.35f
-        /** Pour prendre la place de la façon qui écoute, l'autre doit avoir retrouvé cette part de mots en plus. */
+        /** Pour être préféré à la reconnaissance embarquée, le service de Google doit avoir retrouvé cette part de mots en plus. */
         const val EDGE = 0.10f
         /** Une façon d'écouter qui ne rend pas un seul mot pendant ce temps alors que son micro est ouvert : on essaie l'autre. */
         const val DEAF = 25_000L
@@ -350,9 +350,10 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
      * Hors essai, elle s'en sert pour choisir entre les deux façons d'écouter sans internet, qui passent par deux
      * services différents du téléphone ([Ear.Way.EMBEDDED], [Ear.Way.OFFLINE]). Tant que celle qui écoute retrouve
      * assez de mots ([FINE]), rien ne bouge. Sinon l'autre est essayée une fois pendant la chanson, sur autant de mots
-     * ([TRY]), et celle qui a le mieux entendu reste : elle est retenue pour cette langue. Une fois cette comparaison
-     * faite, on n'y revient que si la façon retenue entend très mal une chanson ([POOR]). Les deux autres façons
-     * d'écouter ne sont que des recours : par internet, les mots d'une chanson arrivent avec des secondes de retard.
+     * ([TRY]) : la reconnaissance embarquée reste, sauf si le service de Google a nettement mieux entendu ([EDGE]), et
+     * le choix est retenu pour cette langue. Une fois cette comparaison faite, on n'y revient que si la façon retenue
+     * entend très mal une chanson ([POOR]). Les deux autres façons d'écouter ne sont que des recours : par internet,
+     * les mots d'une chanson arrivent avec des secondes de retard, quand ils arrivent.
      */
     fun judge(got: Int, sung: Int) {
         if (!want || sung <= 0) return
@@ -367,8 +368,12 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         val other = rival(me) ?: return
         if (sungBy[me.ordinal] < TRY) return
         if (sungBy[other.ordinal] >= TRY) {
-            // Les deux ont écouté cette chanson : on reste sur celle qui écoute, sauf si l'autre entendait nettement mieux.
-            val keep = if (usable(other) && rate(other) > rate(me) + EDGE) other else me
+            // Les deux ont écouté cette chanson. La reconnaissance embarquée est gardée, sauf si le service de Google a
+            // nettement mieux entendu : sur de vraies chansons chantées, elle rend ses mots sans à-coups (banc du 2 janvier
+            // 2027), et un écart de quelques mots sur une quarantaine ne prouve rien.
+            val first = if (me.ordinal < other.ordinal) me else other
+            val second = if (first == me) other else me
+            val keep = if (!usable(other)) me else if (rate(second) > rate(first) + EDGE) second else first
             ear.remember("best-$lang", keep.name)
             ear.note("comparaison en $lang : $me ${count(me)}, $other ${count(other)}, on garde $keep")
             settled = true; lead = keep; from = null

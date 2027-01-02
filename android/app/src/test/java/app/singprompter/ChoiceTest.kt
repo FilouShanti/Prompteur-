@@ -80,14 +80,26 @@ class ChoiceTest {
         assertEquals(3, ear.opened.size)
     }
 
-    @Test fun `à peu près pareil, on reste sur celle qui écoute plutôt que de changer encore`() {
+    @Test fun `à peu près pareil, la reconnaissance embarquée est gardée`() {
         val ear = FakeEar(); val l = listener(ear)
         l.start("fr-FR"); ear.sings()
         l.counts(ear, 4, 10)      // 16/40
         ear.sings()
-        l.counts(ear, 3, 10)      // 12/40 : un peu moins, mais pas assez pour changer de nouveau
-        assertEquals(OFFLINE, ear.last.way); assertEquals(2, ear.opened.size)
-        assertEquals("OFFLINE", ear.memory["best-fr-FR"])
+        l.counts(ear, 5, 10)      // 20/40 : un peu mieux, mais quatre mots sur quarante ne prouvent rien
+        assertEquals(EMBEDDED, ear.last.way); assertEquals(3, ear.opened.size)
+        assertEquals("EMBEDDED", ear.memory["best-fr-FR"])
+        assertTrue(ear.notes.toString(), ear.notes.contains("comparaison en fr-FR : OFFLINE 20/40, EMBEDDED 16/40, on garde EMBEDDED"))
+
+        // dans l'autre sens : le service de Google était retenu et entend très mal, la reconnaissance embarquée à peine mieux
+        val other = FakeEar(); other.memory["best-fr-FR"] = "OFFLINE"
+        val m = listener(other)
+        m.start("fr-FR"); other.sings()
+        m.counts(other, 3, 10)    // 12/40
+        assertEquals(EMBEDDED, other.last.way)
+        other.sings()
+        m.counts(other, 2, 10)    // 8/40 : un peu moins, mais c'est elle qu'on garde
+        assertEquals(EMBEDDED, other.last.way); assertEquals(2, other.opened.size)
+        assertEquals("EMBEDDED", other.memory["best-fr-FR"])
     }
 
     @Test fun `une fois la comparaison faite, on n'y revient que si la façon retenue entend très mal une chanson`() {
