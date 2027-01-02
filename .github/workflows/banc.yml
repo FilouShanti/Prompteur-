@@ -7,8 +7,9 @@ name: Banc
 # ce journal). Seuls des nombres vont dans la branche « resultats-banc-<nom> », écrasée à chaque passage.
 on:
   push:
+    # pas de filtre sur les fichiers : une branche créée sur un commit déjà envoyé n'apporte aucun fichier changé, et
+    # son passage ne partirait pas
     branches: ['claude/banc**']
-    paths: ['android/**', '.github/workflows/banc.yml']
 permissions:
   contents: write
 concurrency:
