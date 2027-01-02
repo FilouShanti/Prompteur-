@@ -1,0 +1,17 @@
+== chauffe : aucune chanson
+
+== melange : ce que le moteur entend, puis la ligne allumée sans et avec le suivi au rythme (juste / une ligne de retard / perdu / en avance, en % du temps chanté)
+   (son : secondes de son envoyées ; retenu : temps où le simulateur n'a pas pris le son ; attente : temps entre le départ du son et l'ouverture du micro ; retard : d'un mot sur sa fin chantée, médiane, puis dans la première et la seconde moitié ; écoutes : combien ont été lancées, et comment)
+      langue     son retenu attente  mots retrouvés   l appli compte  justes  retard  début    fin  trou trous>5s     sans le rythme        avec le rythme      écoutes
+s00m  English    60s   0.0s    0.0s   109       28%       84% de  43     79%    1.4s   1.4s   1.4s   22s      33s    26%  24%  50%   0%    27%  24%  49%   0%   embarquée 1
+s01m  English    60s   0.0s    0.0s    92       53%       59% de  94     75%    1.4s   1.4s   1.5s    5s       5s    46%  45%   9%   0%    47%  47%   5%   1%   embarquée 1
+s02m  English    60s   0.0s    0.0s    78       14%       75% de   4     61%    1.6s   1.6s   1.5s   21s      45s     3%   3%  94%   0%     3%   3%  94%   0%   embarquée 2
+s03m  English    60s   0.0s    0.1s   100       40%       51% de  79     87%    1.2s   1.2s   1.1s   16s      27s    30%  15%  55%   0%    33%  13%  54%   0%   embarquée 1
+s04m  English    60s   0.0s    0.0s   128       33%       52% de  81     58%    1.4s   1.5s   1.4s   12s      19s    17%  44%  38%   0%    21%  44%  35%   0%   embarquée 1
+s05m  English    60s   0.0s    0.1s   127       17%       24% de 109     73%    1.6s   1.5s   1.7s   15s      36s    18%  18%  64%   0%    18%  19%  64%   0%   embarquée 1
+s06m  English    60s   0.0s    0.0s   105       40%       49% de  71     88%    1.4s   1.4s   1.4s   10s      26s    23%  28%  49%   0%    24%  29%  47%   0%   embarquée 1
+s07m  English    60s   0.0s    0.0s   135       55%       61% de 122     81%    1.4s   1.5s   1.3s   16s      33s    11%  26%  63%   0%    12%  26%  62%   0%   embarquée 1
+s08m  English    60s   0.0s    0.0s   244       34%       36% de 254     64%    1.6s   1.5s   1.6s   12s      18s     2%  13%  84%   1%     5%  14%  78%   3%   embarquée 1
+-- English, tout l orchestre, 9 chansons : mots retrouvés 35 % (l'appli en compte 47 % sur 857 mots), justes parmi les mots rendus 74 %, retard médian 1.4 s, temps dans des trous de plus de 5 s : 243 s
+   sans le rythme : juste 20 %, une ligne de retard 24 %, perdu 56 %, en avance 0 % ; lignes allumées avant la fin de la précédente 0 % (plus de 0,5 s : 0 %) ; retard médian à l'allumage +2.0 s ; reprises 7 dont bonnes 2, en avance 0, en retard 5, ligne trop loin pendant 0 % du passage ; reculs 0.1/min, sauts de 3 lignes ou plus 2.0/min
+   avec le rythme : juste 21 %, une ligne de retard 24 %, perdu 54 %, en avance 1 % ; lignes allumées avant la fin de la précédente 3 % (plus de 0,5 s : 2 %) ; retard médian à l'allumage +1.7 s ; reprises 7 dont bonnes 2, en avance 0, en retard 5, ligne trop loin pendant 0 % du passage ; reculs 0.2/min, sauts de 3 lignes ou plus 2.0/min

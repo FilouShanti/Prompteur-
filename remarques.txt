@@ -1,0 +1,22 @@
+[normal] banc, réglage 3, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 3, 81 paquets de mots, 40 mots entendus
+[normal] banc, réglage 3, en-US : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 3, 87 paquets de mots, 40 mots entendus
+[normal] banc, pack en-US de la reconnaissance embarquée : installées 0, en cours 0, téléchargeables 10 dont en-US, par internet 0
+[normal] banc, pack en-US de la reconnaissance embarquée : téléchargement demandé (demande n°1)
+[normal] banc, pack en-US de la reconnaissance embarquée : à l'écran, 11:50  | Pixel Launcher isn't responding | Close app | Wait ; mCurrentFocus=Window{105281d u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} mCurrentFocus=Window{b4017e5 u0 Application Not Responding: com.googl
+[normal] banc, pack en-US de la reconnaissance embarquée : installées 0, en cours 0, téléchargeables 10 dont en-US, par internet 0
+[normal] banc, pack en-US de la reconnaissance embarquée : téléchargement demandé (demande n°2)
+[normal] banc, pack en-US de la reconnaissance embarquée : toujours aucune question, le service de reconnaissance embarquée est relancé à neuf
+[normal] banc, pack en-US de la reconnaissance embarquée : installées 0, en cours 1, téléchargeables 10 dont en-US, par internet 0
+[normal] banc, pack en-US de la reconnaissance embarquée : téléchargement demandé (demande n°3)
+[normal] banc, pack en-US de la reconnaissance embarquée : installées 1 (en-US), en cours 0, téléchargeables 9, par internet 0
+[normal] banc, pack en-US de la reconnaissance embarquée : installé, aucune question posée, 3 demandes en 121 s
+[normal] banc, réglage 4, en-US : écoute ouverte 1.78 s après le son, écoutes lancées : EMBEDDED 1, 95 paquets de mots, 40 mots entendus
+[normal] banc, réglage 4, s00m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 81 paquets de mots, 39 mots entendus
+[normal] banc, réglage 4, s01m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 131 paquets de mots, 65 mots entendus
+[normal] banc, réglage 4, s02m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 2, 46 paquets de mots, 18 mots entendus
+[normal] banc, réglage 4, s03m : écoute ouverte 0.261 s après le son, écoutes lancées : EMBEDDED 1, 108 paquets de mots, 46 mots entendus
+[normal] banc, réglage 4, s04m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 168 paquets de mots, 72 mots entendus
+[normal] banc, réglage 4, s05m : écoute ouverte 0.262 s après le son, écoutes lancées : EMBEDDED 1, 71 paquets de mots, 30 mots entendus
+[normal] banc, réglage 4, s06m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 102 paquets de mots, 48 mots entendus
+[normal] banc, réglage 4, s07m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 165 paquets de mots, 91 mots entendus
+[normal] banc, réglage 4, s08m : écoute ouverte 0.0 s après le son, écoutes lancées : EMBEDDED 1, 258 paquets de mots, 129 mots entendus

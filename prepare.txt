@@ -1,0 +1,10 @@
+s00 English  Pop       extrait de 60 s à partir de 17 s : 98 mots chantés, 30 lignes de téléphone, voix isolée en 33 s
+s01 English  Pop       extrait de 60 s à partir de 16 s : 90 mots chantés, 25 lignes de téléphone, voix isolée en 32 s
+s02 English  Rock      extrait de 60 s à partir de 20 s : 73 mots chantés, 20 lignes de téléphone, voix isolée en 32 s
+s03 English  Indie     extrait de 60 s à partir de 27 s : 91 mots chantés, 30 lignes de téléphone, voix isolée en 33 s
+s04 English  Reggae    extrait de 60 s à partir de 38 s : 127 mots chantés, 31 lignes de téléphone, voix isolée en 32 s
+s05 English  RNB       extrait de 60 s à partir de 6 s : 120 mots chantés, 33 lignes de téléphone, voix isolée en 32 s
+s06 English  Pop       extrait de 60 s à partir de 7 s : 95 mots chantés, 27 lignes de téléphone, voix isolée en 32 s
+s07 English  RNB       extrait de 60 s à partir de 3 s : 128 mots chantés, 37 lignes de téléphone, voix isolée en 32 s
+s08 English  Hip-Hop   extrait de 60 s à partir de 13 s : 224 mots chantés, 67 lignes de téléphone, voix isolée en 32 s
+9 chansons prêtes
