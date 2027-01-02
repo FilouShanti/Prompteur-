@@ -30,6 +30,8 @@ import androidx.test.uiautomator.UiDevice
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
+import java.util.regex.Pattern
 
 /**
  * Les essais de ce dossier font tourner la vraie appli sur un téléphone (simulé, dans GitHub Actions) et s'en servent
@@ -90,8 +92,16 @@ object Phone {
     /** Le bouton retour du téléphone. */
     fun back() { calm(); device.pressBack() }
 
-    /** Remet l'appli à neuf : bibliothèque vide, réglages et essai gratuit remis à zéro. */
-    fun reset() {
+    /**
+     * Remet l'appli à neuf : bibliothèque vide, réglages et essai gratuit remis à zéro.
+     *
+     * Quand la reconnaissance embarquée du téléphone n'a pas la langue d'une chanson, l'appli demande au téléphone de la
+     * télécharger, et Android pose la question à l'écran, par-dessus l'appli, deux fois au plus par langue. Pour que
+     * cette fenêtre ne vienne pas se poser au hasard sur les photos, les essais font comme si elle avait déjà été posée
+     * deux fois, dans toutes les langues. Avec [ask], l'appli est vraiment neuve et la question sera posée : c'est ce que
+     * regardent l'essai de la langue qui manque (ParcoursTest) et celui de la voix (VoixTest).
+     */
+    fun reset(ask: Boolean = false) {
         calm()
         for (f in listOf("library.json", "library.tmp", "library.broken.json")) File(ctx.filesDir, f).delete()
         // un essai d'avant a pu s'arrêter en pleine écoute : on remet le son que l'appli avait coupé, avant d'effacer ce
@@ -103,6 +113,31 @@ object Phone {
             try { audio.adjustStreamVolume(s, AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
         }
         for (p in listOf("ui", "billing", "ear")) ctx.getSharedPreferences(p, Context.MODE_PRIVATE).edit().clear().commit()
+        if (!ask) ear.edit().apply {
+            for (l in Locale.getAvailableLocales()) if (l.language.isNotEmpty() && l.country.isNotEmpty()) {
+                putString("asked-${l.language}-${l.country}", "${Listener.ASKS}")
+                putString("asked-${l.toLanguageTag()}", "${Listener.ASKS}")
+            }
+        }.commit()
+    }
+
+    /** Combien de fois l'appli a demandé au téléphone de télécharger la langue [lang], d'après ce qu'elle en a retenu. */
+    fun asked(lang: String): Int = ctx.getSharedPreferences("ear", Context.MODE_PRIVATE).getString("asked-$lang", null)?.toIntOrNull() ?: 0
+
+    // Les boutons de la question qu'Android pose avant de télécharger une langue. Le texte entier doit y correspondre :
+    // le titre de la fenêtre, qui contient aussi « Download », n'est donc pas pris pour un bouton.
+    private val DOWNLOAD = By.text(Pattern.compile("(?i)download|t[ée]l[ée]charger"))
+    private val CANCEL = By.text(Pattern.compile("(?i)cancel|annuler|no,? thanks|not now|non,? merci|plus tard"))
+
+    /** Android demande-t-il, par-dessus l'appli, s'il peut télécharger une langue ? */
+    fun asksDownload(): Boolean = try { device.findObject(DOWNLOAD) != null } catch (_: Exception) { false }
+
+    /** Répond à cette question si elle est à l'écran : oui avec [yes], sinon non. Rend le nom du bouton touché, ou nul. */
+    fun answerDownload(yes: Boolean): String? {
+        val b = try { device.findObject(if (yes) DOWNLOAD else CANCEL) } catch (_: Exception) { null } ?: return null
+        // le nom du bouton est lu avant de le toucher : une fois touché, la fenêtre n'existe plus
+        val label = try { b.text } catch (_: Exception) { null } ?: ""
+        return try { b.click(); device.waitForIdle(1500); label } catch (_: Exception) { null }
     }
 
     /** Écrit une bibliothèque telle que l'appli l'enregistre, sans passer par elle. */
@@ -144,10 +179,13 @@ object Phone {
     /** Choisit le mode d'affichage de l'appli avant de la lancer, comme si on l'avait choisi dans le menu la fois d'avant. */
     fun mode(m: Mode) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putString("mode", m.name).commit() }
 
-    /** Choisit un réglage d'écoute de la version d'essai, comme l'appli l'enregistre ; à faire avant de l'ouvrir. */
+    /**
+     * Impose à l'appli une façon d'écouter, pour une mesure (banc de chansons chantées) ; à faire avant de l'ouvrir.
+     * Personne ne peut le faire depuis l'appli : elle choisit seule.
+     */
     fun trial(t: Trial) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putInt("trial", t.number).commit() }
 
-    /** Allume ou éteint le suivi au rythme de la version d'essai (le sixième rond), comme l'appli l'enregistre ; à faire avant de l'ouvrir. */
+    /** Éteint ou rallume le suivi au rythme, allumé d'office, pour une mesure ; à faire avant d'ouvrir l'appli. */
     fun pace(on: Boolean) { ctx.getSharedPreferences("ui", Context.MODE_PRIVATE).edit().putBoolean("pace", on).commit() }
 
     /** Le mode d'affichage demandé par essais.sh pour cette visite (« -e mode BLUE »), s'il y en a un. */

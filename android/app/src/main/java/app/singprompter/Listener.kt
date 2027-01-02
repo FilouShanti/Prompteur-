@@ -163,10 +163,15 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         // Le choix de la façon d'écouter d'après ce qu'elle entend (voir [judge]).
         /** Il faut autant de mots chantés sous une façon d'écouter pour juger de ce qu'elle entend. */
         const val TRY = 40
-        /** Une façon d'écouter qui retrouve au moins cette part des mots chantés entend bien : on ne cherche pas mieux. */
-        const val FINE = 0.60f
+        /**
+         * Une façon d'écouter qui retrouve au moins cette part des mots chantés entend bien : on ne cherche pas mieux.
+         * Sur le banc, la reconnaissance embarquée en retrouve 57 à 79 % selon la chanson (voix seule, en anglais).
+         */
+        const val FINE = 0.45f
         /** En dessous de cette part, on réessaie l'autre façon même si une comparaison a déjà été faite pour cette langue. */
-        const val POOR = 0.35f
+        const val POOR = 0.30f
+        /** L'autre façon d'écouter n'est essayée que tant de fois par langue : chaque essai coûte deux courtes coupures de l'écoute. */
+        const val TRIES = 3
         /** Pour être préféré à la reconnaissance embarquée, le service de Google doit avoir retrouvé cette part de mots en plus. */
         const val EDGE = 0.10f
         /** Une façon d'écouter qui ne rend pas un seul mot pendant ce temps alors que son micro est ouvert : on essaie l'autre. */
@@ -352,8 +357,9 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
      * assez de mots ([FINE]), rien ne bouge. Sinon l'autre est essayée une fois pendant la chanson, sur autant de mots
      * ([TRY]) : la reconnaissance embarquée reste, sauf si le service de Google a nettement mieux entendu ([EDGE]), et
      * le choix est retenu pour cette langue. Une fois cette comparaison faite, on n'y revient que si la façon retenue
-     * entend très mal une chanson ([POOR]). Les deux autres façons d'écouter ne sont que des recours : par internet,
-     * les mots d'une chanson arrivent avec des secondes de retard, quand ils arrivent.
+     * entend très mal une chanson ([POOR]), et [TRIES] fois au plus par langue. Les deux autres façons d'écouter ne
+     * sont que des recours : par internet, les mots d'une chanson arrivent avec des secondes de retard, quand ils
+     * arrivent.
      */
     fun judge(got: Int, sung: Int) {
         if (!want || sung <= 0) return
@@ -381,12 +387,28 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
             return
         }
         val known = best(lang) != null
-        // elle entend bien : on ne cherche pas mieux, et on le retient si on ne savait rien pour cette langue
-        if (rate(me) >= FINE) { if (!known) ear.remember("best-$lang", me.name); settled = true; from = null; return }
-        if ((known && rate(me) >= POOR) || tried || !usable(other)) { settled = true; from = null; return }
+        val leave = when {
+            // l'autre ne peut pas écouter, a déjà eu son essai pendant cette chanson, ou on a assez essayé dans cette langue
+            !usable(other) || tried || tries(lang) >= TRIES -> false
+            // Rien n'est retenu pour cette langue : l'autre est essayée si celle-ci entend mal. Si c'est le service de
+            // Google qui écoute, la reconnaissance embarquée a de toute façon droit à son essai : c'est elle qu'on préfère.
+            !known -> rate(me) < FINE || !embedded(me)
+            // la comparaison a déjà été faite : on n'y revient que si la façon retenue entend très mal cette chanson
+            else -> rate(me) < POOR
+        }
+        if (!leave) {
+            // la reconnaissance embarquée entend bien : on ne cherche pas mieux, et on le retient
+            if (!known && embedded(me) && rate(me) >= FINE) ear.remember("best-$lang", me.name)
+            settled = true; from = null
+            return
+        }
         tried = true; lead = other; from = me
+        ear.remember("tries-$lang", "${tries(lang) + 1}")
         swap("$me ${count(me)}, on essaie $other")
     }
+
+    /** Combien de fois l'autre façon d'écouter a été essayée dans cette langue, depuis l'installation. */
+    private fun tries(l: String) = ear.recall("tries-$l")?.toIntOrNull() ?: 0
 
     /** Passe à la façon d'écouter décidée ([lead]), dès que l'écoute a fini ce qu'elle était en train de faire. */
     private fun swap(why: String) {
@@ -405,13 +427,14 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
      * perdu : la comparaison se fera quand le chant commencera.
      */
     private fun watchDeaf() {
-        if (deaf != null || deafOnce || trial.only != null || total > 0 || partial.isNotEmpty() || best(lang) != null) return
+        if (deaf != null || deafOnce || trial.only != null || total > 0 || partial.isNotEmpty() || best(lang) != null || tries(lang) >= TRIES) return
         val me = way
         val other = rival(me) ?: return
         deaf = ear.later(DEAF) {
             deaf = null
             if (!want || way != me || deafOnce || total > 0 || partial.isNotEmpty() || !usable(other)) return@later
             deafOnce = true; lead = other; from = me
+            ear.remember("tries-$lang", "${tries(lang) + 1}")
             val why = "pas un mot en ${DEAF / 1000} s, on essaie $other"
             // entre deux écoutes, la suivante prendra d'elle-même la façon décidée
             if (open) end(worked = true, engineFault = false, wait = 0, reopen = true, why = why) else ear.note(why)
@@ -446,6 +469,8 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         val back = from
         if (!worked && engineFault && back != null && way == lead && trial.only == null) {
             ear.note("$way ne marche pas, retour à $back")
+            // le service de Google ne peut pas écouter cette langue : la reconnaissance embarquée est la seule, on le retient
+            if (embedded(back) && best(lang) == null) ear.remember("best-$lang", back.name)
             lead = back; from = null; settled = true; faults = 0
         }
         // deux essais d'affilée pour rien : quelle que soit la raison, on repart d'un moteur neuf, comme un pause puis lecture
@@ -602,7 +627,7 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         // La façon d'écouter prise faute de mieux ne doit pas passer devant la reconnaissance embarquée à la prochaine
         // écoute. Hors essai, ce qu'on avait retenu pour cette langue ne vaut plus : la comparaison est à refaire.
         if (t.only == null) {
-            works.remove(l); ear.remember("best-$l", null)
+            works.remove(l); ear.remember("best-$l", null); ear.remember("tries-$l", null)
             if (want && l == lang && t == trial) { lead = null; from = null; tried = false; settled = false; swaps++; unwatch() }
         } else if (current) { kept = null; strayed = null }
     }

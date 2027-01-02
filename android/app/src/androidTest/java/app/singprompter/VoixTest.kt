@@ -9,8 +9,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import androidx.test.uiautomator.By
-import java.util.regex.Pattern
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -31,30 +29,30 @@ class VoixTest {
 
     private val assets get() = InstrumentationRegistry.getInstrumentation().context.assets
 
-    /** Le réglage d'écoute à l'essai demandé par essais.sh (« -e essai 2 »), et les seules langues à dire (« -e langues pt-BR,en-US »). */
-    private val trial get() = Trial.of(InstrumentationRegistry.getArguments().getString("essai")?.toIntOrNull() ?: 0)
-    private val only get() = InstrumentationRegistry.getArguments().getString("langues")?.split(',')?.filter { it.isNotBlank() }
-    /** Ce qui distingue, dans les remarques et les noms des photos, un passage fait avec un réglage à l'essai. */
-    /** Le suivi au rythme, sixième rond de la version d'essai, demandé par essais.sh (« -e rythme 1 »). */
-    private val paced get() = InstrumentationRegistry.getArguments().getString("rythme") == "1"
-    private val tag get() = (if (trial == Trial.AUTO) "" else "-essai${trial.number}") + if (paced) "-rythme" else ""
+    private val args get() = InstrumentationRegistry.getArguments()
+    /**
+     * Pour une mesure, essais.sh peut imposer une façon d'écouter (« -e essai 4 »), éteindre le suivi au rythme
+     * (« -e rythme 0 ») et ne faire dire que certaines langues (« -e langues pt-BR,en-US »). Sans cela, l'appli est
+     * celle qu'on installe : elle choisit seule.
+     */
+    private val trial get() = Trial.of(args.getString("essai")?.toIntOrNull() ?: 0)
+    private val pace: Boolean? get() = when (args.getString("rythme")) { "0" -> false; "1" -> true; else -> null }
+    private val only get() = args.getString("langues")?.split(',')?.filter { it.isNotBlank() }
+    /** Ce qui distingue, dans les remarques et les noms des photos, un passage fait pour une mesure. */
+    private val tag get() = (if (trial == Trial.AUTO) "" else "-essai${trial.number}") + when (pace) { false -> "-sans-rythme"; true -> "-rythme"; null -> "" }
 
     /**
-     * Le réglage n°4 demande au téléphone de télécharger la langue de sa reconnaissance embarquée, et Android pose alors
-     * la question à l'écran. Vrai dès qu'on a touché son bouton « Download ».
+     * Quand la reconnaissance embarquée du téléphone n'a pas la langue de la chanson, l'appli demande au téléphone de la
+     * télécharger, et Android pose alors la question à l'écran. L'essai répond oui, comme le ferait un chanteur : la
+     * langue arrive pendant la chanson et l'appli s'en sert aussitôt. [fetched] : les langues pour lesquelles on a dit oui.
      */
-    private var accepted = false
-    private val download = By.text(Pattern.compile("(?i)download|t[ée]l[ée]charger"))
-    private fun acceptDownload() {
-        if (!trial.fetch || accepted) return
-        if (try { Phone.device.findObject(download) } catch (_: Exception) { null } == null) return
-        Phone.shot("70-voix$tag-question")
-        // le bouton est relu après la photo, et son nom avant de le toucher : une fois touché, la fenêtre n'existe plus
-        val yes = try { Phone.device.findObject(download) } catch (_: Exception) { null } ?: return
-        val label = try { yes.text } catch (_: Exception) { null }
-        try { yes.click() } catch (_: Exception) { return }
-        accepted = true
-        Phone.note("voix$tag : Android demande s'il peut télécharger la langue, « $label » touché")
+    private val fetched = linkedSetOf<String>()
+    private fun acceptDownload(lang: String) {
+        if (!Phone.asksDownload()) return
+        if (fetched.isEmpty()) Phone.shot("70-voix$tag-question")
+        val label = Phone.answerDownload(true) ?: return
+        fetched.add(lang)
+        Phone.note("voix$tag $lang : Android demande s'il peut télécharger la langue, « $label » touché")
     }
 
     @Before fun fresh() { Phone.reset() }
@@ -78,20 +76,21 @@ class VoixTest {
 
     /** Ouvre la chanson, attend que l'appli écoute, fait dire les paroles et regarde jusqu'où l'appli a suivi. */
     private fun sing(lang: String, title: String, text: String, last: Int, again: String = ""): Sung {
-        Phone.reset()
-        Phone.trial(trial)
-        Phone.pace(paced)
+        // l'appli est neuve : si la langue manque à la reconnaissance embarquée, elle la demandera au téléphone
+        Phone.reset(ask = true)
+        if (trial != Trial.AUTO) Phone.trial(trial)
+        pace?.let { Phone.pace(it) }
         Phone.seed(listOf(Phone.song(1, title, text, lang = lang)))
         return ActivityScenario.launch(MainActivity::class.java).use { app ->
             ui.text(title).performClick()
             ui.await("l'écran de chant", label(R.string.edit_lyrics), 30_000)
             // l'écoute met parfois plusieurs secondes à s'ouvrir
             val t0 = System.currentTimeMillis()
-            while (app.read { it.mic } != Listener.State.ON && System.currentTimeMillis() - t0 < 25_000) { ui.waitForIdle(); Thread.sleep(500) }
+            while (app.read { it.mic } != Listener.State.ON && System.currentTimeMillis() - t0 < 25_000) { ui.waitForIdle(); acceptDownload(lang); Thread.sleep(500) }
             val started = app.read { it.mic } == Listener.State.ON
             Phone.note("voix $lang : écoute ${app.read { it.mic }} après ${(System.currentTimeMillis() - t0) / 1000} s")
             // pour une langue que le téléphone n'a pas en mémoire, l'appli essaie d'abord sans internet : on la laisse trouver
-            Thread.sleep(3000)
+            repeat(6) { acceptDownload(lang); Thread.sleep(500) }
             // le téléphone simulé prend la voix un peu moins vite qu'elle n'est dite : on lui laisse de la marge
             val length = length("voix-$lang.ogg") + 25_000
             Log.i("VOIX", "pret $lang")
@@ -100,7 +99,7 @@ class VoixTest {
             val t1 = System.currentTimeMillis()
             while (System.currentTimeMillis() - t1 < length) {
                 ui.waitForIdle()
-                acceptDownload()
+                acceptDownload(lang)
                 val place = app.read { it.place }
                 val now = "vers $place/$last, écoute ${app.read { it.mic }}, entendu « ${app.read { it.heard }.words.takeLast(8).joinToString(" ")} »"
                 if (now != seen) { seen = now; Phone.note("voix$tag$again $lang, ${(System.currentTimeMillis() - t1) / 1000} s : $now") }
@@ -144,20 +143,21 @@ class VoixTest {
             }
         }
         Phone.note("voix$tag, vers atteint par langue : $reached" + if (deaf > 0) " ; reprises parce que le téléphone simulé n'entendait rien : $deaf" else "")
-        // Le téléchargement de la langue a été accepté : on lui laisse le temps d'arriver, puis la voix redit la chanson,
-        // cette fois pour la reconnaissance embarquée si sa langue est là. Le journal de l'écoute dit ce qu'il en est.
-        if (accepted) {
-            Thread.sleep(45_000)
+        // Des langues ont été téléchargées pendant leur chanson : la voix redit l'anglais et le français, cette fois pour
+        // la reconnaissance embarquée dès le premier mot. Le journal de l'écoute dit ce qu'il en est ; noté, pas exigé.
+        val again = listOf("en-US", "fr-FR").filter { it in fetched && it in langs }
+        if (again.isNotEmpty()) {
+            Thread.sleep(20_000)
             val after = linkedMapOf<String, String>()
-            for (lang in langs) {
+            for (lang in again) {
                 val text = assets.open("voix-$lang.txt").bufferedReader().use { it.readText() }.trim()
                 val last = text.lines().count { it.isNotBlank() } - 1
                 after[lang] = "${sing(lang, text.lines().first(), text, last, "-bis").place}/$last"
             }
-            Phone.note("voix$tag, après le téléchargement de la langue, vers atteint : $after")
+            Phone.note("voix$tag, une fois la langue téléchargée, vers atteint : $after")
         }
-        // un réglage à l'essai : ce qu'il donne est noté pour être lu, pas exigé
-        if (trial != Trial.AUTO || paced) { if (problems.isNotEmpty()) Phone.note("voix$tag, à regarder : $problems"); return }
+        // un passage fait pour une mesure : ce qu'il donne est noté pour être lu, pas exigé
+        if (trial != Trial.AUTO || pace != null) { if (problems.isNotEmpty()) Phone.note("voix$tag, à regarder : $problems"); return }
         assertTrue("l'appli n'a pas suivi la voix : $problems", problems.isEmpty())
     }
 

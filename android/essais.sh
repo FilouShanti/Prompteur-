@@ -87,22 +87,6 @@ if [ "${1:-}" = voix ]; then
   # ce que l'appli a demandé au téléphone et ce qu'il a refusé, puis ce que son service de reconnaissance en dit
   adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" > "$out/voix-ecoute.txt"
   adb logcat -d -v time | grep -i -E "recogni|greco|soda|ErrorProcessor|ErrorReporter" | grep -v -E "ESSAI|SingerPrompter|	at " | tail -n 300 > "$out/voix-reconnaissance.txt"
-  # Version d'essai : chaque réglage d'écoute à l'essai est rejoué sur ce téléphone, pour voir qu'il tient debout et
-  # ce qu'il donne (noté dans les remarques, pas exigé). Le n°2 souffle les paroles au service vocal : on le rejoue dans
-  # les deux langues qui disent le mieux si cela change quelque chose, le portugais, que ce téléphone comprend mal, et
-  # l'anglais. Le n°4 demande au téléphone de télécharger la langue, le n°5 écoute à l'ancienne.
-  # Avant Android 13, les n°2 et n°4 ne changent rien : on n'y rejoue que le n°5, en anglais, la seule langue que ce
-  # téléphone-là a en mémoire (à l'ancienne, on reste sans internet).
-  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then rejoue="2:pt-BR,en-US 4:en-US 5:en-US"; else rejoue="5:en-US"; fi
-  for essai in $rejoue; do
-    run "voix-essai${essai%%:*}" -e class "$pkg.VoixTest" -e essai "${essai%%:*}" -e langues "${essai#*:}"
-    adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/voix-ecoute.txt"
-    adb logcat -d -v time | grep -i -E "recogni|greco|soda|ErrorProcessor|ErrorReporter" | grep -v -E "ESSAI|SingerPrompter|	at " | tail -n 300 >> "$out/voix-reconnaissance.txt"
-  done
-  # Le suivi au rythme (le sixième rond de la version d'essai) : rejoué en anglais et en français, avec l'écoute que
-  # l'appli choisit d'elle-même. Le journal de l'écoute dit quelles lignes le rythme a allumées avant le suivi.
-  run voix-rythme -e class "$pkg.VoixTest" -e rythme 1 -e langues "en-US,fr-FR"
-  adb logcat -d -v time -s SingerPrompter:I | grep -v "^-----" >> "$out/voix-ecoute.txt"
   kill "$inj" 2> /dev/null; wait "$inj" 2> /dev/null
   pkill -f "adb logcat -T 1" 2> /dev/null
   echo "---- envoi de la voix au micro"; cat "$out/injecte.txt"
@@ -114,7 +98,7 @@ fi
 
 # d'abord la demande d'accès au micro, sur l'appli tout juste installée ; ensuite tout le reste
 run micro -e class "$pkg.MicroTest"
-run parcours -e notClass "$pkg.MicroTest,$pkg.VoixTest"
+run parcours -e notClass "$pkg.MicroTest,$pkg.VoixTest,$pkg.BancTest"
 
 for v in "$@"; do
   plus=""

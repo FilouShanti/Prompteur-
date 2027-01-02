@@ -9,7 +9,6 @@ import android.os.Build
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
@@ -311,63 +310,83 @@ class ParcoursTest {
         Phone.note("modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois")
     }
 
-    // ---------------------------------------------------------------- la version d'essai
+    // ---------------------------------------------------------------- la langue qui manque au téléphone
 
-    /** Le rond numéroté [n] du menu, et s'il est cerclé. */
-    private fun trial(n: Int) = hasContentDescription("essai $n")
-    private fun chosen(n: Int) = ui.onNode(trial(n)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
+    /** Combien de fois l'appli a demandé au téléphone de télécharger une langue, d'après son journal. */
+    private fun requests() = Journal.text("").lines().count { it.contains("embarqué : téléchargement de ") && it.endsWith(" demandé") }
 
-    @Test fun le_menu_propose_six_ronds_a_l_essai() {
+    /** Attend la question d'Android et y répond non. Dit si elle a été posée. */
+    private fun refuseDownload(shot: String?): Boolean {
+        val t0 = System.currentTimeMillis()
+        while (!Phone.asksDownload() && System.currentTimeMillis() - t0 < 15_000) { ui.waitForIdle(); Thread.sleep(400) }
+        if (!Phone.asksDownload()) return false
+        if (shot != null) ui.shot(shot)
+        val touched = Phone.answerDownload(false)
+        if (touched == null) { Phone.note("langue : aucun bouton pour refuser, retour arrière"); Phone.device.pressBack() }
+        val t1 = System.currentTimeMillis()
+        while (Phone.asksDownload() && System.currentTimeMillis() - t1 < 5000) Thread.sleep(300)
+        if (Phone.asksDownload()) Phone.failed("la question d'Android est toujours à l'écran après le refus")
+        return true
+    }
+
+    /**
+     * Quand la reconnaissance embarquée du téléphone n'a pas la langue de la chanson, l'appli demande au téléphone de la
+     * télécharger : c'est Android qui pose la question, l'appli n'affiche rien. Elle ne le demande qu'une fois par
+     * lancement, deux fois en tout, et continue d'écouter autrement en attendant. Personne n'a rien à régler.
+     */
+    @Test fun android_propose_de_telecharger_la_langue_qui_manque_deux_fois_au_plus() {
+        if (Build.VERSION.SDK_INT < 33) { Phone.note("langue : avant Android 13, le téléphone n'a pas de reconnaissance embarquée, rien à télécharger"); return }
+        Phone.reset(ask = true)
         Phone.seed(listOf(Phone.song(1, TITLE, SONG)))
         var app = open()
-        onLibrary()
-        assertEquals("au premier lancement, aucun essai n'est choisi", Trial.AUTO, app.read { it.trial })
-        ui.button(R.string.display).performClick()
-        for (n in 1..6) { ui.await("le rond de l'essai $n", trial(n)); assertFalse("essai $n : pas cerclé avant qu'on le touche", chosen(n)) }
-        assertFalse("au premier lancement, le suivi au rythme est éteint", app.read { it.paced })
-        ui.shot("63-essais-aucun-choisi")
-
-        // toucher un rond le choisit, le menu reste ouvert ; un autre rond le remplace
-        ui.onNode(trial(2)).performClick(); ui.waitForIdle()
-        assertEquals(Trial.HINTS, app.read { it.trial }); assertTrue("essai 2 cerclé", chosen(2))
-        ui.onNode(trial(3)).performClick(); ui.waitForIdle()
-        assertEquals(Trial.ONLINE, app.read { it.trial }); assertTrue("essai 3 cerclé", chosen(3)); assertFalse("essai 2 plus cerclé", chosen(2))
-        ui.shot("64-essai-3-choisi")
-        // le sixième rond est à part : le suivi au rythme s'ajoute au réglage d'écoute choisi
-        ui.onNode(trial(6)).performClick(); ui.waitForIdle()
-        assertTrue("le suivi au rythme est allumé", app.read { it.paced }); assertTrue("essai 6 cerclé", chosen(6))
-        assertEquals(Trial.ONLINE, app.read { it.trial }); assertTrue("essai 3 toujours cerclé", chosen(3))
-        ui.shot("65-essais-3-et-6-choisis")
-
-        // la chanson s'ouvre avec ce réglage, et le journal le dit
-        ui.text(TITLE).performClick()
-        onPlayScreen()
-        Thread.sleep(3000)
-        ui.button(R.string.back).performClick()
-        onLibrary()
-        ui.button(R.string.display).performTouchInput { longClick() }
-        ui.waitForIdle()
-        val clip = app.read { (it.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.text?.toString() } ?: ""
-        Phone.note("journal de l'essai n°3 :\n$clip")
-        assertTrue("l'en-tête du journal dit l'essai choisi : $clip", clip.lines().first().endsWith(", essai n°3 choisi, suivi au rythme"))
-        assertTrue("le journal dit que la chanson a été suivie au rythme : $clip", clip.lines().any { it.contains("paroles : ") && it.endsWith(", suivi au rythme") })
-        if (app.read { it.listener.available }) assertTrue("le journal dit avec quel essai la chanson a été écoutée : $clip", clip.contains("chanson en en-US, essai n°3"))
-
-        // le choix est gardé d'un lancement à l'autre
-        app.close()
-        app = open()
-        onLibrary()
-        assertEquals("l'essai choisi est gardé d'un lancement à l'autre", Trial.ONLINE, app.read { it.trial })
-        ui.button(R.string.display).performClick()
-        ui.await("le rond de l'essai 3", trial(3)); assertTrue("essai 3 encore cerclé", chosen(3))
-        assertTrue("le suivi au rythme est gardé d'un lancement à l'autre", app.read { it.paced }); assertTrue("essai 6 encore cerclé", chosen(6))
-        // toucher de nouveau le rond choisi rend la main à l'appli
-        ui.onNode(trial(3)).performClick(); ui.waitForIdle()
-        assertEquals(Trial.AUTO, app.read { it.trial }); assertFalse("essai 3 plus cerclé", chosen(3))
-        assertTrue("le sixième rond ne dépend pas des cinq autres", chosen(6))
-        ui.onNode(trial(6)).performClick(); ui.waitForIdle()
-        assertFalse("le suivi au rythme est éteint", app.read { it.paced }); assertFalse("essai 6 plus cerclé", chosen(6))
-        Phone.note("version d'essai : cinq ronds numérotés dans le menu, choix gardé d'un lancement à l'autre, journal renseigné")
+        if (!app.read { it.listener.available }) { Phone.note("langue : ce téléphone ne sait pas écouter, rien à télécharger"); return }
+        var sent = 0
+        var shown = 0
+        for (launch in 1..Listener.ASKS + 2) {
+            if (launch > 1) { app.close(); app = open() }
+            val before = requests()
+            ui.text(TITLE).performClick()
+            onPlayScreen()
+            // la reconnaissance embarquée refuse la langue en moins d'une seconde, et l'appli la demande aussitôt au téléphone
+            val t0 = System.currentTimeMillis()
+            while (requests() == before && System.currentTimeMillis() - t0 < (if (sent >= Listener.ASKS) 8000 else 15_000)) { ui.waitForIdle(); Thread.sleep(300) }
+            // la demande est notée au journal un instant avant d'être comptée
+            ui.waitForIdle(); Thread.sleep(800)
+            val asked = requests() - before
+            if (sent >= Listener.ASKS) {
+                assertEquals("après ${Listener.ASKS} demandes, l'appli ne demande plus rien (lancement $launch)", 0, asked)
+                assertFalse("plus de question d'Android à l'écran", Phone.asksDownload())
+                ui.shot("67-la-langue-n-est-plus-demandee")
+                break
+            }
+            if (asked == 0) {
+                // pas de reconnaissance embarquée, langue déjà là, ou un téléphone qui ne sait pas encore ce qu'il peut télécharger
+                assertEquals("rien n'est parti, rien n'est compté", sent, Phone.asked("en-US"))
+                Phone.note("langue, lancement $launch : aucune demande de téléchargement")
+                if (launch == 1) return
+                continue
+            }
+            assertEquals("une seule demande par lancement", 1, asked)
+            sent++
+            assertEquals("l'appli retient combien de fois elle a demandé", sent, Phone.asked("en-US"))
+            val dialog = refuseDownload(if (shown == 0) "66-android-propose-la-langue" else null)
+            if (dialog) shown++
+            ui.waitForIdle()
+            assertTrue("l'écran de chant est toujours là", ui.has(label(R.string.edit_lyrics)))
+            Phone.note("langue, lancement $launch : demande n°$sent partie, " + (if (dialog) "Android a posé sa question, refusée" else "aucune question à l'écran") +
+                " ; écoute ${app.read { it.mic }}")
+            // la même chanson rouverte pendant ce lancement : pas de nouvelle demande
+            ui.button(R.string.back).performClick()
+            onLibrary()
+            ui.text(TITLE).performClick()
+            onPlayScreen()
+            Thread.sleep(5000); ui.waitForIdle()
+            assertEquals("pas de deuxième demande pendant le même lancement", before + 1, requests())
+            assertFalse("pas de nouvelle question d'Android pendant le même lancement", Phone.asksDownload())
+            ui.button(R.string.back).performClick()
+            onLibrary()
+        }
+        Phone.note("langue : $sent demandes en tout, question vue $shown fois")
     }
 
     @Test fun un_appui_long_sur_le_logo_copie_le_journal_de_l_ecoute_sans_les_paroles() {
@@ -388,6 +407,10 @@ class ParcoursTest {
         Phone.note("journal copié par un appui long sur le logo :\n$clip")
         assertTrue("le journal commence par la version de l'appli et le téléphone : $clip", clip.startsWith("Singer Prompter ") && clip.lines().first().contains("Android ${Build.VERSION.RELEASE}"))
         assertTrue("le journal raconte la chanson ouverte et le vers touché : $clip", clip.contains("paroles : ") && clip.contains("ligne 3 touchée"))
+        // rien n'est réglé à la main : l'appli choisit seule sa façon d'écouter, et suit au rythme du chanteur
+        assertFalse("aucune façon d'écouter n'est imposée : $clip", clip.contains("essai n°"))
+        assertTrue("la chanson est suivie au rythme du chanteur : $clip", clip.lines().any { it.contains("paroles : ") && it.endsWith(", suivi au rythme") })
+        assertEquals(Trial.AUTO, app.read { it.trial }); assertTrue(app.read { it.paced })
         if (app.read { it.listener.available }) assertTrue("le journal dit quels services vocaux a le téléphone : $clip", clip.contains("services vocaux : "))
         // ni les paroles ni leur titre : seuls des comptes et des heures
         val inJournal = Lyrics.words(clip).toSet()

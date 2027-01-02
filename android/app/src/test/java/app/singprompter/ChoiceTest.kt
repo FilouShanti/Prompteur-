@@ -51,6 +51,7 @@ class ChoiceTest {
         l.counts(ear, 3, 10)
         assertEquals(OFFLINE, ear.last.way); assertTrue(ear.opened[0].closed)
         assertTrue(ear.notes.toString(), ear.notes.any { it.startsWith("EMBEDDED n°1") && it.contains("12 mots retrouvés sur 40 chantés") && it.contains("EMBEDDED 12/40, on essaie OFFLINE") })
+        assertEquals("l'essai de l'autre façon est compté", "1", ear.memory["tries-fr-FR"])
         ear.sings("sur la colline bleue")
         assertEquals("les mots d'avant sont gardés", listOf("le", "matin", "se", "leve", "sur", "la", "colline", "bleue"), heard.words)
         l.counts(ear, 7, 10)
@@ -90,14 +91,14 @@ class ChoiceTest {
         assertEquals("EMBEDDED", ear.memory["best-fr-FR"])
         assertTrue(ear.notes.toString(), ear.notes.contains("comparaison en fr-FR : OFFLINE 20/40, EMBEDDED 16/40, on garde EMBEDDED"))
 
-        // dans l'autre sens : le service de Google était retenu et entend très mal, la reconnaissance embarquée à peine mieux
+        // dans l'autre sens : le service de Google était retenu et entend très mal, la reconnaissance embarquée à peine moins
         val other = FakeEar(); other.memory["best-fr-FR"] = "OFFLINE"
         val m = listener(other)
         m.start("fr-FR"); other.sings()
-        m.counts(other, 3, 10)    // 12/40
+        m.counts(other, 2, 10)              // 8/40
         assertEquals(EMBEDDED, other.last.way)
         other.sings()
-        m.counts(other, 2, 10)    // 8/40 : un peu moins, mais c'est elle qu'on garde
+        m.counts(other, 3, 20, times = 2)   // 6/40 : un peu moins, mais c'est elle qu'on garde
         assertEquals(EMBEDDED, other.last.way); assertEquals(2, other.opened.size)
         assertEquals("EMBEDDED", other.memory["best-fr-FR"])
     }
@@ -125,7 +126,7 @@ class ChoiceTest {
         ear.pass(200)
         assertEquals(EMBEDDED, ear.last.way)
         assertTrue(ear.notes.toString(), ear.notes.contains("OFFLINE ne marche pas, retour à EMBEDDED"))
-        assertNull("rien n'a été comparé", ear.memory["best-fr-FR"])
+        assertEquals("la reconnaissance embarquée est la seule à pouvoir écouter cette langue : on le retient", "EMBEDDED", ear.memory["best-fr-FR"])
         ear.sings(); l.counts(ear, 3, 10, times = 8)
         assertEquals("pas d'autre essai pendant cette chanson", EMBEDDED, ear.last.way)
     }
@@ -159,12 +160,13 @@ class ChoiceTest {
         ear.pass(300); ear.last.to.alive()
         repeat(60) { ear.pass(1000); ear.last.to.alive() }
         assertEquals(2, ear.opened.size)
-        // le chant commence, mal entendu : la première façon a droit à sa comparaison
+        // le chant commence, bien entendu : la première façon a quand même droit à sa comparaison, c'est elle qu'on préfère
         ear.last.to.words("le matin se lève", false)
-        l.counts(ear, 3, 10)
+        l.counts(ear, 6, 10)
         assertEquals(EMBEDDED, ear.last.way)
         ear.sings(); l.counts(ear, 5, 10)
         assertEquals(EMBEDDED, ear.last.way); assertEquals("EMBEDDED", ear.memory["best-fr-FR"])
+        assertEquals("le silence et la comparaison comptent pour deux essais", "2", ear.memory["tries-fr-FR"])
     }
 
     @Test fun `une façon d'écouter dont on sait qu'elle entend n'est pas prise pour sourde pendant une introduction`() {
@@ -180,14 +182,46 @@ class ChoiceTest {
         l.start("en-US"); ear.pass(100); ear.last.to.error(Listener.LANG_UNAVAILABLE); ear.pass(200)
         assertEquals(OFFLINE, ear.last.way)
         ear.sings(); l.counts(ear, 7, 10)
-        assertEquals("faute de mieux, et elle entend bien", "OFFLINE", ear.memory["best-en-US"])
-        // le téléchargement est fini : la reconnaissance embarquée prend la main
+        assertEquals(1, ear.opened.count { it.way == OFFLINE })
+        assertNull("elle entend bien, mais faute de comparaison rien n'est retenu : la reconnaissance embarquée garde sa chance", ear.memory["best-en-US"])
+        ear.memory["best-en-US"] = "OFFLINE"; ear.memory["tries-en-US"] = "3"   // ce qu'un téléphone aurait retenu d'avant
+        // le téléchargement est fini : la reconnaissance embarquée prend la main, et ce qu'on avait retenu ne vaut plus
         ear.missing[0].then(); ear.pass(10)
-        assertEquals(EMBEDDED, ear.last.way); assertNull(ear.memory["best-en-US"])
+        assertEquals(EMBEDDED, ear.last.way); assertNull(ear.memory["best-en-US"]); assertNull(ear.memory["tries-en-US"])
         // elle entend nettement moins bien que l'autre sur cette chanson : on y revient, et on le retient
         ear.sings(); l.counts(ear, 3, 10)
         assertEquals(OFFLINE, ear.last.way); assertEquals("OFFLINE", ear.memory["best-en-US"])
         assertTrue(ear.notes.toString(), ear.notes.contains("comparaison en en-US : EMBEDDED 12/40, OFFLINE 28/40, on garde OFFLINE"))
+    }
+
+    @Test fun `le service de Google écoute et entend bien, la reconnaissance embarquée a quand même droit à son essai`() {
+        val ear = FakeEar(); val l = listener(ear)
+        l.start("fr-FR")
+        // la reconnaissance embarquée flanche deux fois au départ : le service de Google prend le relais
+        repeat(2) { ear.pass(300); assertEquals(EMBEDDED, ear.last.way); ear.last.to.error(5); ear.pass(500) }
+        assertEquals(OFFLINE, ear.last.way)
+        ear.sings(); l.counts(ear, 8, 10)
+        assertEquals("elle entend bien, mais la reconnaissance embarquée n'a pas été entendue", EMBEDDED, ear.last.way)
+        assertNull(ear.memory["best-fr-FR"])
+        ear.sings(); l.counts(ear, 7, 10)
+        assertEquals(EMBEDDED, ear.last.way); assertEquals("EMBEDDED", ear.memory["best-fr-FR"])
+        assertTrue(ear.notes.toString(), ear.notes.contains("comparaison en fr-FR : EMBEDDED 28/40, OFFLINE 32/40, on garde EMBEDDED"))
+    }
+
+    @Test fun `l'autre façon d'écouter n'est essayée que trois fois par langue`() {
+        val ear = FakeEar(); ear.memory["tries-fr-FR"] = "3"
+        val l = listener(ear)
+        l.start("fr-FR"); ear.sings()
+        l.counts(ear, 3, 10, times = 8)
+        assertEquals(1, ear.opened.size); assertNull(ear.memory["best-fr-FR"])
+        // ni après un long silence
+        l.stop(now = true); l.start("fr-FR"); ear.pass(300); ear.last.to.alive()
+        repeat(60) { ear.pass(1000); ear.last.to.alive() }
+        assertEquals(EMBEDDED, ear.last.way)
+        // une autre langue a ses propres essais
+        l.stop(now = true); l.start("it-IT"); ear.sings()
+        l.counts(ear, 3, 10)
+        assertEquals(OFFLINE, ear.last.way); assertEquals("1", ear.memory["tries-it-IT"])
     }
 
     @Test fun `à l'arrêt, un changement décidé ne se fait pas`() {
