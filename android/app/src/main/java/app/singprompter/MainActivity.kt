@@ -195,10 +195,14 @@ class MainActivity : ComponentActivity() {
     /** Le mode d'affichage choisi dans le menu du logo, et le réglage clair ou sombre du téléphone, que suit le mode automatique. */
     var mode by mutableStateOf(Mode.AUTO)
     private var phoneDark by mutableStateOf(false)
-    /** Version d'essai : le réglage d'écoute choisi dans le menu du logo ([Trial]). AUTO : aucun, l'appli choisit. */
+    /**
+     * Outils d'atelier, à retirer avant le Play Store. Rien à l'écran ne les change : l'appli choisit seule sa façon
+     * d'écouter ([Listener.judge]) et suit toujours au rythme du chanteur ([Pace]). Les essais sur téléphone simulé
+     * peuvent imposer une façon d'écouter ([Trial]) ou éteindre le suivi au rythme, pour comparer, en écrivant les
+     * réglages « trial » et « pace » avant d'ouvrir l'appli.
+     */
     var trial by mutableStateOf(Trial.AUTO)
-    /** Version d'essai : le suivi au rythme du chanteur ([Pace]), sixième rond du menu. Il s'ajoute au réglage d'écoute choisi. */
-    var paced by mutableStateOf(false)
+    var paced by mutableStateOf(true)
     /** Les couleurs du mode en cours. Les écrans les relisent d'eux-mêmes quand le mode change. */
     val look get() = Look.palette(mode, phoneDark)
     private val Bg get() = Color(look.bg)
@@ -215,7 +219,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         mode = Look.mode(getSharedPreferences("ui", MODE_PRIVATE).getString("mode", null))
         trial = Trial.of(getSharedPreferences("ui", MODE_PRIVATE).getInt("trial", 0))
-        paced = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("pace", false)
+        paced = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("pace", true)
         phoneDark = isDark(resources.configuration)
         dress()
         super.onCreate(savedInstanceState)
@@ -246,12 +250,6 @@ class MainActivity : ComponentActivity() {
     }
 
     fun choose(m: Mode) { mode = m; getSharedPreferences("ui", MODE_PRIVATE).edit().putString("mode", m.name).apply() }
-
-    /** Version d'essai : choisit un réglage d'écoute ; le toucher de nouveau rend la main à l'appli. */
-    fun choose(t: Trial) { trial = if (t == trial) Trial.AUTO else t; getSharedPreferences("ui", MODE_PRIVATE).edit().putInt("trial", trial.number).apply() }
-
-    /** Version d'essai : allume ou éteint le suivi au rythme, quel que soit le réglage d'écoute choisi. */
-    fun choosePace() { paced = !paced; getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("pace", paced).apply() }
 
     // l'appli quitte l'écran : le son du téléphone revient tout de suite (voir Listener.stop)
     override fun onStop() { super.onStop(); listener.stop(now = true) }
@@ -335,7 +333,7 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         val version = try { packageManager.getPackageInfo(packageName, 0).let { "${it.versionName} (${it.versionCode})" } } catch (_: Exception) { "?" }
         val head = "Singer Prompter $version, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), téléphone en ${LocaleList.getDefault().toLanguageTags()}" +
-            (if (trial == Trial.AUTO) "" else ", essai n°${trial.number} choisi") + if (paced) ", suivi au rythme" else ""
+            (if (trial == Trial.AUTO) "" else ", essai n°${trial.number} imposé") + if (paced) "" else ", sans le suivi au rythme"
         try { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Singer Prompter", Journal.text(head))) } catch (_: Exception) {}
     }
 
@@ -431,7 +429,7 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.width(1.dp))
                 BasicText("Singer Prompter", style = TextStyle(color = Acc, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson, letterSpacing = 0.3.sp))
             }
-            AnimatedVisibility(menu) { Column { ModeMenu(); TrialMenu() } }
+            AnimatedVisibility(menu) { ModeMenu() }
             Row(Modifier.fillMaxWidth().padding(8.dp, 1.dp, 4.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(CardC).border(1.dp, LineC, RoundedCornerShape(23.dp)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -668,7 +666,7 @@ class MainActivity : ComponentActivity() {
             val lines = remember(song, maxChars) { shown(song, maxChars) }
             // on reprend au vers où l'on en était : retour d'une correction, écran qui change de taille
             val start = remember(lines) { lines.indexOfFirst { it.verse >= place }.let { if (it < 0) lines.lastIndex.coerceAtLeast(0) else it } }
-            // la ligne allumée : ce que le suivi fait des mots entendus, et du rythme du chanteur à l'essai ([Follow])
+            // la ligne allumée : ce que le suivi fait des mots entendus et du rythme du chanteur ([Follow])
             val follow = remember(lines) { Follow(lines.map { it.text }, start, paced) }
             var cur by remember(lines) { mutableIntStateOf(start) }
             // hauteur de chaque ligne dans la page, connue une fois la page mise en place (à refaire si l'écran change de taille)
@@ -679,8 +677,10 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(heard, follow) {
                 follow.heard(heard, SystemClock.elapsedRealtime())?.let { note(it) }
                 cur = follow.line
+                // ce que le téléphone a retrouvé des mots chantés : l'écoute s'en sert pour choisir sa façon d'écouter
+                follow.score().let { (got, sung) -> listener.judge(got, sung) }
             }
-            // au rythme (version d'essai) : entre deux mots reconnus, la ligne allumée avance à la vitesse du chanteur
+            // entre deux mots reconnus, la ligne allumée avance à la vitesse du chanteur
             LaunchedEffect(mic, follow) {
                 if (!paced) return@LaunchedEffect
                 if (mic == Listener.State.OFF) follow.paused()
@@ -832,28 +832,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * Version d'essai, provisoire : sous les modes, des ronds numérotés pour comparer sur un vrai téléphone. Les cinq
-     * premiers sont les réglages d'écoute ([Trial]) : le réglage choisi est cerclé de la couleur du mode ; le toucher de
-     * nouveau rend la main à l'appli, et aucun des cinq n'est alors cerclé. Le sixième est à part : il allume ou éteint
-     * le suivi au rythme du chanteur ([Pace]), qui s'ajoute au réglage d'écoute choisi.
-     */
-    @Composable
-    fun TrialMenu() {
-        @Composable
-        fun Round(n: Int, on: Boolean, onClick: () -> Unit) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(CardC).border(1.5.dp, if (on) Acc else LineC, CircleShape)
-                .clickable(onClick = onClick).semantics { contentDescription = "essai $n"; selected = on }, contentAlignment = Alignment.Center) {
-                BasicText("$n", style = TextStyle(color = if (on) Acc else Mute, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = Atkinson))
-            }
-        }
-        // six ronds tiennent sur le plus étroit des téléphones (320 points)
-        Row(Modifier.padding(start = 20.dp, bottom = 15.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (t in Trial.entries.drop(1)) Round(t.number, t == trial) { choose(t) }
-            Round(Trial.entries.size, paced) { choosePace() }
         }
     }
 

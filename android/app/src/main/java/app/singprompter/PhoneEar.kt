@@ -73,7 +73,10 @@ class PhoneEar(private val ctx: Context) : Ear {
     private fun same(a: String, b: String) = a.substringBefore('-').equals(b.substringBefore('-'), ignoreCase = true)
     private fun List<String>.twin(lang: String) = firstOrNull { it.equals(lang, ignoreCase = true) } ?: firstOrNull { same(it, lang) }
 
-    override fun missing(lang: String, fetch: Boolean, then: () -> Unit) {
+    override fun missing(lang: String, fetch: Boolean, sent: () -> Unit, then: () -> Unit) = support(lang, fetch, sent, then, again = true)
+
+    /** [again] : si le téléphone répond qu'il ne connaît aucune langue, la question lui est reposée une fois. */
+    private fun support(lang: String, fetch: Boolean, sent: () -> Unit, then: () -> Unit, again: Boolean) {
         // une fois par langue ; avec [fetch], à chaque refus : le téléchargement a pu être remis à plus tard ou décliné
         if (Build.VERSION.SDK_INT < 33) return
         if (!checked.add(lang) && !fetch) return
@@ -109,7 +112,14 @@ class PhoneEar(private val ctx: Context) : Ear {
                             done()
                             if (fresh) then()
                         }
-                        fetch && target != null -> fetch(r, lang, target, then)
+                        fetch && target != null -> fetch(r, lang, target, sent, then)
+                        // Un service vocal tout juste réveillé répond parfois qu'il ne connaît aucune langue (vu sur les
+                        // téléphones simulés) : on lui repose la question un peu plus tard, une fois.
+                        fetch && again && here.isEmpty() && soon.isEmpty() && can.isEmpty() -> {
+                            done()
+                            note("embarqué, $lang : le téléphone ne sait pas encore ce qu'il peut télécharger, on lui redemande")
+                            main.postDelayed({ support(lang, fetch, sent, then, again = false) }, SUPPORT_AGAIN)
+                        }
                         else -> done()
                     }
                 }
@@ -117,14 +127,17 @@ class PhoneEar(private val ctx: Context) : Ear {
                     if (answered) return
                     answered = true
                     note("embarqué, $lang : le téléphone ne dit pas ce qu'il a (erreur $error)")
-                    if (fetch) fetch(r, lang, lang, then) else done()
+                    if (fetch) fetch(r, lang, lang, sent, then) else done()
                 }
             })
         } catch (_: Exception) { answered = true; done() }
     }
 
-    /** Demande au téléphone de télécharger [target] pour sa reconnaissance embarquée ; il peut poser la question à l'écran. */
-    private fun fetch(r: SpeechRecognizer, lang: String, target: String, then: () -> Unit) {
+    /**
+     * Demande au téléphone de télécharger [target] pour sa reconnaissance embarquée ; il peut poser la question à
+     * l'écran. [sent] est appelé une fois la demande partie.
+     */
+    private fun fetch(r: SpeechRecognizer, lang: String, target: String, sent: () -> Unit, then: () -> Unit) {
         fun done() { try { r.destroy() } catch (_: Exception) {} }
         // Une demande est déjà partie il y a peu, et le téléphone a peut-être sa question à l'écran : on ne la repose pas
         // à chaque chanson rouverte. Passé ce délai, on redemande : la question a pu être refermée sans réponse.
@@ -136,7 +149,7 @@ class PhoneEar(private val ctx: Context) : Ear {
         try {
             if (Build.VERSION.SDK_INT < 33) done()
             // Android 13 : le téléphone télécharge sans rien nous dire de la suite
-            else if (Build.VERSION.SDK_INT < 34) { r.triggerModelDownload(ask); done() }
+            else if (Build.VERSION.SDK_INT < 34) { r.triggerModelDownload(ask); done(); sent() }
             else {
                 r.triggerModelDownload(ask, ctx.mainExecutor, object : ModelDownloadListener {
                     private var told = -25
@@ -153,6 +166,7 @@ class PhoneEar(private val ctx: Context) : Ear {
                 })
                 // un téléphone qui ne dit jamais la suite : on ne garde pas ce lien ouvert pour toujours
                 main.postDelayed({ done() }, FETCH_WAIT)
+                sent()
             }
         } catch (_: Exception) { done() }
     }
@@ -266,6 +280,13 @@ class PhoneEar(private val ctx: Context) : Ear {
 
     override fun quiet(on: Boolean) = sound.quiet(on)
 
+    // ce que l'écoute retient d'une fois sur l'autre, à côté de ce que Sound retient du son coupé
+    private val memory by lazy { ctx.applicationContext.getSharedPreferences("ear", Context.MODE_PRIVATE) }
+    override fun recall(key: String): String? = try { memory.getString(key, null) } catch (_: Exception) { null }
+    override fun remember(key: String, value: String?) {
+        try { memory.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply() } catch (_: Exception) {}
+    }
+
     private companion object {
         /** Dans le journal du téléphone : la façon d'écouter, la langue et les refus du service. Jamais ce qui est chanté. */
         const val TAG = "SingerPrompter"
@@ -273,6 +294,8 @@ class PhoneEar(private val ctx: Context) : Ear {
         const val LONG_LISTEN = 5 * 60 * 1000
         /** Le temps laissé au téléphone pour dire quelles langues sa reconnaissance embarquée a en mémoire. */
         const val SUPPORT_WAIT = 20_000L
+        /** Délai avant de reposer cette question à un téléphone qui a répondu ne connaître aucune langue. */
+        const val SUPPORT_AGAIN = 4_000L
         /** Le temps pendant lequel on ne redemande pas le téléchargement d'une langue. */
         const val ASK_AGAIN = 2 * 60_000L
         /** Le plus long temps qu'on attend la fin d'un téléchargement avant de lâcher le lien avec le téléphone. */

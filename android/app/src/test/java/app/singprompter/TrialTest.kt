@@ -122,18 +122,55 @@ class TrialTest {
         assertEquals(ONLINE, ear.last.way)
     }
 
-    @Test fun `langue absente de la reconnaissance embarquée, seul son essai demande le téléchargement`() {
+    @Test fun `langue absente de la reconnaissance embarquée, son téléchargement est demandé et on écoute autrement en attendant`() {
         for (t in listOf(Trial.AUTO, Trial.EMBEDDED)) {
             val ear = FakeEar(); val l = listener(ear)
             l.start("en-US", t, lines)
             assertEquals(EMBEDDED, ear.last.way)
             ear.pass(100); ear.last.to.error(Listener.LANG_UNAVAILABLE)
             assertEquals(1, ear.missing.size); assertEquals("en-US", ear.missing[0].lang)
-            assertEquals("essai n°${t.number}", t == Trial.EMBEDDED, ear.missing[0].fetch)
+            assertTrue("essai n°${t.number}", ear.missing[0].fetch)
             // en attendant, on écoute autrement
             ear.pass(200)
             assertEquals(OFFLINE, ear.last.way)
         }
+        // un essai qui impose une autre façon d'écouter ne demande rien
+        val ear = FakeEar(embedded = true, standard = false); val l = listener(ear)
+        l.start("en-US", Trial.OFFLINE, lines)
+        ear.pass(100); ear.last.to.error(Listener.LANG_UNAVAILABLE)
+        assertFalse(ear.missing.single().fetch)
+    }
+
+    @Test fun `hors essai, le téléchargement d'une langue est demandé une fois par lancement de l'appli, deux fois en tout`() {
+        val ear = FakeEar()
+        // un lancement de l'appli : une écoute neuve, sur le même téléphone, et deux chansons dans cette langue
+        fun launch(): Int {
+            val before = ear.missing.size
+            val l = listener(ear)
+            repeat(2) {
+                l.start("en-US", Trial.AUTO, lines); ear.pass(100)
+                if (ear.last.way == EMBEDDED) ear.last.to.error(Listener.LANG_UNAVAILABLE)
+                ear.pass(300); l.stop(now = true)
+            }
+            return ear.missing.drop(before).count { it.fetch }
+        }
+        assertEquals(1, launch()); assertEquals("1", ear.memory["asked-en-US"])
+        assertEquals(1, launch()); assertEquals("2", ear.memory["asked-en-US"])
+        assertEquals("le téléphone a déjà posé la question deux fois : on ne la repose plus", 0, launch())
+        // un téléphone qui ne sait pas encore ce qu'il peut télécharger n'a rien demandé : ça ne compte pas
+        val slow = FakeEar(); slow.sends = false
+        val first = listener(slow); first.start("en-US", Trial.AUTO, lines); slow.pass(100); slow.last.to.error(Listener.LANG_UNAVAILABLE)
+        assertTrue(slow.missing.single().fetch); assertNull(slow.memory["asked-en-US"])
+        first.stop(now = true)
+        slow.sends = true
+        repeat(2) { n ->
+            val l = listener(slow); l.start("en-US", Trial.AUTO, lines); slow.pass(100); slow.last.to.error(Listener.LANG_UNAVAILABLE)
+            assertTrue(slow.missing.last().fetch); assertEquals("${n + 1}", slow.memory["asked-en-US"])
+            l.stop(now = true)
+        }
+        // une autre langue a droit à sa propre demande
+        val l = listener(ear); l.start("it-IT", Trial.AUTO, lines); ear.pass(100); ear.last.to.error(Listener.LANG_UNAVAILABLE)
+        assertTrue(ear.missing.last().lang == "it-IT" && ear.missing.last().fetch)
     }
 
     @Test fun `la langue arrive pendant la chanson, son essai reprend aussitôt la reconnaissance embarquée`() {

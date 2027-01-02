@@ -2,8 +2,8 @@ package app.singprompter
 
 /**
  * La ligne allumée pendant qu'on chante : ce que l'écran de chant fait des mots entendus. Elle vient des mots reconnus
- * ([Tracker]). Au rythme (version d'essai, le sixième rond du menu), elle avance aussi à la vitesse du chanteur entre
- * deux mots reconnus ([Pace]).
+ * ([Tracker]). Au rythme ([paced], ce que fait l'appli), elle avance aussi à la vitesse du chanteur entre deux mots
+ * reconnus ([Pace]) ; sans lui, elle ne suit que les mots : les essais s'en servent pour comparer.
  *
  * Kotlin pur : l'écran donne les mots entendus et l'heure, puis allume [line]. Les fonctions qui peuvent
  * changer la ligne allumée renvoient ce qu'il y a à noter au journal, ou null ; jamais les paroles ni les mots entendus.

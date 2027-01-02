@@ -48,7 +48,13 @@ internal class FakeEar(val embedded: Boolean = true, val standard: Boolean = tru
     /** Les langues que l'écoute a signalées comme manquantes à la reconnaissance embarquée, et de quoi lui dire qu'elles sont arrivées. */
     class Missing(val lang: String, val fetch: Boolean, val then: () -> Unit)
     val missing = mutableListOf<Missing>()
-    override fun missing(lang: String, fetch: Boolean, then: () -> Unit) { missing.add(Missing(lang, fetch, then)) }
+    /** Le téléphone sait quelles langues il peut télécharger : la demande part, et il le dit. Faux : il ne le sait pas encore. */
+    var sends = true
+    override fun missing(lang: String, fetch: Boolean, sent: () -> Unit, then: () -> Unit) { missing.add(Missing(lang, fetch, then)); if (fetch && sends) sent() }
+    /** Ce que le téléphone garde d'un lancement de l'appli à l'autre. */
+    val memory = HashMap<String, String>()
+    override fun recall(key: String) = memory[key]
+    override fun remember(key: String, value: String?) { if (value == null) memory.remove(key) else memory[key] = value }
     override fun quiet(on: Boolean): Boolean {
         val fresh = on && !muted && !alreadyQuiet
         if (!alreadyQuiet) muted = on
@@ -194,6 +200,8 @@ class ListenerTest {
     @Test fun `passage sans paroles, l'écoute est relancée sans délai et le micro reste prêt`() {
         val ear = FakeEar(); val l = listener(ear)
         l.start("fr-FR"); ear.pass(200); ear.last.to.alive()
+        // on a déjà chanté : ce long silence est un passage sans paroles, pas une façon d'écouter qui n'entend rien
+        ear.last.to.words("le matin se lève", false)
         repeat(10) {
             ear.pass(5000); ear.last.to.error(Listener.NO_MATCH)
             ear.pass(119); assertEquals(it + 1, ear.last.listens)
@@ -438,7 +446,7 @@ class ListenerTest {
 
     @Test fun `fin de phrase sans résultat, ou long silence du moteur, l'écoute repart`() {
         val ear = FakeEar(); val l = listener(ear)
-        l.start("fr-FR"); ear.last.to.alive(); ear.pass(3000)
+        l.start("fr-FR"); ear.last.to.alive(); ear.last.to.words("le matin se lève", false); ear.pass(3000)
         ear.last.to.endOfSpeech()
         ear.pass(4999); assertEquals(1, ear.opened.size)
         ear.pass(1); assertEquals(2, ear.opened.size)
