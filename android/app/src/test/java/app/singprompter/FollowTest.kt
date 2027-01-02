@@ -28,7 +28,7 @@ class FollowTest {
         /** La ligne allumée au milieu de chaque ligne chantée. */
         val mid = HashMap<Int, Int>()
 
-        init { f.tick(now, true) }
+        init { f.tick(now) }
 
         private fun seen(note: String?) {
             note?.let { notes.add(it) }
@@ -44,12 +44,12 @@ class FollowTest {
         /** On chante, le téléphone entend de travers : un mot qui n'est pas dans les paroles toutes les [per] millisecondes. */
         fun mumble(ms: Long, per: Long = 500) { repeat((ms / per).toInt()) { hear("zz${total}"); pass(per) } }
 
-        /** Le temps passe. [voice] : on entend chanter, ou jouer. */
-        fun pass(ms: Long, voice: Boolean = true) {
+        /** Le temps passe : on chante, on joue ou on se tait, l'appli ne sait pas lequel. */
+        fun pass(ms: Long) {
             repeat((ms / 100).toInt()) {
                 now += 100
                 while (due.isNotEmpty() && due.first().first <= now) hear(due.removeFirst().second)
-                seen(f.tick(now, voice))
+                seen(f.tick(now))
                 while (samples.isNotEmpty() && samples.first().first <= now) mid[samples.removeFirst().second] = f.line
             }
         }
@@ -88,7 +88,7 @@ class FollowTest {
             var now = 0L
             for ((k, word) in w.flatten().withIndex()) {
                 now += 500
-                assertNull("hors essai, le temps qui passe n'allume rien", f.tick(now, true))
+                assertNull("hors essai, le temps qui passe n'allume rien", f.tick(now))
                 // le téléphone avale un mot sur quatre, en entend un de travers une fois sur sept
                 val x = r.nextInt(100)
                 if (x < 25) continue
@@ -198,7 +198,7 @@ class FollowTest {
         for (per in listOf(300L, 500L)) {
             val s = Stage(Follow(BALLADE, 0, paced = true))
             s.sing(0..5, per = per)
-            // la guitare joue seule pendant douze secondes : pour l'appli c'est encore du son, mais plus aucun mot n'arrive
+            // la guitare joue seule pendant douze secondes : plus aucun mot n'arrive
             s.pass(2000)
             s.again()   // le téléphone clôt sa phrase en redisant les mêmes mots : ce n'est pas du chant
             s.pass(10_000)

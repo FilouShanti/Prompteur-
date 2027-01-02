@@ -160,8 +160,6 @@ private const val SAVED_TEXT_MAX = 50_000
 
 /** Suivi au rythme : la ligne allumée est recalculée à cet intervalle, en millisecondes. */
 private const val TICK = 100L
-/** Suivi au rythme : un moteur qui ne dit plus rien du son depuis ce temps n'entend plus rien. */
-private const val QUIET = 1500L
 
 /** Garde un texte en cours de saisie si Android ferme l'appli en arrière-plan. */
 private val TextSaver = Saver<MutableState<String>, String>(save = { it.value.takeIf { t -> t.length <= SAVED_TEXT_MAX } }, restore = { mutableStateOf(it) })
@@ -201,11 +199,6 @@ class MainActivity : ComponentActivity() {
     var trial by mutableStateOf(Trial.AUTO)
     /** Version d'essai : le suivi au rythme du chanteur ([Pace]), sixième rond du menu. Il s'ajoute au réglage d'écoute choisi. */
     var paced by mutableStateOf(false)
-    // Le son que donne le moteur d'écoute, pour le suivi au rythme : chante-t-on en ce moment ? Tant que le moteur n'a
-    // rien dit du son, on le suppose.
-    private var loud = Loud()
-    private var voice = true
-    private var voiceAt = -1L
     /** Les couleurs du mode en cours. Les écrans les relisent d'eux-mêmes quand le mode change. */
     val look get() = Look.palette(mode, phoneDark)
     private val Bg get() = Color(look.bg)
@@ -227,7 +220,7 @@ class MainActivity : ComponentActivity() {
         dress()
         super.onCreate(savedInstanceState)
         store = Store(this)
-        listener = Listener(PhoneEar(this), { heard = it }, { mic = it }, { voice = loud.add(it); voiceAt = SystemClock.elapsedRealtime() })
+        listener = Listener(PhoneEar(this), { heard = it }, { mic = it })
         billing = Billing(this).also { it.connect() }
         if (savedInstanceState != null) restore(savedInstanceState) else handleShare(intent)
         setContent { App() }
@@ -260,9 +253,6 @@ class MainActivity : ComponentActivity() {
     /** Version d'essai : allume ou éteint le suivi au rythme, quel que soit le réglage d'écoute choisi. */
     fun choosePace() { paced = !paced; getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("pace", paced).apply() }
 
-    /** Entend-on chanter en ce moment ? Un moteur qui ne dit plus rien du son depuis un moment n'entend rien. */
-    private fun singing(now: Long) = voiceAt < 0 || (voice && now - voiceAt < QUIET)
-
     // l'appli quitte l'écran : le son du téléphone revient tout de suite (voir Listener.stop)
     override fun onStop() { super.onStop(); listener.stop(now = true) }
 
@@ -291,7 +281,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun listen() { current?.let { loud = Loud(); voice = true; voiceAt = -1L; listener.start(it.lang, trial, it.sections.flatten()) } }
+    private fun listen() { current?.let { listener.start(it.lang, trial, it.sections.flatten()) } }
 
     /** La langue d'écoute des chansons enregistrées par une version d'avant le détecteur de langue : on la revérifie une fois. */
     private suspend fun recheckLanguages() {
@@ -696,8 +686,7 @@ class MainActivity : ComponentActivity() {
                 if (mic == Listener.State.OFF) follow.paused()
                 while (mic == Listener.State.ON) {
                     delay(TICK)
-                    val now = SystemClock.elapsedRealtime()
-                    follow.tick(now, singing(now))?.let { note(it) }
+                    follow.tick(SystemClock.elapsedRealtime())?.let { note(it) }
                     cur = follow.line
                 }
             }

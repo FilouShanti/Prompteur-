@@ -5,7 +5,7 @@ package app.singprompter
  * ([Tracker]). Au rythme (version d'essai, le sixième rond du menu), elle avance aussi à la vitesse du chanteur entre
  * deux mots reconnus ([Pace]).
  *
- * Kotlin pur : l'écran donne les mots entendus, l'heure et le son, puis allume [line]. Les fonctions qui peuvent
+ * Kotlin pur : l'écran donne les mots entendus et l'heure, puis allume [line]. Les fonctions qui peuvent
  * changer la ligne allumée renvoient ce qu'il y a à noter au journal, ou null ; jamais les paroles ni les mots entendus.
  */
 class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = false) {
@@ -61,10 +61,10 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
         return if (l != null && lit == l) "ligne ${lit + 1} $words, ${rhythm()}" else byPace()
     }
 
-    /** Au rythme : le temps passe ; [voice] dit si l'on entend chanter. La ligne allumée n'y fait qu'avancer. */
-    fun tick(now: Long, voice: Boolean): String? {
+    /** Au rythme : le temps passe pendant que l'appli écoute. La ligne allumée n'y fait qu'avancer. */
+    fun tick(now: Long): String? {
         if (!paced) return null
-        pace.tick(now, voice, fresh = wordAt >= 0 && now - wordAt <= ALONE)
+        pace.tick(now, fresh = wordAt >= 0 && now - wordAt <= ALONE)
         val lit = pace.line(base)
         if (lit <= line) return null
         line = lit; held = false
@@ -92,10 +92,9 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
 
     private companion object {
         /**
-         * Après un mot arrivé du téléphone, le rythme fait avancer seul pendant ce temps, pas plus. Un instrument joué
-         * près du téléphone sonne comme du chant : sans cette limite, pendant un passage sans paroles, la ligne allumée
-         * partait jusqu'à trois lignes en avant, juste avant que le chant reprenne. Les mesures sur des chansons
-         * chantées sont dans les notes du projet.
+         * Après un mot arrivé du téléphone, le rythme fait avancer seul pendant ce temps, pas plus. Sans cette limite,
+         * pendant un passage sans paroles, la ligne allumée partait jusqu'à trois lignes en avant, juste avant que le
+         * chant reprenne. Les mesures sur des chansons chantées sont dans les notes du projet.
          */
         const val ALONE = 1000L
         /** Plus de ce temps sans un mot : c'était un passage sans paroles, il ne compte pas comme du chant. */

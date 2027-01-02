@@ -33,7 +33,7 @@ class PaceTest {
     private var now = 0L
 
     /** Le chanteur chante pendant [ms] sans qu'un mot soit reconnu. */
-    private fun Pace.sing(ms: Long, voice: Boolean = true) { repeat((ms / 100).toInt()) { now += 100; tick(now, voice) } }
+    private fun Pace.sing(ms: Long, fresh: Boolean = true) { repeat((ms / 100).toInt()) { now += 100; tick(now, fresh) } }
 
     /** Un chanteur à deux mots par seconde, dont un mot est reconnu toutes les deux secondes : on en est au mot 12, ligne 3. */
     private fun steady(): Pace = Pace(lines).apply {
@@ -81,10 +81,20 @@ class PaceTest {
         assertEquals("la ligne du suivi n'est jamais reculée", 8, p.line(8))
     }
 
-    @Test fun `un silence ne fait pas avancer`() {
+    @Test fun `sans mot arrivé du téléphone le temps attend, puis compte si le mot suivant ne tarde pas`() {
         val p = steady()
-        p.sing(8000, voice = false)
-        assertEquals(12, p.expected())
+        p.sing(2000, fresh = false)
+        assertEquals("la ligne allumée attend", 3, p.line(3))
+        assertEquals("mais le suivi cherche jusqu'où le chanteur a pu aller", 16, p.expected())
+        p.word(late = false)
+        assertEquals("ces deux secondes étaient du chant", 4, p.line(3))
+    }
+
+    @Test fun `un mot qui tarde trop, c'était un passage sans paroles, ce temps ne compte pas`() {
+        val p = steady()
+        p.sing(8000, fresh = false)
+        assertEquals(3, p.line(3))
+        p.word(late = true)
         assertEquals(3, p.line(3))
         p.sing(2000)
         assertEquals("le chant reprend, la ligne aussi", 4, p.line(3))
@@ -135,7 +145,7 @@ class PaceTest {
 
     @Test fun `le temps où l'appli dormait ne compte pas`() {
         val p = steady()
-        now += 60_000; p.tick(now, true)
+        now += 60_000; p.tick(now)
         assertEquals("une seconde au plus", 14, p.expected())
     }
 
@@ -148,25 +158,6 @@ class PaceTest {
         assertEquals(9, p.line(9))
         assertEquals(9, p.line(8))
         assertEquals("des paroles vides", 0, Pace(emptyList()).line(0))
-    }
-
-    @Test fun `le silence et le chant, sur l'échelle de Google`() {
-        val l = Loud()
-        assertTrue("tant qu'on n'a rien pour comparer, on suppose qu'on chante", l.add(-2f))
-        assertTrue(l.add(-1.5f))
-        assertTrue(l.add(8f))
-        assertFalse("le silence", l.add(-2f))
-        assertFalse("un souffle", l.add(0.5f))
-        assertTrue(l.add(3f))
-        assertTrue(l.add(10f))
-        assertFalse(l.add(-2f))
-    }
-
-    @Test fun `et sur une autre échelle`() {
-        val l = Loud()
-        l.add(-70f); l.add(-20f)
-        assertFalse(l.add(-65f))
-        assertTrue(l.add(-40f))
     }
 }
 
@@ -243,21 +234,5 @@ class PacedTrackerTest {
         assertEquals(2, t.track(heard, 0, heard.size))
         // le téléphone retire les trois derniers mots : ce n'est pas une nouvelle écoute, on ne recule pas d'une ligne finie
         assertEquals(2, t.track(heard.dropLast(3), 0, heard.size - 3))
-    }
-}
-
-/** Le niveau du son, que l'écoute passe à l'écran de chant pour le suivi au rythme. */
-class LevelTest {
-    @Test fun `le niveau du son arrive tant que l'appli écoute, plus après`() {
-        val ear = FakeEar()
-        val levels = ArrayList<Float>()
-        val l = Listener(ear, {}, {}, { levels.add(it) })
-        l.start("fr-FR")
-        val engine = ear.last.to
-        engine.level(4f); engine.level(-2f)
-        assertEquals(listOf(4f, -2f), levels)
-        l.stop()
-        engine.level(9f)
-        assertEquals("un moteur arrêté n'a plus rien à dire", 2, levels.size)
     }
 }

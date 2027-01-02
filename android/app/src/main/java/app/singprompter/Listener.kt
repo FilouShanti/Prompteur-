@@ -120,11 +120,8 @@ data class Heard(val words: List<String> = emptyList(), val tail: Int = 0, val t
  *
  * L'appli ne fait aucun bruit : le son du téléphone est coupé tant qu'elle écoute, quoi qu'il joue. Il l'est un
  * instant avant la première écoute, et le reste un instant après la dernière, le temps que le service vocal se taise.
- *
- * [onLevel] reçoit le niveau du son que donne le moteur pendant qu'il écoute : le suivi au rythme ([Pace]) s'en sert
- * pour savoir si l'on chante.
  */
-class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, private val onState: (State) -> Unit, private val onLevel: (Float) -> Unit = {}) {
+class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, private val onState: (State) -> Unit) {
     /** OFF : à l'arrêt. STARTING : le micro se prépare, ou n'arrive pas à écouter. ON : il écoute vraiment. */
     enum class State { OFF, STARTING, ON }
 
@@ -343,7 +340,6 @@ class Listener(private val ear: Ear, private val onWords: (Heard) -> Unit, priva
         override fun level(db: Float) {
             if (!mine) return
             sound.add(db); phraseSound.add(db)
-            onLevel(db)
             alive()
         }
 
