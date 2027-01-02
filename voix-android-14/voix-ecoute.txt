@@ -1,0 +1,233 @@
+01-02 11:51:15.508 I/SingerPrompter( 5291): chanson en de-DE
+01-02 11:51:15.691 I/SingerPrompter( 5291): paroles : 15 lignes, 46 mots, on part de la 1, suivi au rythme
+01-02 11:51:15.988 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:51:16.007 I/SingerPrompter( 5291): EMBEDDED en de-DE : embarqué
+01-02 11:51:16.177 I/SingerPrompter( 5291): EMBEDDED n°1, 171 ms, micro à 168, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:51:16.299 I/SingerPrompter( 5291): OFFLINE en de-DE : com.google.android.tts
+01-02 11:51:16.393 I/SingerPrompter( 5291): embarqué, de-DE : téléchargeable ; installées : aucune ; téléchargeables : 10 ; par internet : 0
+01-02 11:51:16.393 I/SingerPrompter( 5291): embarqué : téléchargement de de-DE demandé
+01-02 11:51:16.917 I/SingerPrompter( 5291): OFFLINE n°2, 619 ms, micro à 208, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:51:17.168 I/SingerPrompter( 5291): ONLINE en de-DE : com.google.android.tts
+01-02 11:51:22.003 I/SingerPrompter( 5291): embarqué : de-DE, 4 %
+01-02 11:51:27.009 I/SingerPrompter( 5291): embarqué : de-DE, 35 %
+01-02 11:51:28.442 I/SingerPrompter( 5291): ligne 2 après 3 mots, 5 entendus, les 2 derniers incertains, rythme inconnu
+01-02 11:51:29.390 I/SingerPrompter( 5291): ligne 3 après 6 mots, 6 entendus, rythme inconnu
+01-02 11:51:31.291 I/SingerPrompter( 5291): ligne 4 après 10 mots, 12 entendus, les 2 derniers incertains, 3.3 mots/s
+01-02 11:51:32.033 I/SingerPrompter( 5291): embarqué : de-DE, 66 %
+01-02 11:51:32.712 I/SingerPrompter( 5291): ligne 5 après 12 mots, 14 entendus, les 1 derniers incertains, 3.3 mots/s
+01-02 11:51:33.598 I/SingerPrompter( 5291): ligne 6 au rythme, la 5 est sûre
+01-02 11:51:35.268 I/SingerPrompter( 5291): ligne 7 après 18 mots, 19 entendus, les 1 derniers incertains, 2.2 mots/s
+01-02 11:51:36.044 I/SingerPrompter( 5291): embarqué : de-DE, 93 %
+01-02 11:51:37.079 I/SingerPrompter( 5291): ligne 8 après 22 mots, 24 entendus, les 1 derniers incertains, 2.2 mots/s
+01-02 11:51:37.957 I/SingerPrompter( 5291): ligne 9 après 24 mots, 24 entendus, 2.0 mots/s
+01-02 11:51:38.123 I/SingerPrompter( 5291): phrase 1 : 24 mots en 20.9 s, son 4, au plus 10
+01-02 11:51:40.429 I/SingerPrompter( 5291): ligne 10 après 27 mots, 30 entendus, les 2 derniers incertains, 2.2 mots/s
+01-02 11:51:41.337 I/SingerPrompter( 5291): ligne 11 après 30 mots, 30 entendus, 2.2 mots/s
+01-02 11:51:42.401 I/SingerPrompter( 5291): embarqué : de-DE installée
+01-02 11:51:42.401 I/SingerPrompter( 5291): ONLINE n°3, 25233 ms, micro à 65, mots à 9992, 1 phrases, son 4, au plus 10, 258 niveaux, 23 mots retrouvés sur 24 chantés, langue arrivée, moteur neuf
+01-02 11:51:42.402 I/SingerPrompter( 5291): EMBEDDED en de-DE : embarqué
+01-02 11:51:46.627 I/SingerPrompter( 5291): ligne 14 après 41 mots, 39 entendus, 2.2 mots/s
+01-02 11:51:49.477 I/SingerPrompter( 5291): ligne 15 après 44 mots, 42 entendus, 2.2 mots/s
+01-02 11:51:50.160 I/SingerPrompter( 5291): phrase 1 : 11 mots en 7.7 s, son 4, au plus 10
+01-02 11:51:52.609 I/SingerPrompter( 5291): embarqué : téléchargement de de-DE remis à plus tard par le téléphone
+01-02 11:51:53.824 I/SingerPrompter( 5291): EMBEDDED n°4, 11422 ms, micro à 771, mots à 3847, 1 phrases, son 4, au plus 10, 4 niveaux, 5 mots retrouvés sur 5 chantés, arrêtée
+01-02 11:51:56.046 I/SingerPrompter( 5291): chanson en en-US
+01-02 11:51:56.228 I/SingerPrompter( 5291): paroles : 12 lignes, 42 mots, on part de la 1, suivi au rythme
+01-02 11:51:56.415 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:51:56.416 I/SingerPrompter( 5291): EMBEDDED en en-US : embarqué
+01-02 11:51:56.477 I/SingerPrompter( 5291): EMBEDDED n°1, 62 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:51:56.510 I/SingerPrompter( 5291): embarqué, en-US : téléchargeable ; installées : de-DE ; téléchargeables : 9 ; par internet : 0
+01-02 11:51:56.510 I/SingerPrompter( 5291): embarqué : téléchargement de en-US demandé
+01-02 11:51:56.613 I/SingerPrompter( 5291): OFFLINE en en-US : com.google.android.tts
+01-02 11:51:56.886 I/SingerPrompter( 5291): OFFLINE n°2, 273 ms, micro à 263, sans un mot, erreur 13, moteur neuf
+01-02 11:51:57.142 I/SingerPrompter( 5291): ONLINE en en-US : com.google.android.tts
+01-02 11:51:59.578 I/SingerPrompter( 5291): embarqué : en-US, 14 %
+01-02 11:52:01.584 I/SingerPrompter( 5291): embarqué : en-US, 54 %
+01-02 11:52:03.579 I/SingerPrompter( 5291): embarqué : en-US, 94 %
+01-02 11:52:04.761 I/SingerPrompter( 5291): embarqué : en-US installée
+01-02 11:52:04.761 I/SingerPrompter( 5291): ONLINE n°3, 7619 ms, micro à 402, sans un mot, son 4, au plus 10, 2 niveaux, langue arrivée, moteur neuf
+01-02 11:52:04.762 I/SingerPrompter( 5291): EMBEDDED en en-US : embarqué
+01-02 11:52:07.615 I/SingerPrompter( 5291): ligne 2 après 4 mots, 4 entendus, rythme inconnu
+01-02 11:52:09.177 I/SingerPrompter( 5291): ligne 3 après 8 mots, 8 entendus, rythme inconnu
+01-02 11:52:11.409 I/SingerPrompter( 5291): ligne 4 après 11 mots, 12 entendus, 2.7 mots/s
+01-02 11:52:11.479 I/SingerPrompter( 5291): ligne 5 après 13 mots, 15 entendus, 2.7 mots/s
+01-02 11:52:12.316 I/SingerPrompter( 5291): ligne 6 après 17 mots, 18 entendus, 2.7 mots/s
+01-02 11:52:13.107 I/SingerPrompter( 5291): ligne 7 au rythme, la 6 est sûre
+01-02 11:52:15.342 I/SingerPrompter( 5291): ligne 9 après 25 mots, 25 entendus, 2.7 mots/s
+01-02 11:52:16.577 I/SingerPrompter( 5291): phrase 1 : 25 mots en 11.8 s, son 4, au plus 10
+01-02 11:52:19.012 I/SingerPrompter( 5291): ligne 10 après 29 mots, 29 entendus, 2.5 mots/s
+01-02 11:52:21.275 I/SingerPrompter( 5291): ligne 11 après 33 mots, 33 entendus, 2.5 mots/s
+01-02 11:52:24.242 I/SingerPrompter( 5291): ligne 12 après 37 mots, 37 entendus, 2.3 mots/s
+01-02 11:52:26.175 I/SingerPrompter( 5291): phrase 2 : 17 mots en 9.5 s, son 5, au plus 10
+01-02 11:52:30.612 I/SingerPrompter( 5291): EMBEDDED n°4, 25849 ms, micro à 93, mots à 1564, 2 phrases, son 5, au plus 10, 20 niveaux, 33 mots retrouvés sur 39 chantés, arrêtée
+01-02 11:52:32.840 I/SingerPrompter( 5291): chanson en es-ES
+01-02 11:52:33.110 I/SingerPrompter( 5291): paroles : 15 lignes, 44 mots, on part de la 1, suivi au rythme
+01-02 11:52:33.310 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:33.311 I/SingerPrompter( 5291): EMBEDDED en es-ES : embarqué
+01-02 11:52:33.374 I/SingerPrompter( 5291): EMBEDDED n°1, 62 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:33.398 I/SingerPrompter( 5291): embarqué, es-ES : téléchargeable ; installées : en-US de-DE ; téléchargeables : 8 ; par internet : 0
+01-02 11:52:33.398 I/SingerPrompter( 5291): embarqué : téléchargement de es-ES demandé
+01-02 11:52:33.496 I/SingerPrompter( 5291): OFFLINE en es-ES : com.google.android.tts
+01-02 11:52:33.771 I/SingerPrompter( 5291): OFFLINE n°2, 275 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:34.132 I/SingerPrompter( 5291): ONLINE en es-ES : com.google.android.tts
+01-02 11:52:39.241 I/SingerPrompter( 5291): embarqué : es-ES, 2 %
+01-02 11:52:41.190 I/SingerPrompter( 5291): embarqué : es-ES, 38 %
+01-02 11:52:43.188 I/SingerPrompter( 5291): embarqué : es-ES, 74 %
+01-02 11:52:45.555 I/SingerPrompter( 5291): embarqué : es-ES installée
+01-02 11:52:45.555 I/SingerPrompter( 5291): ONLINE n°3, 11423 ms, micro à 605, mots à 9938, son 6, au plus 10, 37 niveaux, langue arrivée, moteur neuf
+01-02 11:52:45.556 I/SingerPrompter( 5291): EMBEDDED en es-ES : embarqué
+01-02 11:52:45.565 I/SingerPrompter( 5291): embarqué : es-ES, 100 %
+01-02 11:52:45.663 I/SingerPrompter( 5291): ligne 2 après 3 mots, 6 entendus, les 3 derniers incertains, rythme inconnu
+01-02 11:52:48.308 I/SingerPrompter( 5291): ligne 3 après 6 mots, 8 entendus, rythme inconnu
+01-02 11:52:49.094 I/SingerPrompter( 5291): ligne 4 après 9 mots, 10 entendus, rythme inconnu
+01-02 11:52:49.868 I/SingerPrompter( 5291): ligne 5 après 12 mots, 12 entendus, 2.6 mots/s
+01-02 11:52:50.195 I/SingerPrompter( 5291): phrase 1 : 6 mots en 4.6 s, son 4, au plus 10
+01-02 11:52:52.807 I/SingerPrompter( 5291): ligne 7 après 17 mots, 17 entendus, 2.6 mots/s
+01-02 11:52:54.034 I/SingerPrompter( 5291): phrase 2 : 5 mots en 3.8 s, son 4, au plus 10
+01-02 11:52:55.026 I/SingerPrompter( 5291): ligne 8 après 20 mots, 20 entendus, 2.9 mots/s
+01-02 11:52:55.565 I/SingerPrompter( 5291): embarqué : téléchargement de es-ES remis à plus tard par le téléphone
+01-02 11:52:57.233 I/SingerPrompter( 5291): phrase 3 : 7 mots en 3.1 s, son 5, au plus 9
+01-02 11:52:57.255 I/SingerPrompter( 5291): ligne 9 au rythme, la 8 est sûre
+01-02 11:52:59.474 I/SingerPrompter( 5291): ligne 10 après 27 mots, 27 entendus, 2.7 mots/s
+01-02 11:53:00.229 I/SingerPrompter( 5291): ligne 11 après 29 mots, 29 entendus, 2.7 mots/s
+01-02 11:53:01.072 I/SingerPrompter( 5291): phrase 4 : 5 mots en 3.8 s, son 6, au plus 10
+01-02 11:53:03.491 I/SingerPrompter( 5291): ligne 12 après 34 mots, 34 entendus, 2.6 mots/s
+01-02 11:53:03.634 I/SingerPrompter( 5291): phrase 5 : 5 mots en 2.5 s, son 4, au plus 10
+01-02 11:53:05.033 I/SingerPrompter( 5291): ligne 13 après 37 mots, 37 entendus, 2.6 mots/s
+01-02 11:53:05.800 I/SingerPrompter( 5291): ligne 14 après 39 mots, 39 entendus, 2.6 mots/s
+01-02 11:53:06.193 I/SingerPrompter( 5291): phrase 6 : 5 mots en 2.5 s, son 5, au plus 10
+01-02 11:53:07.989 I/SingerPrompter( 5291): ligne 15 après 41 mots, 41 entendus, 2.0 mots/s
+01-02 11:53:09.393 I/SingerPrompter( 5291): phrase 7 : 6 mots en 3.2 s, son 2, au plus 5
+01-02 11:53:12.562 I/SingerPrompter( 5291): EMBEDDED n°4, 27006 ms, micro à 86, mots à 2711, 7 phrases, son 4, au plus 10, 19 niveaux, 40 mots retrouvés sur 41 chantés, arrêtée
+01-02 11:53:14.259 I/SingerPrompter( 5291): chanson en fr-FR
+01-02 11:53:14.413 I/SingerPrompter( 5291): paroles : 16 lignes, 51 mots, on part de la 1, suivi au rythme
+01-02 11:53:14.594 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:53:14.595 I/SingerPrompter( 5291): EMBEDDED en fr-FR : embarqué
+01-02 11:53:14.620 I/SingerPrompter( 5291): EMBEDDED n°1, 25 ms, micro à 24, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:53:14.640 I/SingerPrompter( 5291): embarqué, fr-FR : téléchargeable ; installées : es-ES en-US de-DE ; téléchargeables : 7 ; par internet : 0
+01-02 11:53:14.640 I/SingerPrompter( 5291): embarqué : téléchargement de fr-FR demandé
+01-02 11:53:14.794 I/SingerPrompter( 5291): OFFLINE en fr-FR : com.google.android.tts
+01-02 11:53:14.990 I/SingerPrompter( 5291): OFFLINE n°2, 197 ms, micro à 193, sans un mot, erreur 13, moteur neuf
+01-02 11:53:15.282 I/SingerPrompter( 5291): ONLINE en fr-FR : com.google.android.tts
+01-02 11:53:17.987 I/SingerPrompter( 5291): embarqué : fr-FR, 7 %
+01-02 11:53:20.988 I/SingerPrompter( 5291): embarqué : fr-FR, 33 %
+01-02 11:53:24.001 I/SingerPrompter( 5291): embarqué : fr-FR, 62 %
+01-02 11:53:25.647 I/SingerPrompter( 5291): ligne 2 après 4 mots, 7 entendus, les 3 derniers incertains, rythme inconnu
+01-02 11:53:26.564 I/SingerPrompter( 5291): phrase 1 : 7 mots en 11.2 s, son 4, au plus 10
+01-02 11:53:26.998 I/SingerPrompter( 5291): embarqué : fr-FR, 87 %
+01-02 11:53:27.264 I/SingerPrompter( 5291): ligne 3 après 7 mots, 8 entendus, les 1 derniers incertains, rythme inconnu
+01-02 11:53:28.136 I/SingerPrompter( 5291): ligne 4 après 11 mots, 12 entendus, les 3 derniers incertains, 2.3 mots/s
+01-02 11:53:29.321 I/SingerPrompter( 5291): phrase 2 : 8 mots en 2.7 s, son 4, au plus 10
+01-02 11:53:29.758 I/SingerPrompter( 5291): ligne 5 après 15 mots, 15 entendus, 3.4 mots/s
+01-02 11:53:30.343 I/SingerPrompter( 5291): embarqué : fr-FR installée
+01-02 11:53:30.343 I/SingerPrompter( 5291): ONLINE n°3, 15061 ms, micro à 268, mots à 8863, 2 phrases, son 4, au plus 10, 77 niveaux, 9 mots retrouvés sur 9 chantés, langue arrivée, moteur neuf
+01-02 11:53:30.346 I/SingerPrompter( 5291): EMBEDDED en fr-FR : embarqué
+01-02 11:53:32.286 I/SingerPrompter( 5291): ligne 7 après 21 mots, 20 entendus, 3.4 mots/s
+01-02 11:53:33.014 I/SingerPrompter( 5291): phrase 1 : 2 mots en 2.6 s, son 6, au plus 10
+01-02 11:53:33.777 I/SingerPrompter( 5291): ligne 8 après 24 mots, 23 entendus, 3.4 mots/s
+01-02 11:53:35.574 I/SingerPrompter( 5291): phrase 2 : 7 mots en 2.5 s, son 0, au plus 1
+01-02 11:53:37.924 I/SingerPrompter( 5291): ligne 9 après 29 mots, 29 entendus, 3.9 mots/s
+01-02 11:53:38.691 I/SingerPrompter( 5291): ligne 11 après 35 mots, 33 entendus, 4.0 mots/s
+01-02 11:53:39.415 I/SingerPrompter( 5291): phrase 3 : 6 mots en 3.8 s, son 6, au plus 10
+01-02 11:53:40.426 I/SingerPrompter( 5291): embarqué : téléchargement de fr-FR remis à plus tard par le téléphone
+01-02 11:53:41.274 I/SingerPrompter( 5291): ligne 12 après 38 mots, 37 entendus, 4.0 mots/s
+01-02 11:53:41.976 I/SingerPrompter( 5291): phrase 4 : 5 mots en 2.5 s, son 4, au plus 10
+01-02 11:53:42.046 I/SingerPrompter( 5291): ligne 13 au rythme, la 12 est sûre
+01-02 11:53:43.527 I/SingerPrompter( 5291): ligne 14 après 43 mots, 42 entendus, 3.9 mots/s
+01-02 11:53:44.288 I/SingerPrompter( 5291): ligne 15 après 46 mots, 44 entendus, 3.9 mots/s
+01-02 11:53:45.174 I/SingerPrompter( 5291): phrase 5 : 6 mots en 3.1 s, son 4, au plus 10
+01-02 11:53:46.490 I/SingerPrompter( 5291): ligne 16 après 48 mots, 48 entendus, 3.9 mots/s
+01-02 11:53:47.735 I/SingerPrompter( 5291): phrase 6 : 4 mots en 2.5 s, son -1, au plus -1
+01-02 11:53:50.566 I/SingerPrompter( 5291): EMBEDDED n°4, 20218 ms, micro à 105, mots à 1383, 6 phrases, son 3, au plus 10, 14 niveaux, 24 mots retrouvés sur 27 chantés, arrêtée
+01-02 11:53:52.081 I/SingerPrompter( 5291): chanson en it-IT
+01-02 11:53:52.152 I/SingerPrompter( 5291): paroles : 14 lignes, 43 mots, on part de la 1, suivi au rythme
+01-02 11:53:52.403 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:53:52.403 I/SingerPrompter( 5291): EMBEDDED en it-IT : embarqué
+01-02 11:53:52.468 I/SingerPrompter( 5291): EMBEDDED n°1, 65 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:52.492 I/SingerPrompter( 5291): embarqué, it-IT : téléchargeable ; installées : es-ES fr-FR en-US de-DE ; téléchargeables : 6 ; par internet : 0
+01-02 11:53:52.492 I/SingerPrompter( 5291): embarqué : téléchargement de it-IT demandé
+01-02 11:53:52.590 I/SingerPrompter( 5291): OFFLINE en it-IT : com.google.android.tts
+01-02 11:53:52.657 I/SingerPrompter( 5291): OFFLINE n°2, 68 ms, micro à 45, sans un mot, erreur 13, moteur neuf
+01-02 11:53:52.908 I/SingerPrompter( 5291): ONLINE en it-IT : com.google.android.tts
+01-02 11:53:56.582 I/SingerPrompter( 5291): embarqué : it-IT, 15 %
+01-02 11:53:58.583 I/SingerPrompter( 5291): embarqué : it-IT, 49 %
+01-02 11:54:00.599 I/SingerPrompter( 5291): embarqué : it-IT, 83 %
+01-02 11:54:02.443 I/SingerPrompter( 5291): embarqué : it-IT installée
+01-02 11:54:02.443 I/SingerPrompter( 5291): ONLINE n°3, 9535 ms, micro à 77, mots à 9029, son 4, au plus 10, 23 niveaux, langue arrivée, moteur neuf
+01-02 11:54:02.446 I/SingerPrompter( 5291): EMBEDDED en it-IT : embarqué
+01-02 11:54:05.107 I/SingerPrompter( 5291): ligne 3 après 6 mots, 4 entendus, rythme inconnu
+01-02 11:54:05.421 I/SingerPrompter( 5291): phrase 1 : 2 mots en 2.9 s, son 6, au plus 10
+01-02 11:54:07.961 I/SingerPrompter( 5291): ligne 5 après 12 mots, 10 entendus, rythme inconnu
+01-02 11:54:08.621 I/SingerPrompter( 5291): phrase 2 : 6 mots en 3.2 s, son 4, au plus 10
+01-02 11:54:10.191 I/SingerPrompter( 5291): ligne 6 après 15 mots, 13 entendus, rythme inconnu
+01-02 11:54:10.957 I/SingerPrompter( 5291): ligne 7 après 17 mots, 16 entendus, 2.6 mots/s
+01-02 11:54:11.823 I/SingerPrompter( 5291): phrase 3 : 6 mots en 3.2 s, son 4, au plus 10
+01-02 11:54:12.444 I/SingerPrompter( 5291): embarqué : téléchargement de it-IT remis à plus tard par le téléphone
+01-02 11:54:13.141 I/SingerPrompter( 5291): ligne 8 après 21 mots, 19 entendus, 3.9 mots/s
+01-02 11:54:13.910 I/SingerPrompter( 5291): ligne 9 après 24 mots, 22 entendus, 3.9 mots/s
+01-02 11:54:15.021 I/SingerPrompter( 5291): phrase 4 : 6 mots en 3.1 s, son -2, au plus -2
+01-02 11:54:18.861 I/SingerPrompter( 5291): phrase 5 : 2 mots en 3.8 s, son 7, au plus 10
+01-02 11:54:19.707 I/SingerPrompter( 5291): ligne 10 après 28 mots, 25 entendus, 3.9 mots/s
+01-02 11:54:21.205 I/SingerPrompter( 5291): ligne 11 au rythme, la 10 est sûre
+01-02 11:54:21.207 I/SingerPrompter( 5291): ligne 12 après 33 mots, 29 entendus, 3.9 mots/s
+01-02 11:54:22.061 I/SingerPrompter( 5291): phrase 6 : 5 mots en 3.2 s, son 4, au plus 10
+01-02 11:54:24.123 I/SingerPrompter( 5291): ligne 13 après 37 mots, 33 entendus, 2.9 mots/s
+01-02 11:54:24.623 I/SingerPrompter( 5291): phrase 7 : 4 mots en 2.5 s, son 4, au plus 10
+01-02 11:54:27.057 I/SingerPrompter( 5291): ligne 14 après 40 mots, 37 entendus, 2.0 mots/s
+01-02 11:54:27.821 I/SingerPrompter( 5291): phrase 8 : 7 mots en 3.1 s, son -2, au plus -2
+01-02 11:54:30.418 I/SingerPrompter( 5291): EMBEDDED n°4, 27971 ms, micro à 153, mots à 2340, 8 phrases, son 4, au plus 10, 19 niveaux, 22 mots retrouvés sur 31 chantés, arrêtée
+01-02 11:54:32.058 I/SingerPrompter( 5291): chanson en pt-BR
+01-02 11:54:32.138 I/SingerPrompter( 5291): paroles : 15 lignes, 50 mots, on part de la 1, suivi au rythme
+01-02 11:54:32.376 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:54:32.377 I/SingerPrompter( 5291): EMBEDDED en pt-BR : embarqué
+01-02 11:54:32.403 I/SingerPrompter( 5291): EMBEDDED n°1, 26 ms, micro muet, sans un mot, erreur 12, moteur neuf
+01-02 11:54:32.465 I/SingerPrompter( 5291): embarqué, pt-BR : inconnue ; installées : es-ES it-IT fr-FR en-US de-DE ; téléchargeables : 5 ; par internet : 0
+01-02 11:54:32.525 I/SingerPrompter( 5291): OFFLINE en pt-BR : com.google.android.tts
+01-02 11:54:32.542 I/SingerPrompter( 5291): OFFLINE n°2, 18 ms, micro muet, sans un mot, erreur 12, moteur neuf
+01-02 11:54:32.794 I/SingerPrompter( 5291): ONLINE en pt-BR : com.google.android.tts
+01-02 11:54:43.239 I/SingerPrompter( 5291): ligne 4 après 10 mots, 2 entendus, les 2 derniers incertains, rythme inconnu
+01-02 11:54:44.707 I/SingerPrompter( 5291): ligne 5 après 13 mots, 4 entendus, rythme inconnu
+01-02 11:55:04.994 I/SingerPrompter( 5291): phrase 1 : 1 mots en 32.2 s, son 7, au plus 10
+01-02 11:55:24.995 I/SingerPrompter( 5291): ONLINE n°3, 52201 ms, micro à 20, mots à 6221, 1 phrases, son 7, au plus 10, 369 niveaux, plus un signe, moteur neuf
+01-02 11:55:32.668 I/SingerPrompter( 5291): ONLINE n°4, 7672 ms, micro à 55, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:55:53.751 I/SingerPrompter( 5291): chanson en en-US
+01-02 11:55:53.867 I/SingerPrompter( 5291): paroles : 12 lignes, 42 mots, on part de la 1, suivi au rythme
+01-02 11:55:54.132 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:55:54.132 I/SingerPrompter( 5291): EMBEDDED en en-US : embarqué
+01-02 11:56:03.490 I/SingerPrompter( 5291): ligne 2 après 4 mots, 4 entendus, rythme inconnu
+01-02 11:56:05.015 I/SingerPrompter( 5291): ligne 3 après 8 mots, 8 entendus, rythme inconnu
+01-02 11:56:07.223 I/SingerPrompter( 5291): ligne 4 après 11 mots, 10 entendus, 1.7 mots/s
+01-02 11:56:07.991 I/SingerPrompter( 5291): ligne 5 après 13 mots, 12 entendus, 2.6 mots/s
+01-02 11:56:08.747 I/SingerPrompter( 5291): ligne 6 après 17 mots, 16 entendus, 2.6 mots/s
+01-02 11:56:08.790 I/SingerPrompter( 5291): ligne 7 après 20 mots, 18 entendus, 2.6 mots/s
+01-02 11:56:11.723 I/SingerPrompter( 5291): ligne 9 après 25 mots, 23 entendus, 2.6 mots/s
+01-02 11:56:12.593 I/SingerPrompter( 5291): phrase 1 : 23 mots en 18.4 s, son 3, au plus 10
+01-02 11:56:14.657 I/SingerPrompter( 5291): ligne 10 après 29 mots, 27 entendus, 2.6 mots/s
+01-02 11:56:17.573 I/SingerPrompter( 5291): ligne 11 après 33 mots, 31 entendus, 3.0 mots/s
+01-02 11:56:19.773 I/SingerPrompter( 5291): ligne 12 après 37 mots, 35 entendus, 3.0 mots/s
+01-02 11:56:22.234 I/SingerPrompter( 5291): phrase 2 : 17 mots en 9.6 s, son 4, au plus 10
+01-02 11:56:27.330 I/SingerPrompter( 5291): EMBEDDED n°1, 33198 ms, micro à 82, mots à 8210, 2 phrases, son 3, au plus 10, 21 niveaux, 31 mots retrouvés sur 37 chantés, arrêtée
+01-02 11:56:29.072 I/SingerPrompter( 5291): chanson en fr-FR
+01-02 11:56:29.185 I/SingerPrompter( 5291): paroles : 16 lignes, 51 mots, on part de la 1, suivi au rythme
+01-02 11:56:29.396 I/SingerPrompter( 5291): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:56:29.396 I/SingerPrompter( 5291): EMBEDDED en fr-FR : embarqué
+01-02 11:56:37.439 I/SingerPrompter( 5291): ligne 3 après 7 mots, 7 entendus, rythme inconnu
+01-02 11:56:38.081 I/SingerPrompter( 5291): phrase 1 : 7 mots en 8.6 s, son 4, au plus 10
+01-02 11:56:40.356 I/SingerPrompter( 5291): ligne 5 après 15 mots, 15 entendus, rythme inconnu
+01-02 11:56:41.272 I/SingerPrompter( 5291): phrase 2 : 8 mots en 3.1 s, son 6, au plus 10
+01-02 11:56:42.563 I/SingerPrompter( 5291): ligne 6 après 18 mots, 19 entendus, 2.0 mots/s
+01-02 11:56:43.343 I/SingerPrompter( 5291): ligne 7 après 21 mots, 21 entendus, 2.6 mots/s
+01-02 11:56:43.833 I/SingerPrompter( 5291): phrase 3 : 6 mots en 2.5 s, son 4, au plus 10
+01-02 11:56:45.525 I/SingerPrompter( 5291): ligne 8 après 24 mots, 26 entendus, 2.6 mots/s
+01-02 11:56:46.284 I/SingerPrompter( 5291): ligne 9 après 29 mots, 29 entendus, 3.9 mots/s
+01-02 11:56:47.033 I/SingerPrompter( 5291): phrase 4 : 8 mots en 3.2 s, son -2, au plus -2
+01-02 11:56:49.191 I/SingerPrompter( 5291): ligne 10 après 32 mots, 33 entendus, 3.9 mots/s
+01-02 11:56:49.958 I/SingerPrompter( 5291): ligne 11 après 35 mots, 35 entendus, 3.9 mots/s
+01-02 11:56:50.233 I/SingerPrompter( 5291): phrase 5 : 6 mots en 3.2 s, son 6, au plus 10
+01-02 11:56:52.162 I/SingerPrompter( 5291): ligne 13 après 40 mots, 40 entendus, 2.6 mots/s
+01-02 11:56:53.433 I/SingerPrompter( 5291): phrase 6 : 5 mots en 3.2 s, son 5, au plus 10
+01-02 11:56:55.108 I/SingerPrompter( 5291): ligne 15 après 46 mots, 46 entendus, 3.9 mots/s
+01-02 11:56:55.990 I/SingerPrompter( 5291): phrase 7 : 6 mots en 2.5 s, son 6, au plus 10
+01-02 11:56:57.291 I/SingerPrompter( 5291): ligne 16 après 48 mots, 49 entendus, 2.6 mots/s
+01-02 11:56:58.552 I/SingerPrompter( 5291): phrase 8 : 5 mots en 2.5 s, son -2, au plus -2
+01-02 11:57:01.647 I/SingerPrompter( 5291): EMBEDDED n°1, 32251 ms, micro à 105, mots à 6753, 8 phrases, son 4, au plus 10, 23 niveaux, 40 mots retrouvés sur 44 chantés, arrêtée

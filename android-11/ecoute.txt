@@ -1,0 +1,205 @@
+01-02 11:50:27.999 I/SingerPrompter( 5251): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:50:27.999 I/SingerPrompter( 5251): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:50:30.432 I/SingerPrompter( 5251): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:50:30.711 I/SingerPrompter( 5251): ligne 4 touchée
+01-02 11:50:35.166 I/SingerPrompter( 5251): chanson en en-US
+01-02 11:50:35.693 I/SingerPrompter( 5251): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:50:35.792 I/SingerPrompter( 5251): OFFLINE n°1, 99 ms, micro à 95, sans un mot, son -2, au plus -2, 1 niveaux, erreur 4, moteur neuf
+01-02 11:50:35.953 I/SingerPrompter( 5251): OFFLINE n°2, 40 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:50:36.209 I/SingerPrompter( 5251): ONLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:50:41.318 I/SingerPrompter( 5251): ONLINE n°3, 5109 ms, micro à 63, sans un mot, son 0, au plus 10, 101 niveaux, erreur 6
+01-02 11:50:41.318 I/SingerPrompter( 5251): ONLINE n°3, 5109 ms, micro à 63, sans un mot, son 0, au plus 10, 101 niveaux, erreur 6
+01-02 11:50:44.901 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:50:44.902 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:50:44.933 I/SingerPrompter( 5494): paroles : 8 lignes, 28 mots, on part de la 1, suivi au rythme
+01-02 11:50:45.310 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:50:45.602 I/SingerPrompter( 5494): OFFLINE n°1, 293 ms, micro muet, sans un mot, arrêtée
+01-02 11:50:47.065 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:50:47.065 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:50:47.153 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:50:47.244 I/SingerPrompter( 5494): ligne 6 touchée
+01-02 11:50:47.449 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:50:47.885 I/SingerPrompter( 5494): OFFLINE n°1, 436 ms, micro à 430, sans un mot, son -2, au plus -2, 1 niveaux, erreur 4, moteur neuf
+01-02 11:50:48.077 I/SingerPrompter( 5494): OFFLINE n°2, 69 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:50:48.328 I/SingerPrompter( 5494): ONLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:50:51.659 I/SingerPrompter( 5494): ONLINE n°3, 3330 ms, micro à 57, sans un mot, son -1, au plus 10, 64 niveaux, arrêtée
+01-02 11:51:08.853 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:08.853 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:08.924 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:09.158 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:14.253 I/SingerPrompter( 5494): OFFLINE n°1, 5095 ms, micro à 90, sans un mot, son 0, au plus 10, 100 niveaux, erreur 6
+01-02 11:51:19.532 I/SingerPrompter( 5494): OFFLINE n°2, 5158 ms, micro à 52, sans un mot, son 0, au plus 10, 102 niveaux, erreur 6
+01-02 11:51:20.649 I/SingerPrompter( 5494): OFFLINE n°3, 996 ms, micro à 52, sans un mot, son -2, au plus -2, 17 niveaux, arrêtée
+01-02 11:51:29.572 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:29.572 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:29.596 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:31.522 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:31.522 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:31.573 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:31.835 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:34.676 I/SingerPrompter( 5494): ligne 3 touchée
+01-02 11:51:34.794 I/SingerPrompter( 5494): OFFLINE n°1, 2958 ms, micro à 55, sans un mot, son -1, au plus 9, 58 niveaux, arrêtée
+01-02 11:51:36.765 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:36.765 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:36.863 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:36.943 I/SingerPrompter( 5494): ligne 10 touchée
+01-02 11:51:37.070 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:42.276 I/SingerPrompter( 5494): OFFLINE n°1, 5206 ms, micro à 312, sans un mot, son 0, au plus 10, 99 niveaux, erreur 6
+01-02 11:51:43.793 I/SingerPrompter( 5494): OFFLINE n°2, 1397 ms, micro à 49, sans un mot, son -2, au plus -2, 27 niveaux, arrêtée
+01-02 11:51:43.859 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:44.086 I/SingerPrompter( 5494): OFFLINE n°0, 1689 ms, micro à 49, sans un mot, son -2, au plus -2, 27 niveaux, arrêtée
+01-02 11:51:44.132 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:44.132 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:44.156 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:44.847 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:44.847 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:44.890 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:48.675 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:48.675 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:48.700 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:49.806 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:49.840 I/SingerPrompter( 5494): paroles : 2 lignes, 4 mots, on part de la 1, suivi au rythme
+01-02 11:51:50.128 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:50.153 I/SingerPrompter( 5494): OFFLINE n°1, 24 ms, micro muet, sans un mot, arrêtée
+01-02 11:51:51.730 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:51.730 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:51.802 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:52.042 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:55.928 I/SingerPrompter( 5494): OFFLINE n°1, 3886 ms, micro à 53, sans un mot, son 0, au plus 10, 77 niveaux, arrêtée
+01-02 11:51:56.994 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:57.078 I/SingerPrompter( 5494): OFFLINE n°0, 5036 ms, micro à 53, sans un mot, son 0, au plus 10, 77 niveaux, arrêtée
+01-02 11:51:58.145 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:58.194 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:58.421 I/SingerPrompter( 5494): OFFLINE n°0, 6379 ms, micro à 53, sans un mot, son 0, au plus 10, 77 niveaux, arrêtée
+01-02 11:51:58.566 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:51:58.870 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:59.193 I/SingerPrompter( 5494): OFFLINE n°1, 323 ms, micro muet, sans un mot, arrêtée
+01-02 11:52:05.614 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:05.615 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:05.651 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:05.942 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:10.577 I/SingerPrompter( 5494): ligne 9 touchée
+01-02 11:52:10.630 I/SingerPrompter( 5494): ligne 9 choisie en faisant défiler
+01-02 11:52:10.989 I/SingerPrompter( 5494): OFFLINE n°1, 5047 ms, micro à 54, sans un mot, son 0, au plus 10, 100 niveaux, erreur 6
+01-02 11:52:11.316 I/SingerPrompter( 5494): OFFLINE n°2, 206 ms, micro à 52, sans un mot, son -2, au plus -2, 4 niveaux, arrêtée
+01-02 11:52:13.835 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:13.879 I/SingerPrompter( 5494): paroles : 23 lignes, 84 mots, on part de la 9, suivi au rythme
+01-02 11:52:14.166 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:15.161 I/SingerPrompter( 5494): OFFLINE n°1, 995 ms, micro à 55, sans un mot, son -2, au plus -2, 19 niveaux, arrêtée
+01-02 11:52:16.958 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:16.958 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:17.071 I/SingerPrompter( 5494): paroles : 23 lignes, 84 mots, on part de la 1, suivi au rythme
+01-02 11:52:17.289 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:17.438 I/SingerPrompter( 5494): OFFLINE n°1, 149 ms, micro à 96, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:52:19.068 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:19.068 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:19.127 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:19.379 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:19.652 I/SingerPrompter( 5494): OFFLINE n°1, 273 ms, micro muet, sans un mot, arrêtée
+01-02 11:52:23.512 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:23.512 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:23.554 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:23.626 I/SingerPrompter( 5494): ligne 6 touchée
+01-02 11:52:23.817 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:24.461 I/SingerPrompter( 5494): OFFLINE n°1, 643 ms, micro à 55, sans un mot, son -2, au plus -2, 12 niveaux, arrêtée
+01-02 11:52:25.912 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:25.964 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:26.043 I/SingerPrompter( 5494): ligne 6 touchée
+01-02 11:52:26.220 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:26.844 I/SingerPrompter( 5494): OFFLINE n°1, 625 ms, micro à 54, sans un mot, son -2, au plus -2, 12 niveaux, arrêtée
+01-02 11:52:28.312 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:28.361 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:28.432 I/SingerPrompter( 5494): ligne 6 touchée
+01-02 11:52:28.618 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:29.227 I/SingerPrompter( 5494): OFFLINE n°1, 610 ms, micro à 55, sans un mot, son -2, au plus -2, 12 niveaux, arrêtée
+01-02 11:52:35.240 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:35.240 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:35.505 I/SingerPrompter( 5494): paroles : 600 lignes, 2400 mots, on part de la 1, suivi au rythme
+01-02 11:52:35.685 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:35.763 I/SingerPrompter( 5494): ligne 598 touchée
+01-02 11:52:36.877 I/SingerPrompter( 5494): OFFLINE n°1, 1192 ms, micro à 913, sans un mot, son -2, au plus -2, 22 niveaux, arrêtée
+01-02 11:52:39.136 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:39.155 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:40.151 I/SingerPrompter( 5494): paroles : 3000 lignes, 12000 mots, on part de la 1, suivi au rythme
+01-02 11:52:40.801 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:41.057 I/SingerPrompter( 5494): ligne 2998 touchée
+01-02 11:52:45.187 I/SingerPrompter( 5494): OFFLINE n°1, 4387 ms, micro à 55, sans un mot, son 0, au plus 10, 85 niveaux, arrêtée
+01-02 11:52:58.995 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:58.995 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:52:59.010 I/SingerPrompter( 5494): paroles : 2 lignes, 4 mots, on part de la 1, suivi au rythme
+01-02 11:52:59.462 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:52:59.533 I/SingerPrompter( 5494): OFFLINE n°1, 71 ms, micro muet, sans un mot, arrêtée
+01-02 11:53:13.139 I/SingerPrompter( 5494): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:53:13.139 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:53:13.201 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:13.451 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:53:14.243 I/SingerPrompter( 5494): ligne 7 touchée
+01-02 11:53:18.514 I/SingerPrompter( 5494): OFFLINE n°1, 5063 ms, micro à 54, sans un mot, son 0, au plus 10, 99 niveaux, erreur 6
+01-02 11:53:19.338 I/SingerPrompter( 5494): paroles : 20 lignes, 82 mots, on part de la 6, suivi au rythme
+01-02 11:53:19.369 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:23.077 I/SingerPrompter( 5494): OFFLINE n°2, 4442 ms, micro à 49, sans un mot, son 0, au plus 10, 87 niveaux, arrêtée
+01-02 11:53:23.828 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:53:23.828 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:53:23.858 I/SingerPrompter( 5494): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:23.965 I/SingerPrompter( 5494): OFFLINE n°1, 136 ms, micro à 112, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:53:24.078 I/SingerPrompter( 5494): chanson en en-US
+01-02 11:53:24.078 I/SingerPrompter( 5494): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:53:24.138 I/SingerPrompter( 5494): paroles : 19 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:53:24.876 I/SingerPrompter( 5494): ligne 13 touchée
+01-02 11:53:25.561 I/SingerPrompter( 5494): OFFLINE n°1, 1483 ms, micro à 136, sans un mot, son -2, au plus -2, 27 niveaux, arrêtée
+01-02 11:53:25.678 I/SingerPrompter( 5494): chanson en fr-FR
+01-02 11:53:25.679 I/SingerPrompter( 5494): OFFLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:53:25.708 I/SingerPrompter( 5494): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:53:25.780 I/SingerPrompter( 5494): OFFLINE n°1, 101 ms, micro à 100, sans un mot, son -2, au plus -2, 1 niveaux, erreur 4, moteur neuf
+01-02 11:53:25.937 I/SingerPrompter( 5494): OFFLINE n°2, 34 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:53:26.190 I/SingerPrompter( 5494): ONLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:53:26.494 I/SingerPrompter( 5494): ONLINE n°3, 303 ms, micro à 52, sans un mot, son -2, au plus -2, 5 niveaux, arrêtée
+01-02 11:53:50.251 I/SingerPrompter( 7410): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:53:50.251 I/SingerPrompter( 7410): chanson en en-US
+01-02 11:53:50.313 I/SingerPrompter( 7410): paroles : 26 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:50.560 I/SingerPrompter( 7410): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:53:51.293 I/SingerPrompter( 7410): ligne 7 touchée
+01-02 11:53:52.019 I/SingerPrompter( 7410): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:55.655 I/SingerPrompter( 7410): OFFLINE n°1, 5095 ms, micro à 56, sans un mot, son 0, au plus 10, 99 niveaux, erreur 6
+01-02 11:53:56.326 I/SingerPrompter( 7410): paroles : 32 lignes, 82 mots, on part de la 9, suivi au rythme
+01-02 11:53:56.348 I/SingerPrompter( 7410): paroles : 26 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:59.661 I/SingerPrompter( 7410): OFFLINE n°2, 3884 ms, micro à 51, sans un mot, son 0, au plus 10, 77 niveaux, arrêtée
+01-02 11:54:00.331 I/SingerPrompter( 7410): chanson en en-US
+01-02 11:54:00.331 I/SingerPrompter( 7410): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:54:00.380 I/SingerPrompter( 7410): paroles : 26 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:54:00.477 I/SingerPrompter( 7410): OFFLINE n°1, 147 ms, micro à 110, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:54:00.612 I/SingerPrompter( 7410): chanson en en-US
+01-02 11:54:00.612 I/SingerPrompter( 7410): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:54:00.659 I/SingerPrompter( 7410): paroles : 20 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:54:01.293 I/SingerPrompter( 7410): ligne 14 touchée
+01-02 11:54:01.961 I/SingerPrompter( 7410): OFFLINE n°1, 1348 ms, micro à 116, sans un mot, son -2, au plus -2, 25 niveaux, arrêtée
+01-02 11:54:02.097 I/SingerPrompter( 7410): chanson en fr-FR
+01-02 11:54:02.098 I/SingerPrompter( 7410): OFFLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:54:02.136 I/SingerPrompter( 7410): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:54:02.175 I/SingerPrompter( 7410): OFFLINE n°1, 78 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:02.334 I/SingerPrompter( 7410): OFFLINE n°2, 32 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:02.587 I/SingerPrompter( 7410): ONLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:54:02.778 I/SingerPrompter( 7410): ONLINE n°3, 191 ms, micro à 55, sans un mot, son -2, au plus -2, 3 niveaux, arrêtée
+01-02 11:54:29.633 I/SingerPrompter( 7937): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:54:29.633 I/SingerPrompter( 7937): chanson en en-US
+01-02 11:54:29.692 I/SingerPrompter( 7937): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:54:29.955 I/SingerPrompter( 7937): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:54:30.759 I/SingerPrompter( 7937): ligne 7 touchée
+01-02 11:54:35.046 I/SingerPrompter( 7937): OFFLINE n°1, 5091 ms, micro à 93, sans un mot, son 0, au plus 10, 99 niveaux, erreur 6
+01-02 11:54:38.661 I/SingerPrompter( 7937): OFFLINE n°2, 3494 ms, micro à 52, sans un mot, son -1, au plus 10, 68 niveaux, arrêtée
+01-02 11:54:39.417 I/SingerPrompter( 7937): chanson en en-US
+01-02 11:54:39.418 I/SingerPrompter( 7937): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:54:39.453 I/SingerPrompter( 7937): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:54:39.565 I/SingerPrompter( 7937): OFFLINE n°1, 147 ms, micro à 119, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:54:39.696 I/SingerPrompter( 7937): chanson en en-US
+01-02 11:54:39.697 I/SingerPrompter( 7937): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:54:39.750 I/SingerPrompter( 7937): paroles : 19 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:54:40.493 I/SingerPrompter( 7937): ligne 13 touchée
+01-02 11:54:41.211 I/SingerPrompter( 7937): OFFLINE n°1, 1514 ms, micro à 123, sans un mot, son -2, au plus -2, 28 niveaux, arrêtée
+01-02 11:54:41.345 I/SingerPrompter( 7937): chanson en fr-FR
+01-02 11:54:41.345 I/SingerPrompter( 7937): OFFLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:54:41.393 I/SingerPrompter( 7937): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:54:41.441 I/SingerPrompter( 7937): OFFLINE n°1, 95 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:41.607 I/SingerPrompter( 7937): OFFLINE n°2, 43 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:41.860 I/SingerPrompter( 7937): ONLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:54:42.145 I/SingerPrompter( 7937): ONLINE n°3, 285 ms, micro à 54, sans un mot, son -2, au plus -2, 5 niveaux, arrêtée

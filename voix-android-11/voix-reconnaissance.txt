@@ -1,0 +1,300 @@
+01-02 11:54:29.159 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:32.679 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 7640388014774973308]
+01-02 11:54:32.679 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:32.679 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:32.680 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 7640388014774973308, keepAudioOpen: false, forced: true]
+01-02 11:54:32.680 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:54:32.740 I/GRecognitionServiceImpl( 2036): #startListening [it-IT]
+01-02 11:54:32.745 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:32.745 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:32.745 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:32.745 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 0 ms
+01-02 11:54:32.746 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:32.747 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: it-IT
+01-02 11:54:32.747 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: it-IT
+01-02 11:54:32.747 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:32.747 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:33.259 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 93699 nanoseconds delay) for com.google.common.v.a.av@f9bc877[status=PENDING]
+01-02 11:54:33.259 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 163259 nanoseconds delay) for com.google.common.v.a.av@f72cce4[status=PENDING]
+01-02 11:54:33.260 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:37.918 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -4375154957865507510]
+01-02 11:54:37.918 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:37.918 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:37.918 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -4375154957865507510, keepAudioOpen: false, forced: true]
+01-02 11:54:37.918 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:54:37.981 I/GRecognitionServiceImpl( 2036): #startListening [it-IT]
+01-02 11:54:38.009 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:38.010 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:38.010 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:38.010 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:38.012 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 2 ms
+01-02 11:54:38.014 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: it-IT
+01-02 11:54:38.014 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: it-IT
+01-02 11:54:38.014 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:38.014 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:38.530 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 129867 nanoseconds delay) for com.google.common.v.a.av@56290fd[status=PENDING]
+01-02 11:54:38.530 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 130552 nanoseconds delay) for com.google.common.v.a.av@3d301f2[status=PENDING]
+01-02 11:54:38.531 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:41.855 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 6847455298891861965]
+01-02 11:54:41.855 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:41.855 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:41.855 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 6847455298891861965, keepAudioOpen: false, forced: true]
+01-02 11:54:41.855 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:54:41.917 I/GRecognitionServiceImpl( 2036): #startListening [it-IT]
+01-02 11:54:41.921 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:41.922 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:41.923 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:41.923 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:41.924 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 0 ms
+01-02 11:54:41.925 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: it-IT
+01-02 11:54:41.925 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: it-IT
+01-02 11:54:41.925 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:41.925 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:41.930 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:42.438 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 1046496 nanoseconds delay) for com.google.common.v.a.av@686b065[status=PENDING]
+01-02 11:54:42.440 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 1399920 nanoseconds delay) for com.google.common.v.a.av@a53871d[status=PENDING]
+01-02 11:54:45.880 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -3580256285573377190]
+01-02 11:54:45.881 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:45.881 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:45.882 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -3580256285573377190, keepAudioOpen: false, forced: true]
+01-02 11:54:45.882 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:54:45.946 I/GRecognitionServiceImpl( 2036): #startListening [it-IT]
+01-02 11:54:45.951 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:45.951 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:45.951 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:45.952 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 0 ms
+01-02 11:54:45.952 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:45.954 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: it-IT
+01-02 11:54:45.955 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: it-IT
+01-02 11:54:45.955 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:45.955 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:45.961 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:46.467 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 102046 nanoseconds delay) for com.google.common.v.a.av@c0ab0c7[status=PENDING]
+01-02 11:54:46.468 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 86428 nanoseconds delay) for com.google.common.v.a.av@797508c[status=PENDING]
+01-02 11:54:49.842 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 343334058901723149]
+01-02 11:54:49.843 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:49.843 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:49.843 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 343334058901723149, keepAudioOpen: false, forced: true]
+01-02 11:54:49.843 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:54:49.911 I/GRecognitionServiceImpl( 2036): #startListening [it-IT]
+01-02 11:54:49.916 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:49.916 I/Greco3EngineManager( 2036): getResources: locale it-IT, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:49.916 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:49.917 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:49.920 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 4 ms
+01-02 11:54:49.935 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: it-IT
+01-02 11:54:49.937 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: it-IT
+01-02 11:54:49.937 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:49.937 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:50.432 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 106027 nanoseconds delay) for com.google.common.v.a.av@be1edb3[status=PENDING]
+01-02 11:54:50.432 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 125849 nanoseconds delay) for com.google.common.v.a.av@110ef70[status=PENDING]
+01-02 11:54:50.433 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:51.959 E/SpeechRecognizer( 5336): not connected to the recognition service
+01-02 11:54:51.977 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -5369483601636588986, keepAudioOpen: false, forced: true]
+01-02 11:54:51.978 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -5369483601636588986]
+01-02 11:54:51.978 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:51.978 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:52.969 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:54:52.969 W/GRecognitionServiceImpl( 2036): EXTRA_PREFER_OFFLINE parameter is deprecated. Please remove this parameter from your codebase, otherwise users will see ERROR_NO_MATCH error.
+01-02 11:54:52.979 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:52.979 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:52.980 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:52.980 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:54:52.981 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:54:52.981 W/ErrorProcessor( 2036): onFatalError, processing error from engine(1)
+01-02 11:54:52.981 W/ErrorProcessor( 2036): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:54:52.981 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -43480192343592681, keepAudioOpen: false, forced: true]
+01-02 11:54:52.981 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -43480192343592681]
+01-02 11:54:52.981 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:52.981 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:52.986 E/SpeechRecognizer( 5336): not connected to the recognition service
+01-02 11:54:53.131 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:54:53.131 W/GRecognitionServiceImpl( 2036): EXTRA_PREFER_OFFLINE parameter is deprecated. Please remove this parameter from your codebase, otherwise users will see ERROR_NO_MATCH error.
+01-02 11:54:53.143 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:53.143 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:53.143 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:53.144 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 0 ms
+01-02 11:54:53.144 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:54:53.145 W/ErrorProcessor( 2036): onFatalError, processing error from engine(1)
+01-02 11:54:53.145 W/ErrorProcessor( 2036): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:54:53.147 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -2955083088451016195, keepAudioOpen: false, forced: true]
+01-02 11:54:53.147 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -2955083088451016195]
+01-02 11:54:53.147 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:53.147 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:53.154 E/SpeechRecognizer( 5336): not connected to the recognition service
+01-02 11:54:53.410 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:54:53.416 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:53.416 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:53.416 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:53.417 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:54:53.418 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:54:53.418 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:54:53.418 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:53.418 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:53.473 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:53.987 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 132521 nanoseconds delay) for com.google.common.v.a.av@7f98c3c[status=PENDING]
+01-02 11:54:53.988 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:54:58.457 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 2431401029707821767, keepAudioOpen: false, forced: true]
+01-02 11:54:58.457 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 2431401029707821767]
+01-02 11:54:58.457 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:54:58.457 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:54:58.589 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:54:58.602 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:54:58.602 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:54:58.602 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:54:58.602 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:54:58.603 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:54:58.605 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:54:58.605 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:54:58.605 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:54:58.605 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:54:59.118 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 111991 nanoseconds delay) for com.google.common.v.a.av@85d5e91[status=PENDING]
+01-02 11:54:59.120 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:02.370 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 8496895543165330015]
+01-02 11:55:02.370 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:02.370 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:02.374 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 8496895543165330015, keepAudioOpen: false, forced: true]
+01-02 11:55:02.374 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:02.438 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:02.443 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:02.443 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:02.444 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:02.444 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:02.445 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:55:02.446 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:02.446 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:02.446 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:02.446 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:02.458 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:02.959 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 99986 nanoseconds delay) for com.google.common.v.a.av@a24f53f[status=PENDING]
+01-02 11:55:02.959 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 116819 nanoseconds delay) for com.google.common.v.a.av@22fce0c[status=PENDING]
+01-02 11:55:07.041 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 4122535467263477466]
+01-02 11:55:07.041 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:07.041 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:07.042 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 4122535467263477466, keepAudioOpen: false, forced: true]
+01-02 11:55:07.042 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:07.099 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:07.104 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:07.104 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:07.105 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:07.105 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:07.107 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 2 ms
+01-02 11:55:07.107 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:07.107 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:07.107 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:07.108 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:07.115 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:07.616 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 96385 nanoseconds delay) for com.google.common.v.a.av@f658b6b[status=PENDING]
+01-02 11:55:07.616 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 101311 nanoseconds delay) for com.google.common.v.a.av@d5e0ba[status=PENDING]
+01-02 11:55:11.767 W/TranscriptionWorker( 2036): No hypothesis in recognition result.
+01-02 11:55:11.771 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -2570393180787861225]
+01-02 11:55:11.771 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:11.771 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:11.771 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -2570393180787861225, keepAudioOpen: false, forced: true]
+01-02 11:55:11.771 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:11.896 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:11.900 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:11.900 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:11.901 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:11.901 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:11.902 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:55:11.903 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:11.903 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:11.903 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:11.904 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:11.916 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:12.419 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 119906 nanoseconds delay) for com.google.common.v.a.av@475d026[status=PENDING]
+01-02 11:55:12.419 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 165333 nanoseconds delay) for com.google.common.v.a.av@b715214[status=PENDING]
+01-02 11:55:16.352 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 4830220694502593202]
+01-02 11:55:16.352 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:16.352 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:16.355 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 4830220694502593202, keepAudioOpen: false, forced: true]
+01-02 11:55:16.355 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:16.420 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:16.425 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:16.427 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:16.427 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:16.428 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:16.428 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:55:16.430 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:16.430 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:16.430 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:16.430 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:16.432 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:16.937 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 90402 nanoseconds delay) for com.google.common.v.a.av@3a3be95[status=PENDING]
+01-02 11:55:16.938 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 107329 nanoseconds delay) for com.google.common.v.a.av@3836ae4[status=PENDING]
+01-02 11:55:21.864 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 2671733106346278279]
+01-02 11:55:21.864 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:21.864 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:21.865 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 2671733106346278279, keepAudioOpen: false, forced: true]
+01-02 11:55:21.865 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:21.938 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:21.945 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:21.945 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:21.945 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:21.945 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 0 ms
+01-02 11:55:21.948 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:21.950 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:21.950 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:21.950 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:21.950 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:21.992 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:22.492 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 94260 nanoseconds delay) for com.google.common.v.a.av@f606d7f[status=PENDING]
+01-02 11:55:22.493 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 112690 nanoseconds delay) for com.google.common.v.a.av@243c611[status=PENDING]
+01-02 11:55:25.629 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 4905072708540978680]
+01-02 11:55:25.629 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:25.629 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:25.630 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 4905072708540978680, keepAudioOpen: false, forced: true]
+01-02 11:55:25.630 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:25.698 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:25.705 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:25.705 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:25.705 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:25.705 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 0 ms
+01-02 11:55:25.707 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:25.720 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:25.727 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:25.727 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:25.727 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:26.224 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 136426 nanoseconds delay) for com.google.common.v.a.av@8ef8fb5[status=PENDING]
+01-02 11:55:26.225 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:29.866 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: -3366524266509232278]
+01-02 11:55:29.866 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:29.866 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:29.867 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: -3366524266509232278, keepAudioOpen: false, forced: true]
+01-02 11:55:29.867 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:29.932 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:29.937 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:29.937 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:29.938 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:29.939 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:29.940 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:55:29.942 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:29.942 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:29.942 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:29.942 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:29.947 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:30.448 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 109960 nanoseconds delay) for com.google.common.v.a.av@29d2dc1[status=PENDING]
+01-02 11:55:34.460 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 361842205583005894]
+01-02 11:55:34.460 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:34.460 I/RecognitionAudioControl( 2036): #actualShutdownAudio
+01-02 11:55:34.460 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 361842205583005894, keepAudioOpen: false, forced: true]
+01-02 11:55:34.460 I/RecognitionAudioControl( 2036): audioState already in STATE_IDLE.
+01-02 11:55:34.518 I/GRecognitionServiceImpl( 2036): #startListening [pt-BR]
+01-02 11:55:34.522 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode DICTATION, grammarType CONTACT_DIALING, true
+01-02 11:55:34.523 I/NetworkRecognitionRnr( 2036): Using pair HTTP connection
+01-02 11:55:34.524 I/Greco3EngineManager( 2036): getResources: locale pt-BR, mode ENDPOINTER_DICTATION, grammarType null, true
+01-02 11:55:34.524 I/Greco3EngineManager( 2036): create_rm: m=ENDPOINTER_DICTATION,l=en-US
+01-02 11:55:34.524 I/Greco3EngineManager( 2036): Brought up new g3rm instance: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US/endpointer_dictation.config for: en-US in: 1 ms
+01-02 11:55:34.525 W/ErrorReporter( 2036): reportError [type: 211, code: 458760, bug: 0]: pt-BR
+01-02 11:55:34.526 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.e: pt-BR
+01-02 11:55:34.526 W/ErrorReporter( 2036): reportError [type: 211, code: 458756, bug: 0]: errorCode: 458756, engine: 1
+01-02 11:55:34.526 W/ErrorProcessor( 2036): onFatalError, ignoring error from engine(1): com.google.android.apps.gsa.shared.speech.b.c: errorCode: 458756, engine: 1
+01-02 11:55:34.533 I/S3RecognizerInfoBuilder( 2036): S3PreambleType 0
+01-02 11:55:35.041 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 102548 nanoseconds delay) for com.google.common.v.a.av@4c9bcda[status=PENDING]
+01-02 11:55:35.041 W/ErrorReporter( 2036): reportError [type: 29, code: 917507, bug: 146063093]: java.util.concurrent.TimeoutException: Waited 500000000 nanoseconds (plus 91823 nanoseconds delay) for com.google.common.v.a.av@2dde294[status=PENDING]
+01-02 11:55:36.389 E/SpeechRecognizer( 5336): not connected to the recognition service
+01-02 11:55:36.625 I/RecognitionAudioControl( 2036): #shutdownAudio [requestId: 2410856448669483341, keepAudioOpen: false, forced: true]
+01-02 11:55:36.625 I/RecognitionAudioControl( 2036): #internalShutdownAudio [requestId: 2410856448669483341]
+01-02 11:55:36.625 I/RecognitionAudioControl( 2036): #internalShutdownAudio [keepAudioOpen: false, forced: true]
+01-02 11:55:36.648 I/RecognitionAudioControl( 2036): #actualShutdownAudio

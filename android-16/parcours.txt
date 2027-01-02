@@ -1,0 +1,9 @@
+
+app.singprompter.ParcoursTest:..................
+app.singprompter.VisiteTest:.
+
+Time: 227.333
+
+OK (19 tests)
+
+

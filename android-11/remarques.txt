@@ -1,0 +1,70 @@
+[normal] reconnaissance vocale sur ce téléphone : présente=true, embarquée (sans internet)=false, service du téléphone en dernier recours après celui de Google=true
+[normal] micro : refus touché
+[normal] micro : refusé, la chanson est affichée, bouton d'écoute à l'arrêt
+[normal] micro : une ligne touchée, pas de nouvelle demande
+[normal] micro accepté : état de l'écoute 5 s après = ON
+[normal] micro accepté : état de l'écoute 5 s après = ON
+[normal] modes : le mode « comme le téléphone » a suivi le téléphone en pleine chanson, dans les deux sens, sans rien interrompre
+[normal] captures lues en 11 s : titre=« Carry Me Homne », artiste=« The River Band », 4 couplets
+[normal] Morning on the river
+[normal] Light across the water
+[normal] I row against the current and I sing to keep the time
+[normal] The valley wakes up slowly
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] 
+[normal] Evening on the river
+[normal] Stars across the water
+[normal] The oars are getting heavy but the song is keeping time
+[normal] The valley falls asleep
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] capture 1 : onglets reconnus=true, lu au-dessus=[Carry Me Homne, The River Band]
+[normal] capture 2 : onglets reconnus=true, lu au-dessus=[Carry Me Home, The River Band]
+[normal] langue des anciennes chansons après revérification : {Italiana=it-IT, Chiffres=es-ES}
+[normal] journal copié par un appui long sur le logo :
+[normal] Singer Prompter 0.1.42 (42), Google sdk_gphone_x86_64, Android 11 (30), téléphone en en-US
+[normal] services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+[normal] 0.0 chanson en en-US
+[normal] 0.0 paroles : 8 lignes, 28 mots, on part de la 1, suivi au rythme
+[normal] 0.4 OFFLINE en en-US : com.google.android.googlequicksearchbox
+[normal] 0.7 OFFLINE n°1, 293 ms, micro muet, sans un mot, arrêtée
+[normal] 2.1 chanson en en-US
+[normal] 2.2 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 2.3 ligne 6 touchée
+[normal] 2.5 OFFLINE en en-US : com.google.android.googlequicksearchbox
+[normal] 2.9 OFFLINE n°1, 436 ms, micro à 430, sans un mot, son -2, au plus -2, 1 niveaux, erreur 4, moteur neuf
+[normal] 3.1 OFFLINE n°2, 69 ms, micro muet, sans un mot, erreur 4, moteur neuf
+[normal] 3.4 ONLINE en en-US : com.google.android.googlequicksearchbox
+[normal] 6.7 ONLINE n°3, 3330 ms, micro à 57, sans un mot, son -1, au plus 10, 64 niveaux, arrêtée
+[normal] 23.9 chanson en en-US
+[normal] 24.0 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 24.2 OFFLINE en en-US : com.google.android.googlequicksearchbox
+[normal] 29.3 OFFLINE n°1, 5095 ms, micro à 90, sans un mot, son 0, au plus 10, 100 niveaux, erreur 6
+[normal] 34.6 OFFLINE n°2, 5158 ms, micro à 52, sans un mot, son 0, au plus 10, 102 niveaux, erreur 6
+[normal] 35.7 OFFLINE n°3, 996 ms, micro à 52, sans un mot, son -2, au plus -2, 17 niveaux, arrêtée
+[normal] 44.6 chanson en en-US
+[normal] 44.6 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 46.6 chanson en en-US
+[normal] 46.6 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 46.9 OFFLINE en en-US : com.google.android.googlequicksearchbox
+[normal] 49.7 ligne 3 touchée
+[normal] 49.8 OFFLINE n°1, 2958 ms, micro à 55, sans un mot, son -1, au plus 9, 58 niveaux, arrêtée
+[normal] paysage : écran de 2400 px, réservé à gauche=0 px, à droite=126 px
+[normal] son : coupé pendant l'écoute, remis après, sonnerie comprise (avant et après : [false, false, false, false] ; encore coupé juste après la pause : true). Sonnerie pendant l'écoute : muette elle aussi (sur ce téléphone elle suit le son du système), puis remise
+[normal] écoute : moteur présent=true, état 4 s après l'ouverture=ON
+[normal] modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois
+[normal] langue : avant Android 13, le téléphone n'a pas de reconnaissance embarquée, rien à télécharger
+[normal] texte de 300 lignes : ouvert en 996 ms, saut à la fin en 966 ms
+[normal] texte de 1500 lignes : ouvert en 2393 ms, saut à la fin en 2756 ms
+[normal] langue d'écoute choisie pour douze chansons : de-DE, en-US, es-ES, fr-FR, it-IT, pt-BR, nl-NL, sv-SE, pl-PL, ro-RO, tr-TR, id-ID
+[normal] détecteur de langue sur « 1 2 3 4 / 5 6 7 8 / 1 2 3 4 » : en 16 %, da 12 %, am 7 %, hu 5 % ; langue retenue : null
+[normal] détecteur de langue sur « La la la la / Na na na na / Oh oh oh oh / La la la la » : ar-Latn 31 %, st 10 %, es 8 %, da 8 % ; langue retenue : null
+[normal] détecteur de langue sur « Yeah yeah yeah / Oh oh oh » : en 98 % ; langue retenue : null
+[normal] détecteur de langue sur « Hello » : en 51 %, es 6 %, sv 3 %, haw 2 % ; langue retenue : null

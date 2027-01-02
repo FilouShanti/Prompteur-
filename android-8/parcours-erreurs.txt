@@ -1,0 +1,18 @@
+01-02 11:50:24.777 E/AndroidXTracer( 3134): java.lang.NoSuchMethodError: No static method forceEnableAppTracing()V in class Landroidx/tracing/Trace; or its super classes (declaration of 'androidx.tracing.Trace' appears in /data/app/app.singprompter-iGzlgKdedoVs-eVAOmMFgg==/base.apk:classes2.dex)
+01-02 11:50:26.417 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter#0) in layer parent (no-parent).
+01-02 11:50:27.153 E/SurfaceFlinger( 1397): Failed to find layer (app.singprompter.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity#0) in layer parent (no-parent).
+01-02 11:50:58.093 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@8fd7316, title=Splash Screen app.singprompter.test
+01-02 11:51:04.065 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter#0) in layer parent (no-parent).
+01-02 11:51:04.204 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@72eed88, title=Splash Screen app.singprompter.test
+01-02 11:51:05.309 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter#0) in layer parent (no-parent).
+01-02 11:51:23.130 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter.test#0) in layer parent (no-parent).
+01-02 11:51:26.406 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@9c26baf, title=Splash Screen app.singprompter.test
+01-02 11:51:29.172 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@15d2881, title=Splash Screen app.singprompter.test
+01-02 11:51:43.850 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@5f85ca3, title=Splash Screen app.singprompter.test
+01-02 11:51:45.663 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter#0) in layer parent (no-parent).
+01-02 11:51:58.822 E/SurfaceFlinger( 1397): Failed to find layer (app.singprompter.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity#0) in layer parent (no-parent).
+01-02 11:52:01.687 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@3200cf2, title=Splash Screen app.singprompter.test
+01-02 11:52:02.845 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter#0) in layer parent (no-parent).
+01-02 11:52:12.670 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@54ee37b, title=Splash Screen app.singprompter.test
+01-02 11:52:23.476 E/ViewRootImpl[test]( 1611):   window=android.view.ViewRootImpl@3059014, title=Splash Screen app.singprompter.test
+01-02 11:52:50.044 E/SurfaceFlinger( 1397): Failed to find layer (Splash Screen app.singprompter.test#0) in layer parent (no-parent).

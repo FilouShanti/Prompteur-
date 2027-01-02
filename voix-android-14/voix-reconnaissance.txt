@@ -1,0 +1,300 @@
+01-02 11:54:02.522 W/lpj     ( 1661): The metadata proto for [es-ES, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:02.523 W/lpj     ( 1661): The metadata proto for [en-US, 3008] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:02.523 W/lpj     ( 1661): The metadata proto for [fr-FR, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:02.523 W/lpj     ( 1661): The metadata proto for [de-DE, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:02.523 W/lpj     ( 1661): The metadata proto for [it-IT, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:02.524 I/SodaLPDirGenerator( 1661): Found matching installed packs: it-IT_v3000
+01-02 11:54:02.528 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_fr-FR_3003_zipfile' from location: https://dl.google.com/android/voice/soda/fr-FR/v3003/soda-fr-FR-v3003.zip
+01-02 11:54:02.528 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_it-IT_3000_zipfile' from location: https://dl.google.com/android/voice/soda/it-IT/v3000/soda-it-IT-v3000.zip
+01-02 11:54:02.529 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_en-US_3008_zipfile' from location: https://dl.google.com/android/voice/soda/en-US/v3008/soda-en-US-v3008.zip
+01-02 11:54:02.529 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_es-ES_3000_zipfile' from location: https://dl.google.com/android/voice/soda/es-ES/v3000/soda-es-ES-v3000.zip
+01-02 11:54:02.531 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_de-DE_3003_zipfile' from location: https://dl.google.com/android/voice/soda/de-DE/v3003/soda-de-DE-v3003.zip
+01-02 11:54:02.532 I/SodaLPDirGenerator( 1661): Returning LanguagePack directory: /data/user/0/com.google.android.as/files/datadownload/shared/public/datadownloadfile_1798890680873
+01-02 11:54:02.532 I/SodaSpeechRecognizer( 1661): Initialize Soda with language pack directory
+01-02 11:54:02.532 I/SodaSpeechRecognizer( 1661): Log languagePackInfo and personalizationInfo to westWorld logger.
+01-02 11:54:02.533 I/Soda    ( 1661): Creating new SodaSharedResources
+01-02 11:54:02.533 W/native  ( 1661): W0000 00:00:1798890842.533421    2046 soda_client.cc:63] UNKNOWN: No class registered for key 'AndroidDataProviderModule'.; Attempt to instantiate unregistered class 'AndroidDataProviderModule'. Verify that this class is linked into the binary and registered using the REGISTER_CLASS macro. [type.googleapis.com/util.ErrorSpacePayload='SpeechErrorSpace::SpeechError(-73550)']
+01-02 11:54:02.533 W/native  ( 1661): ./speech/greco3/core/registry.h:84
+01-02 11:54:02.599 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic open logged
+01-02 11:54:02.829 W/native  ( 1661): W0000 00:00:1798890842.829690    2046 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:02.840 I/SodaDetectionHandler( 1661): Initialized SODA with status: 0
+01-02 11:54:02.840 I/SodaSpeechRecognizer( 1661): Offline recognizer - start detection
+01-02 11:54:02.841 I/SodaAudioPusher( 1661): Starting to push audio to Soda
+01-02 11:54:02.842 W/native  ( 1661): W0000 00:00:1798890842.842062    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:03.495 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:04.777 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:05.416 W/native  ( 1661): W0000 00:00:1798890845.416324    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:05.420 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:06.055 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:07.975 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:08.616 W/native  ( 1661): W0000 00:00:1798890848.616967    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:08.620 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:09.255 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:11.175 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:11.816 W/native  ( 1661): W0000 00:00:1798890851.816589    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:11.821 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:12.444 E/AiAiSpeechRecognition( 1661): TriggerModelDownload duplicate end event, ignore to log information.
+01-02 11:54:12.455 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:14.375 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:15.017 W/native  ( 1661): W0000 00:00:1798890855.017076    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:16.296 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:18.215 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:18.856 W/native  ( 1661): W0000 00:00:1798890858.856719    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:18.859 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:19.497 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:21.415 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:22.056 W/native  ( 1661): W0000 00:00:1798890862.056360    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:22.060 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:22.695 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:24.616 W/native  ( 1661): W0000 00:00:1798890864.616507    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:24.622 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:25.255 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:54:27.175 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:54:27.817 W/native  ( 1661): W0000 00:00:1798890867.817011    6884 context_session_resource.cc:120] ContextAwareModel context_model cannot process the following RecognitionContext:
+01-02 11:54:29.858 I/NetworkRecognitionRnr( 1831): Using pair HTTP connection
+01-02 11:54:29.879 I/NetworkRecognitionRnr( 1831): Using pair HTTP connection
+01-02 11:54:30.451 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onCancel
+01-02 11:54:30.451 I/RecognitionServiceImpl( 1661): RecognitionService#onCancel
+01-02 11:54:30.451 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic close logged
+01-02 11:54:30.471 I/RemoteSpeechRecognitionService(  522): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+01-02 11:54:30.561 I/SodaAudioPusher( 1661): Sending end of audio to Soda.
+01-02 11:54:30.561 I/SodaSpeechRecognizer( 1661): startDetection successful
+01-02 11:54:30.564 I/SodaSpeechRecognizer( 1661): Offline recognizer - stop detection
+01-02 11:54:30.564 W/RecognitionClient( 1661): #onError space agsa_transcription_CANCELLED code -1!
+01-02 11:54:30.564 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session end logged
+01-02 11:54:30.564 I/AiAiSpeechRecognition( 1661): jjn
+01-02 11:54:30.660 W/RecognitionClient( 1661): #onRecognitionFinished already finished - ignoring
+01-02 11:54:30.699 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:54:32.379 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onStartListening
+01-02 11:54:32.380 I/RecognitionServiceImpl( 1661): RecognitionService#onStartListening
+01-02 11:54:32.380 I/IntentParsingUtil( 1661): Using language specified in RecognizerIntent: pt-BR
+01-02 11:54:32.380 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session start logged
+01-02 11:54:32.380 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] prefer offline logged
+01-02 11:54:32.381 I/SodaSpeechRecognizer( 1661): Offline recognizer - start listening
+01-02 11:54:32.381 I/SodaSpeechRecognizer( 1661): Initialize Soda [locale: pt-BR]
+01-02 11:54:32.390 W/lpj     ( 1661): The metadata proto for [es-ES, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.390 W/lpj     ( 1661): The metadata proto for [en-US, 3008] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.391 W/lpj     ( 1661): The metadata proto for [fr-FR, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.391 W/lpj     ( 1661): The metadata proto for [de-DE, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.393 W/lpj     ( 1661): The metadata proto for [it-IT, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.393 I/SodaLPDirGenerator( 1661): Found matching installed packs: 
+01-02 11:54:32.395 W/SodaLPDirGenerator( 1661): Returning no LP, as MDD does not support this locale.
+01-02 11:54:32.395 E/SodaSpeechRecognizer( 1661): Failed to get language pack of required locale: error 12
+01-02 11:54:32.395 W/RecognitionClient( 1661): #onError space agsa_transcription_LANGUAGE_PACK_ERROR code 12!
+01-02 11:54:32.395 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic close logged
+01-02 11:54:32.396 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session end logged
+01-02 11:54:32.396 I/AiAiSpeechRecognition( 1661): jjo: Locale not supported
+01-02 11:54:32.403 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:54:32.416 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onCheckRecognitionSupport#AndroidU
+01-02 11:54:32.416 I/AiAiSpeechRecognition( 1661): #onCheckRecognitionSupport
+01-02 11:54:32.416 I/IntentParsingUtil( 1661): Using language specified in RecognizerIntent: pt-BR
+01-02 11:54:32.416 I/AiAiSpeechRecognition( 1661): onStartCheckRecognitionSupport(): callingPackageName: UNKNOWN
+01-02 11:54:32.416 I/ModelManagerImpl( 1661): #onCheckRecognitionSupport
+01-02 11:54:32.440 W/lpj     ( 1661): The metadata proto for [es-ES, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.440 W/lpj     ( 1661): The metadata proto for [en-US, 3008] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.441 W/lpj     ( 1661): The metadata proto for [fr-FR, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.444 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_fr-FR_3003_zipfile' from location: https://dl.google.com/android/voice/soda/fr-FR/v3003/soda-fr-FR-v3003.zip
+01-02 11:54:32.445 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_it-IT_3000_zipfile' from location: https://dl.google.com/android/voice/soda/it-IT/v3000/soda-it-IT-v3000.zip
+01-02 11:54:32.450 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_en-US_3008_zipfile' from location: https://dl.google.com/android/voice/soda/en-US/v3008/soda-en-US-v3008.zip
+01-02 11:54:32.450 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_es-ES_3000_zipfile' from location: https://dl.google.com/android/voice/soda/es-ES/v3000/soda-es-ES-v3000.zip
+01-02 11:54:32.450 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_de-DE_3003_zipfile' from location: https://dl.google.com/android/voice/soda/de-DE/v3003/soda-de-DE-v3003.zip
+01-02 11:54:32.453 W/lpj     ( 1661): The metadata proto for [de-DE, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.454 W/lpj     ( 1661): The metadata proto for [it-IT, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:54:32.464 I/AiAiSpeechRecognition( 1661): onEndCheckRecognitionSupport success: # ijd@a656d0d4
+01-02 11:54:32.527 I/RecognitionServiceImpl( 2736): RecognitionService#onStartListening
+01-02 11:54:32.527 I/IntentParsingUtil( 2736): Using language specified in RecognizerIntent: pt-BR
+01-02 11:54:32.527 I/RecognitionServiceImpl( 2736): Create an attribution context to skip platform permission check
+01-02 11:54:32.533 I/SodaSpeechRecognizer( 2736): Offline recognizer - start listening
+01-02 11:54:32.533 I/SodaSpeechRecognizer( 2736): Initialize Soda [locale: pt-BR]
+01-02 11:54:32.536 I/SodaLPDirGenerator( 2736): Found matching installed packs: 
+01-02 11:54:32.538 W/SodaLPDirGenerator( 2736): Returning no LP, as MDD does not support this locale.
+01-02 11:54:32.538 E/SodaSpeechRecognizer( 2736): Failed to get language pack of required locale: error 12
+01-02 11:54:32.538 W/RecognitionClient( 2736): #onError space agsa_transcription_LANGUAGE_PACK_ERROR code 12!
+01-02 11:54:32.542 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:54:32.796 I/RecognitionServiceImpl( 2736): RecognitionService#onStartListening
+01-02 11:54:32.796 I/IntentParsingUtil( 2736): Using language specified in RecognizerIntent: pt-BR
+01-02 11:54:32.796 I/RecognitionServiceImpl( 2736): Create an attribution context to skip platform permission check
+01-02 11:54:32.814 I/NetworkSpeechRecognizer( 2736): Online recognizer - start listening
+01-02 11:54:32.815 I/SodaSpeechRecognizer( 2736): Offline recognizer - start listening
+01-02 11:54:32.815 I/SodaSpeechRecognizer( 2736): Initialize Soda [locale: pt-BR]
+01-02 11:54:32.822 I/SodaLPDirGenerator( 2736): Found matching installed packs: 
+01-02 11:54:32.826 W/SodaLPDirGenerator( 2736): Returning no LP, as MDD does not support this locale.
+01-02 11:54:32.826 E/SodaSpeechRecognizer( 2736): Failed to get language pack of required locale: error 12
+01-02 11:54:40.661 I/Soda    ( 1661): TTL (10 seconds) reached - destroy SODA
+01-02 11:55:24.995 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:55:24.996 I/RemoteSpeechRecognitionService(  522): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+01-02 11:55:24.996 I/RecognitionServiceImpl( 2736): RecognitionService#onCancel
+01-02 11:55:24.998 I/NetworkSpeechRecognizer( 2736): #cancel
+01-02 11:55:24.999 I/NetworkSpeechRecognizer( 2736): #failWithException
+01-02 11:55:24.999 I/SodaSpeechRecognizer( 2736): Offline recognizer - stop detection
+01-02 11:55:25.001 W/RecognitionClient( 2736): #onError space agsa_transcription_CANCELLED code -1!
+01-02 11:55:25.002 W/NetworkSpeechRecognizer( 2736): Recognizer network error
+01-02 11:55:25.002 W/NetworkSpeechRecognizer( 2736): hyu: CANCELLED
+01-02 11:55:25.008 I/RecognitionServiceImpl( 2736): RecognitionService#onStartListening
+01-02 11:55:25.009 I/IntentParsingUtil( 2736): Using language specified in RecognizerIntent: pt-BR
+01-02 11:55:25.009 I/RecognitionServiceImpl( 2736): Create an attribution context to skip platform permission check
+01-02 11:55:25.012 W/RecognitionClient( 2736): #onError space agsa_transcription_GRPC_ERROR code 1!
+01-02 11:55:25.021 W/RecognitionClient( 2736): #onError already finished - ignoring
+01-02 11:55:25.025 I/NetworkSpeechRecognizer( 2736): Online recognizer - start listening
+01-02 11:55:25.026 I/SodaSpeechRecognizer( 2736): Offline recognizer - start listening
+01-02 11:55:25.026 I/SodaSpeechRecognizer( 2736): Initialize Soda [locale: pt-BR]
+01-02 11:55:25.033 I/SodaLPDirGenerator( 2736): Found matching installed packs: 
+01-02 11:55:25.043 W/SodaLPDirGenerator( 2736): Returning no LP, as MDD does not support this locale.
+01-02 11:55:25.044 E/SodaSpeechRecognizer( 2736): Failed to get language pack of required locale: error 12
+01-02 11:55:32.684 I/RecognitionServiceImpl( 2736): RecognitionService#onCancel
+01-02 11:55:32.686 I/NetworkSpeechRecognizer( 2736): #cancel
+01-02 11:55:32.686 I/NetworkSpeechRecognizer( 2736): #failWithException
+01-02 11:55:32.687 I/SodaSpeechRecognizer( 2736): Offline recognizer - stop detection
+01-02 11:55:32.687 W/RecognitionClient( 2736): #onError space agsa_transcription_CANCELLED code -1!
+01-02 11:55:32.688 W/NetworkSpeechRecognizer( 2736): Recognizer network error
+01-02 11:55:32.688 W/NetworkSpeechRecognizer( 2736): hyu: CANCELLED
+01-02 11:55:32.688 W/RecognitionClient( 2736): #onError space agsa_transcription_GRPC_ERROR code 1!
+01-02 11:55:32.688 W/RecognitionClient( 2736): #onError already finished - ignoring
+01-02 11:55:32.792 I/RemoteSpeechRecognitionService(  522): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+01-02 11:55:32.995 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:55:54.134 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onStartListening
+01-02 11:55:54.135 I/RecognitionServiceImpl( 1661): RecognitionService#onStartListening
+01-02 11:55:54.135 I/IntentParsingUtil( 1661): Using language specified in RecognizerIntent: en-US
+01-02 11:55:54.135 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session start logged
+01-02 11:55:54.135 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] prefer offline logged
+01-02 11:55:54.135 I/SodaSpeechRecognizer( 1661): Offline recognizer - start listening
+01-02 11:55:54.135 I/SodaSpeechRecognizer( 1661): Initialize Soda [locale: en-US]
+01-02 11:55:54.141 W/lpj     ( 1661): The metadata proto for [es-ES, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:55:54.143 W/lpj     ( 1661): The metadata proto for [en-US, 3008] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:55:54.144 W/lpj     ( 1661): The metadata proto for [fr-FR, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:55:54.144 W/lpj     ( 1661): The metadata proto for [de-DE, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:55:54.144 W/lpj     ( 1661): The metadata proto for [it-IT, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:55:54.145 I/SodaLPDirGenerator( 1661): Found matching installed packs: en-US_v3008
+01-02 11:55:54.149 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_fr-FR_3003_zipfile' from location: https://dl.google.com/android/voice/soda/fr-FR/v3003/soda-fr-FR-v3003.zip
+01-02 11:55:54.150 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_it-IT_3000_zipfile' from location: https://dl.google.com/android/voice/soda/it-IT/v3000/soda-it-IT-v3000.zip
+01-02 11:55:54.150 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_en-US_3008_zipfile' from location: https://dl.google.com/android/voice/soda/en-US/v3008/soda-en-US-v3008.zip
+01-02 11:55:54.151 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_es-ES_3000_zipfile' from location: https://dl.google.com/android/voice/soda/es-ES/v3000/soda-es-ES-v3000.zip
+01-02 11:55:54.151 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_de-DE_3003_zipfile' from location: https://dl.google.com/android/voice/soda/de-DE/v3003/soda-de-DE-v3003.zip
+01-02 11:55:54.153 I/SodaLPDirGenerator( 1661): Returning LanguagePack directory: /data/user/0/com.google.android.as/files/datadownload/shared/public/datadownloadfile_1798890680870
+01-02 11:55:54.154 I/SodaSpeechRecognizer( 1661): Initialize Soda with language pack directory
+01-02 11:55:54.154 I/SodaSpeechRecognizer( 1661): Log languagePackInfo and personalizationInfo to westWorld logger.
+01-02 11:55:54.154 I/Soda    ( 1661): Creating new SodaSharedResources
+01-02 11:55:54.154 W/native  ( 1661): W0000 00:00:1798890954.154925    2046 soda_client.cc:63] UNKNOWN: No class registered for key 'AndroidDataProviderModule'.; Attempt to instantiate unregistered class 'AndroidDataProviderModule'. Verify that this class is linked into the binary and registered using the REGISTER_CLASS macro. [type.googleapis.com/util.ErrorSpacePayload='SpeechErrorSpace::SpeechError(-73550)']
+01-02 11:55:54.154 W/native  ( 1661): ./speech/greco3/core/registry.h:84
+01-02 11:55:54.214 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic open logged
+01-02 11:55:54.606 I/SodaDetectionHandler( 1661): Initialized SODA with status: 0
+01-02 11:55:54.606 I/SodaSpeechRecognizer( 1661): Offline recognizer - start detection
+01-02 11:55:54.608 I/SodaAudioPusher( 1661): Starting to push audio to Soda
+01-02 11:55:55.302 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:55:55.943 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:55:57.230 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:55:57.230 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:55:57.874 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:55:57.880 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:55:59.147 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:55:59.147 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:55:59.782 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:55:59.782 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:01.068 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:01.068 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:01.702 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:01.703 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:01.705 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:03.629 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:03.630 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:05.543 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:06.186 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:09.382 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:10.022 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:11.942 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:12.592 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:13.223 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:13.223 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:13.224 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:15.142 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:15.782 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:17.701 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:17.702 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:20.262 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:20.264 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:22.232 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:22.284 I/A       ( 1831): getModuleProperties: device does not support SoundTrigger recognition
+01-02 11:56:22.821 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:22.832 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:24.111 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:24.115 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:24.741 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:24.741 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:25.381 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:25.381 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:26.667 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:26.668 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:27.310 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:27.310 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:27.333 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onCancel
+01-02 11:56:27.334 I/RecognitionServiceImpl( 1661): RecognitionService#onCancel
+01-02 11:56:27.339 I/RemoteSpeechRecognitionService(  522): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+01-02 11:56:27.411 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic close logged
+01-02 11:56:27.411 I/SodaSpeechRecognizer( 1661): Offline recognizer - stop detection
+01-02 11:56:27.412 W/RecognitionClient( 1661): #onError space agsa_transcription_CANCELLED code -1!
+01-02 11:56:27.412 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session end logged
+01-02 11:56:27.412 I/AiAiSpeechRecognition( 1661): jjn
+01-02 11:56:27.433 I/SodaAudioPusher( 1661): Sending end of audio to Soda.
+01-02 11:56:27.466 I/SodaSpeechRecognizer( 1661): startDetection successful
+01-02 11:56:27.554 W/RecognitionClient( 1661): #onRecognitionFinished already finished - ignoring
+01-02 11:56:27.713 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:56:28.310 I/OcrModelUpStIntentOp( 5590): Downloading text recognizer
+01-02 11:56:29.399 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onStartListening
+01-02 11:56:29.400 I/RecognitionServiceImpl( 1661): RecognitionService#onStartListening
+01-02 11:56:29.400 I/IntentParsingUtil( 1661): Using language specified in RecognizerIntent: fr-FR
+01-02 11:56:29.400 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session start logged
+01-02 11:56:29.400 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] prefer offline logged
+01-02 11:56:29.401 I/SodaSpeechRecognizer( 1661): Offline recognizer - start listening
+01-02 11:56:29.401 I/SodaSpeechRecognizer( 1661): Initialize Soda [locale: fr-FR]
+01-02 11:56:29.442 W/lpj     ( 1661): The metadata proto for [es-ES, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:56:29.446 W/lpj     ( 1661): The metadata proto for [en-US, 3008] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:56:29.450 W/lpj     ( 1661): The metadata proto for [fr-FR, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:56:29.454 W/lpj     ( 1661): The metadata proto for [de-DE, 3003] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:56:29.454 W/lpj     ( 1661): The metadata proto for [it-IT, 3000] is depending on the legacy SupportedDomainIds list. Please migrate to the DomainToRecognizer map.
+01-02 11:56:29.456 I/SodaLPDirGenerator( 1661): Found matching installed packs: fr-FR_v3003
+01-02 11:56:29.465 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_fr-FR_3003_zipfile' from location: https://dl.google.com/android/voice/soda/fr-FR/v3003/soda-fr-FR-v3003.zip
+01-02 11:56:29.466 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_it-IT_3000_zipfile' from location: https://dl.google.com/android/voice/soda/it-IT/v3000/soda-it-IT-v3000.zip
+01-02 11:56:29.466 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_en-US_3008_zipfile' from location: https://dl.google.com/android/voice/soda/en-US/v3008/soda-en-US-v3008.zip
+01-02 11:56:29.467 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_es-ES_3000_zipfile' from location: https://dl.google.com/android/voice/soda/es-ES/v3000/soda-es-ES-v3000.zip
+01-02 11:56:29.468 I/ZipLPPopulator( 1661): Updated file group for group 'langpack-domain_de-DE_3003_zipfile' from location: https://dl.google.com/android/voice/soda/de-DE/v3003/soda-de-DE-v3003.zip
+01-02 11:56:29.480 I/SodaLPDirGenerator( 1661): Returning LanguagePack directory: /data/user/0/com.google.android.as/files/datadownload/shared/public/datadownloadfile_1798890680872
+01-02 11:56:29.480 I/SodaSpeechRecognizer( 1661): Initialize Soda with language pack directory
+01-02 11:56:29.480 I/SodaSpeechRecognizer( 1661): Log languagePackInfo and personalizationInfo to westWorld logger.
+01-02 11:56:29.496 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic open logged
+01-02 11:56:29.542 I/Soda    ( 1661): Creating new SodaSharedResources
+01-02 11:56:29.543 W/native  ( 1661): W0000 00:00:1798890989.543209    2046 soda_client.cc:63] UNKNOWN: No class registered for key 'AndroidDataProviderModule'.; Attempt to instantiate unregistered class 'AndroidDataProviderModule'. Verify that this class is linked into the binary and registered using the REGISTER_CLASS macro. [type.googleapis.com/util.ErrorSpacePayload='SpeechErrorSpace::SpeechError(-73550)']
+01-02 11:56:29.543 W/native  ( 1661): ./speech/greco3/core/registry.h:84
+01-02 11:56:29.711 I/SodaDetectionHandler( 1661): Initialized SODA with status: 0
+01-02 11:56:29.711 I/SodaSpeechRecognizer( 1661): Offline recognizer - start detection
+01-02 11:56:29.716 I/SodaAudioPusher( 1661): Starting to push audio to Soda
+01-02 11:56:35.506 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:38.075 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:38.707 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:40.625 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:41.271 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:41.906 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:43.832 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:44.465 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:46.386 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:48.306 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:50.232 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:50.866 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:52.786 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:53.432 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:54.065 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:55.346 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:56:56.627 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] start of speech logged
+01-02 11:56:58.551 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] end of speech logged
+01-02 11:57:01.650 I/AiAi    ( 1661): AiAiSpeechRecognitionService#onCancel
+01-02 11:57:01.650 I/RecognitionServiceImpl( 1661): RecognitionService#onCancel
+01-02 11:57:01.650 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] mic close logged
+01-02 11:57:01.654 I/SodaSpeechRecognizer( 1661): Offline recognizer - stop detection
+01-02 11:57:01.654 W/RecognitionClient( 1661): #onError space agsa_transcription_CANCELLED code -1!
+01-02 11:57:01.654 I/AiAiSpeechRecognition( 1661): [AiAi RecognitionService] session end logged
+01-02 11:57:01.654 I/AiAiSpeechRecognition( 1661): jjn
+01-02 11:57:01.655 I/SodaAudioPusher( 1661): Sending end of audio to Soda.
+01-02 11:57:01.659 I/SodaSpeechRecognizer( 1661): startDetection successful
+01-02 11:57:01.690 I/RemoteSpeechRecognitionService(  522): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+01-02 11:57:01.739 W/RecognitionClient( 1661): #onRecognitionFinished already finished - ignoring
+01-02 11:57:01.919 E/SpeechRecognizer( 5291): not connected to the recognition service
+01-02 11:57:02.242 I/A       ( 1665): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)

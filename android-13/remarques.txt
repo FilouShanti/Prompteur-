@@ -1,0 +1,64 @@
+[normal] reconnaissance vocale sur ce téléphone : présente=true, embarquée (sans internet)=true, service du téléphone en dernier recours après celui de Google=true
+[normal] micro : refus touché
+[normal] micro : refusé, la chanson est affichée, bouton d'écoute à l'arrêt
+[normal] micro : une ligne touchée, pas de nouvelle demande
+[normal] micro accepté : état de l'écoute 5 s après = ON
+[normal] modes : le mode « comme le téléphone » a suivi le téléphone en pleine chanson, dans les deux sens, sans rien interrompre
+[normal] captures lues en 25 s : titre=« Carry Me Homne », artiste=« The River Band », 4 couplets
+[normal] Morning on the river
+[normal] Light across the water
+[normal] I row against the current and I sing to keep the time
+[normal] The valley wakes up slowly
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] 
+[normal] Evening on the river
+[normal] Stars across the water
+[normal] The oars are getting heavy but the song is keeping time
+[normal] The valley falls asleep
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] capture 1 : onglets reconnus=true, lu au-dessus=[Carry Me Homne, The River Band]
+[normal] capture 2 : onglets reconnus=true, lu au-dessus=[Carry Me Home, The River Band]
+[normal] langue des anciennes chansons après revérification : {Italiana=it-IT, Chiffres=es-ES}
+[normal] journal copié par un appui long sur le logo :
+[normal] Singer Prompter 0.1.42 (42), Google sdk_gphone64_x86_64, Android 13 (33), téléphone en en-US
+[normal] services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+[normal] 0.0 chanson en en-US
+[normal] 0.0 paroles : 8 lignes, 28 mots, on part de la 1, suivi au rythme
+[normal] 0.4 EMBEDDED en en-US : embarqué
+[normal] 0.8 EMBEDDED n°1, 367 ms, micro à 317, sans un mot, arrêtée
+[normal] 3.1 chanson en en-US
+[normal] 3.2 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 3.3 ligne 6 touchée
+[normal] 3.4 EMBEDDED en en-US : embarqué
+[normal] 8.5 EMBEDDED n°1, 5102 ms, micro à 257, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+[normal] 40.5 chanson en en-US
+[normal] 40.5 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 40.8 EMBEDDED en en-US : embarqué
+[normal] 53.1 EMBEDDED n°1, 12302 ms, micro à 96, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+[normal] 62.0 chanson en en-US
+[normal] 62.0 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 64.0 chanson en en-US
+[normal] 64.2 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 64.4 EMBEDDED en en-US : embarqué
+[normal] 67.3 ligne 3 touchée
+[normal] 67.4 EMBEDDED n°1, 3000 ms, micro à 98, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+[normal] paysage : écran de 2400 px, réservé à gauche=136 px, à droite=0 px
+[normal] son : coupé pendant l'écoute, remis après, sonnerie comprise (avant et après : [false, false, false, false] ; encore coupé juste après la pause : true). Sonnerie pendant l'écoute : muette elle aussi (sur ce téléphone elle suit le son du système), puis remise
+[normal] écoute : moteur présent=true, état 4 s après l'ouverture=ON
+[normal] modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois
+[normal] langue, lancement 1 : aucune demande de téléchargement
+[normal] texte de 300 lignes : ouvert en 827 ms, saut à la fin en 650 ms
+[normal] texte de 1500 lignes : ouvert en 1866 ms, saut à la fin en 2633 ms
+[normal] langue d'écoute choisie pour douze chansons : de-DE, en-US, es-ES, fr-FR, it-IT, pt-BR, nl-NL, sv-SE, pl-PL, ro-RO, tr-TR, id-ID
+[normal] détecteur de langue sur « 1 2 3 4 / 5 6 7 8 / 1 2 3 4 » : en 16 %, da 12 %, am 7 %, hu 5 % ; langue retenue : null
+[normal] détecteur de langue sur « La la la la / Na na na na / Oh oh oh oh / La la la la » : ar-Latn 31 %, st 10 %, es 8 %, da 8 % ; langue retenue : null
+[normal] détecteur de langue sur « Yeah yeah yeah / Oh oh oh » : en 98 % ; langue retenue : null
+[normal] détecteur de langue sur « Hello » : en 51 %, es 6 %, sv 3 %, haw 2 % ; langue retenue : null

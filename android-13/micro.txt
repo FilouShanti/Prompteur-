@@ -1,0 +1,8 @@
+
+app.singprompter.MicroTest:.
+
+Time: 30.628
+
+OK (1 test)
+
+

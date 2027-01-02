@@ -1,0 +1,84 @@
+01-02 11:50:19.003 I/SingerPrompter( 3035): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:50:19.004 I/SingerPrompter( 3035): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:50:22.307 I/SingerPrompter( 3035): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:50:22.685 I/SingerPrompter( 3035): ligne 4 touchée
+01-02 11:50:26.545 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:50:26.619 I/SingerPrompter( 3134): paroles : 8 lignes, 28 mots, on part de la 1, suivi au rythme
+01-02 11:50:45.889 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:50:45.908 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:06.019 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:06.046 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:07.267 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:07.322 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:10.465 I/SingerPrompter( 3134): ligne 3 touchée
+01-02 11:51:11.799 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:11.846 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:11.950 I/SingerPrompter( 3134): ligne 10 touchée
+01-02 11:51:12.109 I/SingerPrompter( 3134): paroles : 20 lignes, 82 mots, on part de la 8, suivi au rythme
+01-02 11:51:12.415 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:17.156 I/SingerPrompter( 3134): paroles : 26 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:17.467 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:20.989 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:21.004 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:21.826 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:21.857 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:51:25.175 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:25.191 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:26.264 I/SingerPrompter( 3134): paroles : 2 lignes, 4 mots, on part de la 1, suivi au rythme
+01-02 11:51:27.467 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:27.499 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:34.240 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:34.254 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:39.121 I/SingerPrompter( 3134): ligne 9 touchée
+01-02 11:51:39.144 I/SingerPrompter( 3134): ligne 9 choisie en faisant défiler
+01-02 11:51:41.627 I/SingerPrompter( 3134): paroles : 23 lignes, 84 mots, on part de la 9, suivi au rythme
+01-02 11:51:44.486 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:44.522 I/SingerPrompter( 3134): paroles : 23 lignes, 84 mots, on part de la 1, suivi au rythme
+01-02 11:51:45.652 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:45.678 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:49.383 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:51:49.409 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:49.511 I/SingerPrompter( 3134): ligne 6 touchée
+01-02 11:51:51.736 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:51.812 I/SingerPrompter( 3134): ligne 6 touchée
+01-02 11:51:54.197 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:54.284 I/SingerPrompter( 3134): ligne 6 touchée
+01-02 11:52:00.040 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:52:00.177 I/SingerPrompter( 3134): paroles : 600 lignes, 2400 mots, on part de la 1, suivi au rythme
+01-02 11:52:01.314 I/SingerPrompter( 3134): ligne 598 touchée
+01-02 11:52:03.449 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:52:03.944 I/SingerPrompter( 3134): paroles : 3000 lignes, 12000 mots, on part de la 1, suivi au rythme
+01-02 11:52:09.899 I/SingerPrompter( 3134): ligne 2998 touchée
+01-02 11:52:23.325 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:52:23.332 I/SingerPrompter( 3134): paroles : 2 lignes, 4 mots, on part de la 1, suivi au rythme
+01-02 11:52:34.828 I/SingerPrompter( 3134): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:52:34.868 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:36.057 I/SingerPrompter( 3134): ligne 7 touchée
+01-02 11:52:36.802 I/SingerPrompter( 3134): paroles : 20 lignes, 82 mots, on part de la 6, suivi au rythme
+01-02 11:52:37.011 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:52:41.210 I/SingerPrompter( 3134): paroles : 26 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:52:41.451 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:52:45.392 I/SingerPrompter( 3134): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:52:45.730 I/SingerPrompter( 3134): paroles : 19 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:52:46.461 I/SingerPrompter( 3134): ligne 13 touchée
+01-02 11:52:47.362 I/SingerPrompter( 3134): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:53:13.464 I/SingerPrompter( 3818): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:53:13.570 I/SingerPrompter( 3818): paroles : 26 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:14.595 I/SingerPrompter( 3818): ligne 7 touchée
+01-02 11:53:15.421 I/SingerPrompter( 3818): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:19.731 I/SingerPrompter( 3818): paroles : 32 lignes, 82 mots, on part de la 9, suivi au rythme
+01-02 11:53:20.056 I/SingerPrompter( 3818): paroles : 26 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:24.065 I/SingerPrompter( 3818): paroles : 26 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:53:24.334 I/SingerPrompter( 3818): paroles : 20 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:53:25.060 I/SingerPrompter( 3818): ligne 14 touchée
+01-02 11:53:25.996 I/SingerPrompter( 3818): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:53:56.962 I/SingerPrompter( 4218): services vocaux : aucun ; choisi : celui du téléphone ; embarqué : non ; par défaut : inconnu
+01-02 11:53:57.033 I/SingerPrompter( 4218): paroles : 32 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:58.014 I/SingerPrompter( 4218): ligne 7 touchée
+01-02 11:53:58.808 I/SingerPrompter( 4218): paroles : 23 lignes, 82 mots, on part de la 3, suivi au rythme
+01-02 11:54:03.009 I/SingerPrompter( 4218): paroles : 36 lignes, 82 mots, on part de la 5, suivi au rythme
+01-02 11:54:03.298 I/SingerPrompter( 4218): paroles : 32 lignes, 82 mots, on part de la 5, suivi au rythme
+01-02 11:54:07.240 I/SingerPrompter( 4218): paroles : 32 lignes, 82 mots, on part de la 5, suivi au rythme
+01-02 11:54:07.503 I/SingerPrompter( 4218): paroles : 27 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:54:08.295 I/SingerPrompter( 4218): ligne 19 touchée
+01-02 11:54:09.211 I/SingerPrompter( 4218): paroles : 21 lignes, 66 mots, on part de la 1, suivi au rythme

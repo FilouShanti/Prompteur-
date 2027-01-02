@@ -1,0 +1,84 @@
+[normal] reconnaissance vocale sur ce téléphone : présente=true, embarquée (sans internet)=true, service du téléphone en dernier recours après celui de Google=true
+[normal] micro : refus touché
+[normal] micro : refusé, la chanson est affichée, bouton d'écoute à l'arrêt
+[normal] micro : une ligne touchée, pas de nouvelle demande
+[normal] micro accepté : état de l'écoute 5 s après = ON
+[normal] modes : le mode « comme le téléphone » a suivi le téléphone en pleine chanson, dans les deux sens, sans rien interrompre
+[normal] captures lues en 27 s : titre=« Carry Me Homne », artiste=« The River Band », 4 couplets
+[normal] Morning on the river
+[normal] Light across the water
+[normal] I row against the current and I sing to keep the time
+[normal] The valley wakes up slowly
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] 
+[normal] Evening on the river
+[normal] Stars across the water
+[normal] The oars are getting heavy but the song is keeping time
+[normal] The valley falls asleep
+[normal] 
+[normal] Oh, carry me home
+[normal] Carry me home tonight
+[normal] Oh, carry me home
+[normal] The river knows the way
+[normal] capture 1 : onglets reconnus=true, lu au-dessus=[Carry Me Homne, The River Band]
+[normal] capture 2 : onglets reconnus=true, lu au-dessus=[Carry Me Home, The River Band]
+[normal] langue des anciennes chansons après revérification : {Italiana=it-IT, Chiffres=es-ES}
+[normal] journal copié par un appui long sur le logo :
+[normal] Singer Prompter 0.1.42 (42), Google sdk_gphone64_x86_64, Android 15 (35), téléphone en en-US
+[normal] services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+[normal] 0.0 chanson en en-US
+[normal] 0.2 paroles : 8 lignes, 28 mots, on part de la 1, suivi au rythme
+[normal] 0.4 EMBEDDED en en-US : embarqué
+[normal] 0.9 EMBEDDED n°1, 554 ms, micro muet, sans un mot, arrêtée
+[normal] 4.5 chanson en en-US
+[normal] 4.7 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 4.8 ligne 6 touchée
+[normal] 4.9 EMBEDDED en en-US : embarqué
+[normal] 5.7 EMBEDDED n°1, 836 ms, micro à 704, sans un mot, son -2, au plus -2, 1 niveaux, erreur 12, moteur neuf
+[normal] 5.9 OFFLINE en en-US : com.google.android.tts
+[normal] 5.9 embarqué, en-US : inconnue ; installées : aucune ; téléchargeables : 0 ; par internet : 0
+[normal] 7.0 OFFLINE n°2, 1089 ms, micro muet, sans un mot, erreur 13, moteur neuf
+[normal] 7.2 ONLINE en en-US : com.google.android.tts
+[normal] 10.5 ONLINE n°3, 3265 ms, micro à 1019, sans un mot, son -1, au plus 2, 45 niveaux, arrêtée
+[normal] 44.2 chanson en en-US
+[normal] 44.3 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 44.5 EMBEDDED en en-US : embarqué
+[normal] 44.7 EMBEDDED n°1, 161 ms, micro muet, sans un mot, erreur 13, moteur neuf
+[normal] 44.8 OFFLINE en en-US : com.google.android.tts
+[normal] 45.3 OFFLINE n°2, 470 ms, micro muet, sans un mot, erreur 13, moteur neuf
+[normal] 45.3 embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+[normal] 45.5 ONLINE en en-US : com.google.android.tts
+[normal] 66.5 ONLINE n°3, 20989 ms, micro à 247, sans un mot, son -1, au plus 2, 93 niveaux, arrêtée
+[normal] 77.8 chanson en en-US
+[normal] 77.9 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 78.2 EMBEDDED en en-US : embarqué
+[normal] 78.3 EMBEDDED n°1, 12 ms, micro muet, sans un mot, arrêtée
+[normal] 81.0 chanson en en-US
+[normal] 81.1 paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+[normal] 81.3 EMBEDDED en en-US : embarqué
+[normal] 81.4 EMBEDDED n°1, 12 ms, micro muet, sans un mot, erreur 13, moteur neuf
+[normal] 81.4 embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+[normal] 81.5 OFFLINE en en-US : com.google.android.tts
+[normal] 81.5 OFFLINE n°2, 53 ms, micro muet, sans un mot, erreur 13, moteur neuf
+[normal] 81.8 ONLINE en en-US : com.google.android.tts
+[normal] 84.2 ligne 3 touchée
+[normal] 84.3 ONLINE n°3, 2524 ms, micro à 31, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+[normal] paysage : écran de 2400 px, réservé à gauche=136 px, à droite=0 px
+[normal] son : coupé pendant l'écoute, remis après, sonnerie comprise (avant et après : [false, false, false, false] ; encore coupé juste après la pause : true). Sonnerie pendant l'écoute : muette elle aussi (sur ce téléphone elle suit le son du système), puis remise
+[normal] écoute : moteur présent=true, état 4 s après l'ouverture=ON
+[normal] modes : jour, bleu, nuit et « comme le téléphone » essayés par le menu du logo ; fond et barre du téléphone vérifiés à chaque fois
+[normal] langue, lancement 1 : demande n°1 partie, Android a posé sa question, refusée ; écoute ON
+[normal] langue, lancement 2 : aucune demande de téléchargement
+[normal] langue, lancement 3 : demande n°2 partie, Android a posé sa question, refusée ; écoute ON
+[normal] langue : 2 demandes en tout, question vue 2 fois
+[normal] texte de 300 lignes : ouvert en 628 ms, saut à la fin en 696 ms
+[normal] texte de 1500 lignes : ouvert en 6604 ms, saut à la fin en 1366 ms
+[normal] langue d'écoute choisie pour douze chansons : de-DE, en-US, es-ES, fr-FR, it-IT, pt-BR, nl-NL, sv-SE, pl-PL, ro-RO, tr-TR, id-ID
+[normal] détecteur de langue sur « 1 2 3 4 / 5 6 7 8 / 1 2 3 4 » : en 16 %, da 12 %, am 7 %, hu 5 % ; langue retenue : null
+[normal] détecteur de langue sur « La la la la / Na na na na / Oh oh oh oh / La la la la » : ar-Latn 31 %, st 10 %, es 8 %, da 8 % ; langue retenue : null
+[normal] détecteur de langue sur « Yeah yeah yeah / Oh oh oh » : en 98 % ; langue retenue : null
+[normal] détecteur de langue sur « Hello » : en 51 %, es 6 %, sv 3 %, haw 2 % ; langue retenue : null

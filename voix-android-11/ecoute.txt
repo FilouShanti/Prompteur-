@@ -1,0 +1,175 @@
+01-02 11:51:11.498 I/SingerPrompter( 5336): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:11.498 I/SingerPrompter( 5336): chanson en de-DE
+01-02 11:51:11.534 I/SingerPrompter( 5336): paroles : 15 lignes, 46 mots, on part de la 1, suivi au rythme
+01-02 11:51:11.830 I/SingerPrompter( 5336): OFFLINE en de-DE : com.google.android.googlequicksearchbox
+01-02 11:51:11.986 I/SingerPrompter( 5336): OFFLINE n°1, 157 ms, micro à 106, sans un mot, son -2, au plus -2, 1 niveaux, erreur 4, moteur neuf
+01-02 11:51:12.166 I/SingerPrompter( 5336): OFFLINE n°2, 56 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:51:12.420 I/SingerPrompter( 5336): ONLINE en de-DE : com.google.android.googlequicksearchbox
+01-02 11:51:17.485 I/SingerPrompter( 5336): ONLINE n°3, 5066 ms, micro à 62, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:51:20.518 I/SingerPrompter( 5336): ligne 2 après 3 mots, 3 entendus, rythme inconnu
+01-02 11:51:21.584 I/SingerPrompter( 5336): ONLINE n°4, 3978 ms, micro à 52, mots à 2262, son 3, au plus 10, 79 niveaux
+01-02 11:51:22.085 I/SingerPrompter( 5336): ligne 3 après 6 mots, 6 entendus, rythme inconnu
+01-02 11:51:25.116 I/SingerPrompter( 5336): ligne 4 après 10 mots, 11 entendus, 1.4 mots/s
+01-02 11:51:25.328 I/SingerPrompter( 5336): ONLINE n°5, 3682 ms, micro à 54, mots à 1766, son 2, au plus 10, 73 niveaux, 7 mots retrouvés sur 7 chantés
+01-02 11:51:25.936 I/SingerPrompter( 5336): ligne 5 après 12 mots, 12 entendus, 1.4 mots/s
+01-02 11:51:28.932 I/SingerPrompter( 5336): ligne 6 après 15 mots, 17 entendus, 1.4 mots/s
+01-02 11:51:29.073 I/SingerPrompter( 5336): ONLINE n°6, 3685 ms, micro à 53, mots à 1698, son 5, au plus 10, 73 niveaux, 5 mots retrouvés sur 6 chantés
+01-02 11:51:29.762 I/SingerPrompter( 5336): ligne 7 après 18 mots, 18 entendus, 1.2 mots/s
+01-02 11:51:32.819 I/SingerPrompter( 5336): ligne 8 après 22 mots, 23 entendus, 1.2 mots/s
+01-02 11:51:32.990 I/SingerPrompter( 5336): ONLINE n°7, 3856 ms, micro à 56, mots à 1808, son 2, au plus 10, 75 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:51:33.637 I/SingerPrompter( 5336): ligne 9 après 24 mots, 24 entendus, 1.2 mots/s
+01-02 11:51:36.599 I/SingerPrompter( 5336): ligne 10 après 27 mots, 27 entendus, 2.7 mots/s
+01-02 11:51:37.597 I/SingerPrompter( 5336): ONLINE n°8, 4545 ms, micro à 53, mots à 2891, son 3, au plus 10, 90 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:51:38.144 I/SingerPrompter( 5336): ligne 11 au rythme, la 10 est sûre
+01-02 11:51:40.611 I/SingerPrompter( 5336): ONLINE n°9, 2953 ms, micro à 53, mots à 1933, son 3, au plus 10, 58 niveaux, 3 mots retrouvés sur 3 chantés
+01-02 11:51:41.131 I/SingerPrompter( 5336): ligne 12 après 35 mots, 35 entendus, 1.4 mots/s
+01-02 11:51:43.431 I/SingerPrompter( 5336): ligne 13 après 38 mots, 39 entendus, 1.4 mots/s
+01-02 11:51:44.246 I/SingerPrompter( 5336): ligne 14 après 41 mots, 41 entendus, 1.4 mots/s
+01-02 11:51:44.426 I/SingerPrompter( 5336): ONLINE n°10, 3755 ms, micro à 54, mots à 1748, son 4, au plus 10, 74 niveaux, 9 mots retrouvés sur 9 chantés
+01-02 11:51:47.198 I/SingerPrompter( 5336): ligne 15 après 44 mots, 43 entendus, 2.5 mots/s
+01-02 11:51:47.343 I/SingerPrompter( 5336): ONLINE n°11, 2855 ms, micro à 52, mots à 2196, son 4, au plus 10, 56 niveaux, 1 mots retrouvés sur 3 chantés
+01-02 11:51:50.603 I/SingerPrompter( 5336): ONLINE n°12, 3199 ms, micro à 52, sans un mot, son -2, au plus -2, 62 niveaux, 2 mots retrouvés sur 2 chantés, arrêtée
+01-02 11:51:52.359 I/SingerPrompter( 5336): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:51:52.359 I/SingerPrompter( 5336): chanson en en-US
+01-02 11:51:52.503 I/SingerPrompter( 5336): paroles : 12 lignes, 42 mots, on part de la 1, suivi au rythme
+01-02 11:51:52.683 I/SingerPrompter( 5336): OFFLINE en en-US : com.google.android.googlequicksearchbox
+01-02 11:51:57.827 I/SingerPrompter( 5336): OFFLINE n°1, 5143 ms, micro à 57, sans un mot, son -2, au plus -2, 102 niveaux, erreur 6
+01-02 11:52:02.999 I/SingerPrompter( 5336): OFFLINE n°2, 5051 ms, micro à 52, mots à 1857, son 4, au plus 10, 100 niveaux, erreur 6
+01-02 11:52:03.498 I/SingerPrompter( 5336): ligne 2 après 4 mots, 6 entendus, rythme inconnu
+01-02 11:52:05.014 I/SingerPrompter( 5336): ligne 3 après 8 mots, 8 entendus, rythme inconnu
+01-02 11:52:05.801 I/SingerPrompter( 5336): ligne 4 après 11 mots, 10 entendus, rythme inconnu
+01-02 11:52:06.597 I/SingerPrompter( 5336): ligne 5 après 13 mots, 13 entendus, 2.5 mots/s
+01-02 11:52:08.130 I/SingerPrompter( 5336): ligne 6 après 17 mots, 16 entendus, 3.8 mots/s
+01-02 11:52:08.265 I/SingerPrompter( 5336): OFFLINE n°3, 5143 ms, micro à 53, mots à 1789, son 4, au plus 10, 102 niveaux, 6 mots retrouvés sur 9 chantés
+01-02 11:52:08.932 I/SingerPrompter( 5336): ligne 7 après 20 mots, 18 entendus, 2.5 mots/s
+01-02 11:52:11.880 I/SingerPrompter( 5336): ligne 8 après 23 mots, 22 entendus, 2.5 mots/s
+01-02 11:52:12.673 I/SingerPrompter( 5336): ligne 9 après 25 mots, 23 entendus, 2.5 mots/s
+01-02 11:52:13.370 I/SingerPrompter( 5336): OFFLINE n°4, 5044 ms, micro à 52, mots à 1411, son 2, au plus 10, 100 niveaux, 6 mots retrouvés sur 7 chantés, erreur 6
+01-02 11:52:15.380 I/SingerPrompter( 5336): OFFLINE n°5, 1890 ms, micro à 52, mots à 1890, son 6, au plus 10, 37 niveaux
+01-02 11:52:15.613 I/SingerPrompter( 5336): ligne 10 après 29 mots, 26 entendus, 2.5 mots/s
+01-02 11:52:17.652 I/SingerPrompter( 5336): OFFLINE n°6, 2211 ms, micro à 49, mots à 2211, son 4, au plus 10, 43 niveaux, 3 mots retrouvés sur 4 chantés
+01-02 11:52:22.753 I/SingerPrompter( 5336): OFFLINE n°7, 5038 ms, micro à 51, mots à 1723, son 3, au plus 10, 100 niveaux, 1 mots retrouvés sur 2 chantés, erreur 6
+01-02 11:52:27.931 I/SingerPrompter( 5336): OFFLINE n°8, 5057 ms, micro à 53, mots à 1907, son 0, au plus 10, 100 niveaux, 1 mots retrouvés sur 1 chantés, erreur 6
+01-02 11:52:33.105 I/SingerPrompter( 5336): OFFLINE n°9, 5053 ms, micro à 52, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:52:38.274 I/SingerPrompter( 5336): OFFLINE n°10, 5048 ms, micro à 52, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:52:43.453 I/SingerPrompter( 5336): OFFLINE n°11, 5057 ms, micro à 53, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:52:45.562 I/SingerPrompter( 5336): OFFLINE n°12, 1987 ms, micro à 53, sans un mot, son -2, au plus -2, 36 niveaux, arrêtée
+01-02 11:52:46.471 I/SingerPrompter( 5336): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:52:46.471 I/SingerPrompter( 5336): chanson en es-ES
+01-02 11:52:46.530 I/SingerPrompter( 5336): paroles : 15 lignes, 44 mots, on part de la 1, suivi au rythme
+01-02 11:52:46.784 I/SingerPrompter( 5336): OFFLINE en es-ES : com.google.android.googlequicksearchbox
+01-02 11:52:46.825 I/SingerPrompter( 5336): OFFLINE n°1, 41 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:52:46.986 I/SingerPrompter( 5336): OFFLINE n°2, 32 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:52:47.241 I/SingerPrompter( 5336): ONLINE en es-ES : com.google.android.googlequicksearchbox
+01-02 11:52:52.297 I/SingerPrompter( 5336): ONLINE n°3, 5056 ms, micro à 56, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:52:56.030 I/SingerPrompter( 5336): ligne 2 après 3 mots, 4 entendus, rythme inconnu
+01-02 11:52:56.547 I/SingerPrompter( 5336): ONLINE n°4, 4129 ms, micro à 52, mots à 2089, son 4, au plus 10, 82 niveaux, 1 mots retrouvés sur 1 chantés
+01-02 11:52:56.854 I/SingerPrompter( 5336): ligne 3 après 6 mots, 6 entendus, rythme inconnu
+01-02 11:52:59.829 I/SingerPrompter( 5336): ligne 4 après 9 mots, 10 entendus, 1.4 mots/s
+01-02 11:53:00.749 I/SingerPrompter( 5336): ONLINE n°5, 4141 ms, micro à 53, mots à 1678, son 4, au plus 10, 82 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:53:01.349 I/SingerPrompter( 5336): ligne 5 après 12 mots, 12 entendus, 1.4 mots/s
+01-02 11:53:04.331 I/SingerPrompter( 5336): ligne 6 après 15 mots, 16 entendus, 1.9 mots/s
+01-02 11:53:05.102 I/SingerPrompter( 5336): ONLINE n°6, 4291 ms, micro à 52, mots à 2133, son 3, au plus 10, 85 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:53:05.126 I/SingerPrompter( 5336): ligne 7 au rythme, la 6 est sûre
+01-02 11:53:07.369 I/SingerPrompter( 5336): ligne 8 après 20 mots, 20 entendus, 1.9 mots/s
+01-02 11:53:09.412 I/SingerPrompter( 5336): ONLINE n°7, 4245 ms, micro à 54, mots à 1467, son 3, au plus 10, 84 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:53:09.681 I/SingerPrompter( 5336): ligne 9 après 24 mots, 24 entendus, 1.3 mots/s
+01-02 11:53:13.348 I/SingerPrompter( 5336): ligne 10 après 27 mots, 27 entendus, 1.3 mots/s
+01-02 11:53:14.151 I/SingerPrompter( 5336): ligne 11 après 29 mots, 29 entendus, 1.3 mots/s
+01-02 11:53:14.400 I/SingerPrompter( 5336): ONLINE n°8, 4927 ms, micro à 53, mots à 3470, son 2, au plus 10, 98 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:53:17.830 I/SingerPrompter( 5336): ligne 12 après 34 mots, 34 entendus, 1.9 mots/s
+01-02 11:53:17.930 I/SingerPrompter( 5336): ONLINE n°9, 3469 ms, micro à 52, mots à 1554, son 4, au plus 10, 68 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:53:20.781 I/SingerPrompter( 5336): ligne 13 après 37 mots, 37 entendus, 2.5 mots/s
+01-02 11:53:21.570 I/SingerPrompter( 5336): ligne 14 après 39 mots, 39 entendus, 2.5 mots/s
+01-02 11:53:21.840 I/SingerPrompter( 5336): ONLINE n°10, 3848 ms, micro à 53, mots à 2184, son 3, au plus 10, 76 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:53:24.529 I/SingerPrompter( 5336): ligne 15 au rythme, la 14 est sûre
+01-02 11:53:25.485 I/SingerPrompter( 5336): ONLINE n°11, 3584 ms, micro à 49, mots à 1665, son 4, au plus 10, 71 niveaux, 2 mots retrouvés sur 2 chantés
+01-02 11:53:27.689 I/SingerPrompter( 5336): ONLINE n°12, 2143 ms, micro à 52, sans un mot, son -2, au plus -2, 42 niveaux, 2 mots retrouvés sur 3 chantés, arrêtée
+01-02 11:53:29.067 I/SingerPrompter( 5336): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:53:29.067 I/SingerPrompter( 5336): chanson en fr-FR
+01-02 11:53:29.132 I/SingerPrompter( 5336): paroles : 16 lignes, 51 mots, on part de la 1, suivi au rythme
+01-02 11:53:29.382 I/SingerPrompter( 5336): OFFLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:53:29.455 I/SingerPrompter( 5336): OFFLINE n°1, 74 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:53:29.626 I/SingerPrompter( 5336): OFFLINE n°2, 47 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:53:29.882 I/SingerPrompter( 5336): ONLINE en fr-FR : com.google.android.googlequicksearchbox
+01-02 11:53:34.939 I/SingerPrompter( 5336): ONLINE n°3, 5058 ms, micro à 55, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:53:37.471 I/SingerPrompter( 5336): ligne 2 après 4 mots, 4 entendus, rythme inconnu
+01-02 11:53:38.465 I/SingerPrompter( 5336): ONLINE n°4, 3404 ms, micro à 52, mots à 1429, son 3, au plus 10, 67 niveaux, 3 mots retrouvés sur 3 chantés
+01-02 11:53:38.999 I/SingerPrompter( 5336): ligne 3 après 7 mots, 7 entendus, rythme inconnu
+01-02 11:53:41.942 I/SingerPrompter( 5336): ONLINE n°5, 3416 ms, micro à 52, mots à 2067, son 3, au plus 10, 67 niveaux, 3 mots retrouvés sur 3 chantés
+01-02 11:53:41.964 I/SingerPrompter( 5336): ligne 5 après 15 mots, 15 entendus, 2.5 mots/s
+01-02 11:53:44.914 I/SingerPrompter( 5336): ligne 6 après 18 mots, 18 entendus, 2.5 mots/s
+01-02 11:53:46.126 I/SingerPrompter( 5336): ONLINE n°6, 4120 ms, micro à 55, mots à 2327, son 2, au plus 10, 81 niveaux, 4 mots retrouvés sur 5 chantés
+01-02 11:53:46.448 I/SingerPrompter( 5336): ligne 7 après 21 mots, 21 entendus, 2.5 mots/s
+01-02 11:53:48.696 I/SingerPrompter( 5336): ligne 8 après 24 mots, 24 entendus, 2.5 mots/s
+01-02 11:53:49.472 I/SingerPrompter( 5336): ONLINE n°7, 3285 ms, micro à 52, mots à 1767, son 3, au plus 10, 65 niveaux, 4 mots retrouvés sur 4 chantés
+01-02 11:53:49.494 I/SingerPrompter( 5336): ligne 9 après 29 mots, 29 entendus, 2.7 mots/s
+01-02 11:53:53.880 I/SingerPrompter( 5336): ligne 10 après 32 mots, 32 entendus, 2.7 mots/s
+01-02 11:53:54.565 I/SingerPrompter( 5336): ONLINE n°8, 5024 ms, micro à 52, mots à 3692, son 1, au plus 10, 100 niveaux, 4 mots retrouvés sur 4 chantés
+01-02 11:53:54.697 I/SingerPrompter( 5336): ligne 11 après 35 mots, 35 entendus, 2.7 mots/s
+01-02 11:53:57.630 I/SingerPrompter( 5336): ligne 12 après 38 mots, 39 entendus, 2.7 mots/s
+01-02 11:53:57.946 I/SingerPrompter( 5336): ONLINE n°9, 3319 ms, micro à 52, mots à 2306, son 2, au plus 10, 66 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:53:58.430 I/SingerPrompter( 5336): ligne 13 après 40 mots, 40 entendus, 2.7 mots/s
+01-02 11:54:01.379 I/SingerPrompter( 5336): ligne 14 après 43 mots, 45 entendus, 2.9 mots/s
+01-02 11:54:01.583 I/SingerPrompter( 5336): ONLINE n°10, 3575 ms, micro à 53, mots à 2405, son 3, au plus 10, 71 niveaux, 6 mots retrouvés sur 6 chantés
+01-02 11:54:02.167 I/SingerPrompter( 5336): ligne 15 après 46 mots, 46 entendus, 2.7 mots/s
+01-02 11:54:04.438 I/SingerPrompter( 5336): ligne 16 après 48 mots, 48 entendus, 1.9 mots/s
+01-02 11:54:05.171 I/SingerPrompter( 5336): ONLINE n°11, 3526 ms, micro à 53, mots à 2393, son 2, au plus 10, 70 niveaux, 3 mots retrouvés sur 3 chantés
+01-02 11:54:08.352 I/SingerPrompter( 5336): ONLINE n°12, 3120 ms, micro à 51, sans un mot, son -2, au plus -2, 60 niveaux, arrêtée
+01-02 11:54:09.827 I/SingerPrompter( 5336): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:54:09.827 I/SingerPrompter( 5336): chanson en it-IT
+01-02 11:54:09.915 I/SingerPrompter( 5336): paroles : 14 lignes, 43 mots, on part de la 1, suivi au rythme
+01-02 11:54:10.130 I/SingerPrompter( 5336): OFFLINE en it-IT : com.google.android.googlequicksearchbox
+01-02 11:54:10.151 I/SingerPrompter( 5336): OFFLINE n°1, 21 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:10.310 I/SingerPrompter( 5336): OFFLINE n°2, 35 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:10.564 I/SingerPrompter( 5336): ONLINE en it-IT : com.google.android.googlequicksearchbox
+01-02 11:54:15.621 I/SingerPrompter( 5336): ONLINE n°3, 5057 ms, micro à 56, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:54:18.566 I/SingerPrompter( 5336): ligne 2 après 3 mots, 3 entendus, rythme inconnu
+01-02 11:54:19.837 I/SingerPrompter( 5336): ONLINE n°4, 4095 ms, micro à 53, mots à 2092, son 4, au plus 10, 81 niveaux
+01-02 11:54:20.097 I/SingerPrompter( 5336): ligne 3 après 6 mots, 6 entendus, rythme inconnu
+01-02 11:54:23.060 I/SingerPrompter( 5336): ligne 4 au rythme, la 3 est sûre
+01-02 11:54:23.852 I/SingerPrompter( 5336): ligne 5 après 12 mots, 12 entendus, 1.9 mots/s
+01-02 11:54:23.978 I/SingerPrompter( 5336): ONLINE n°5, 4079 ms, micro à 51, mots à 2128, son 3, au plus 10, 81 niveaux, 8 mots retrouvés sur 8 chantés
+01-02 11:54:27.530 I/SingerPrompter( 5336): ligne 6 après 15 mots, 15 entendus, 1.9 mots/s
+01-02 11:54:28.320 I/SingerPrompter( 5336): ligne 7 après 17 mots, 17 entendus, 1.9 mots/s
+01-02 11:54:28.569 I/SingerPrompter( 5336): ONLINE n°6, 4530 ms, micro à 53, mots à 2323, son 3, au plus 10, 90 niveaux, 4 mots retrouvés sur 5 chantés
+01-02 11:54:31.286 I/SingerPrompter( 5336): ligne 8 après 21 mots, 21 entendus, 1.9 mots/s
+01-02 11:54:32.678 I/SingerPrompter( 5336): ONLINE n°7, 4047 ms, micro à 53, mots à 2001, son 4, au plus 10, 80 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:54:32.813 I/SingerPrompter( 5336): ligne 9 après 24 mots, 24 entendus, 2.5 mots/s
+01-02 11:54:37.917 I/SingerPrompter( 5336): ONLINE n°8, 5177 ms, micro à 52, mots à 4010, son 2, au plus 10, 103 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:54:37.929 I/SingerPrompter( 5336): ligne 10 après 28 mots, 28 entendus, 2.5 mots/s
+01-02 11:54:41.596 I/SingerPrompter( 5336): ligne 11 après 31 mots, 32 entendus, 2.7 mots/s
+01-02 11:54:41.854 I/SingerPrompter( 5336): ONLINE n°9, 3877 ms, micro à 53, mots à 2292, son 3, au plus 10, 77 niveaux, 4 mots retrouvés sur 4 chantés
+01-02 11:54:42.385 I/SingerPrompter( 5336): ligne 12 après 33 mots, 33 entendus, 1.9 mots/s
+01-02 11:54:45.352 I/SingerPrompter( 5336): ligne 13 après 37 mots, 37 entendus, 1.9 mots/s
+01-02 11:54:45.882 I/SingerPrompter( 5336): ONLINE n°10, 3967 ms, micro à 52, mots à 2516, son 2, au plus 10, 78 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:54:49.028 I/SingerPrompter( 5336): ligne 14 après 40 mots, 40 entendus, 1.9 mots/s
+01-02 11:54:49.848 I/SingerPrompter( 5336): ONLINE n°11, 3904 ms, micro à 53, mots à 2081, son 4, au plus 10, 77 niveaux, 5 mots retrouvés sur 5 chantés
+01-02 11:54:51.703 I/SingerPrompter( 5336): ONLINE n°12, 1794 ms, micro à 52, sans un mot, son -2, au plus -2, 32 niveaux, 1 mots retrouvés sur 1 chantés, arrêtée
+01-02 11:54:52.662 I/SingerPrompter( 5336): services vocaux : com.google.android.googlequicksearchbox/GoogleRecognitionService ; choisi : com.google.android.googlequicksearchbox ; embarqué : non ; par défaut : com.google.android.googlequicksearchbox/GoogleRecognitionService
+01-02 11:54:52.662 I/SingerPrompter( 5336): chanson en pt-BR
+01-02 11:54:52.749 I/SingerPrompter( 5336): paroles : 15 lignes, 50 mots, on part de la 1, suivi au rythme
+01-02 11:54:52.965 I/SingerPrompter( 5336): OFFLINE en pt-BR : com.google.android.googlequicksearchbox
+01-02 11:54:52.984 I/SingerPrompter( 5336): OFFLINE n°1, 19 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:53.153 I/SingerPrompter( 5336): OFFLINE n°2, 45 ms, micro muet, sans un mot, erreur 4, moteur neuf
+01-02 11:54:53.406 I/SingerPrompter( 5336): ONLINE en pt-BR : com.google.android.googlequicksearchbox
+01-02 11:54:58.466 I/SingerPrompter( 5336): ONLINE n°3, 5061 ms, micro à 55, sans un mot, son -2, au plus -2, 100 niveaux, erreur 6
+01-02 11:55:01.311 I/SingerPrompter( 5336): ligne 2 après 3 mots, 2 entendus, rythme inconnu
+01-02 11:55:02.376 I/SingerPrompter( 5336): ONLINE n°4, 3788 ms, micro à 52, mots à 2077, son 5, au plus 10, 75 niveaux
+01-02 11:55:04.980 I/SingerPrompter( 5336): ligne 3 après 6 mots, 6 entendus, rythme inconnu
+01-02 11:55:07.037 I/SingerPrompter( 5336): ONLINE n°5, 4600 ms, micro à 53, mots à 2278, son 4, au plus 10, 91 niveaux
+01-02 11:55:07.229 I/SingerPrompter( 5336): ligne 5 après 13 mots, 11 entendus, rythme inconnu
+01-02 11:55:11.773 I/SingerPrompter( 5336): ONLINE n°6, 4676 ms, micro à 52, sans un mot, son 4, au plus 10, 93 niveaux, 4 mots retrouvés sur 5 chantés, erreur 7
+01-02 11:55:14.463 I/SingerPrompter( 5336): ligne 7 après 19 mots, 14 entendus, 4.9 mots/s
+01-02 11:55:16.357 I/SingerPrompter( 5336): ONLINE n°7, 4462 ms, micro à 53, mots à 2450, son 4, au plus 10, 88 niveaux, 3 mots retrouvés sur 9 chantés
+01-02 11:55:20.311 I/SingerPrompter( 5336): ligne 9 au rythme, la 7 est sûre
+01-02 11:55:21.104 I/SingerPrompter( 5336): ligne 10 après 30 mots, 18 entendus, 4.9 mots/s
+01-02 11:55:21.866 I/SingerPrompter( 5336): ONLINE n°8, 5448 ms, micro à 53, mots à 3092, son 3, au plus 10, 108 niveaux, 4 mots retrouvés sur 8 chantés
+01-02 11:55:21.899 I/SingerPrompter( 5336): ligne 11 après 32 mots, 20 entendus, 4.9 mots/s
+01-02 11:55:25.633 I/SingerPrompter( 5336): ONLINE n°9, 3701 ms, micro à 56, mots à 2539, son 4, au plus 10, 73 niveaux, 2 mots retrouvés sur 4 chantés
+01-02 11:55:27.747 I/SingerPrompter( 5336): ligne 12 au rythme, la 11 est sûre
+01-02 11:55:29.868 I/SingerPrompter( 5336): ONLINE n°10, 4173 ms, micro à 54, mots à 1971, son 4, au plus 10, 82 niveaux, 2 mots retrouvés sur 6 chantés
+01-02 11:55:29.979 I/SingerPrompter( 5336): ligne 14 après 43 mots, 31 entendus, 3.4 mots/s
+01-02 11:55:34.456 I/SingerPrompter( 5336): ONLINE n°11, 4525 ms, micro à 83, mots à 2707, son 5, au plus 10, 90 niveaux, 5 mots retrouvés sur 6 chantés
+01-02 11:55:35.111 I/SingerPrompter( 5336): ligne 15 après 46 mots, 37 entendus, 3.4 mots/s
+01-02 11:55:36.177 I/SingerPrompter( 5336): ONLINE n°12, 1660 ms, micro à 53, sans un mot, son -2, au plus -2, 32 niveaux, 3 mots retrouvés sur 5 chantés, arrêtée

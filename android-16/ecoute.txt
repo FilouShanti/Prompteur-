@@ -1,0 +1,292 @@
+01-02 11:50:56.251 I/SingerPrompter( 4098): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:50:59.252 I/SingerPrompter( 4098): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:50:59.504 I/SingerPrompter( 4098): ligne 4 touchée
+01-02 11:51:04.268 I/SingerPrompter( 4098): chanson en en-US
+01-02 11:51:04.640 I/SingerPrompter( 4098): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:51:04.641 I/SingerPrompter( 4098): EMBEDDED en en-US : embarqué
+01-02 11:51:05.720 I/SingerPrompter( 4098): EMBEDDED n°1, 1080 ms, micro à 306, sans un mot, son -2, au plus -2, 1 niveaux, erreur 12, moteur neuf
+01-02 11:51:05.842 I/SingerPrompter( 4098): OFFLINE en en-US : com.google.android.tts
+01-02 11:51:05.851 I/SingerPrompter( 4098): embarqué, en-US : inconnue ; installées : aucune ; téléchargeables : 0 ; par internet : 0
+01-02 11:51:06.176 I/SingerPrompter( 4098): OFFLINE n°2, 334 ms, micro à 150, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:51:06.426 I/SingerPrompter( 4098): ONLINE en en-US : com.google.android.tts
+01-02 11:51:10.906 I/SingerPrompter( 4098): ONLINE n°3, 4480 ms, micro à 63, sans un mot, son 0, au plus 3, 150 niveaux, arrêtée
+01-02 11:51:15.883 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:51:15.977 I/SingerPrompter( 4548): paroles : 8 lignes, 28 mots, on part de la 1, suivi au rythme
+01-02 11:51:16.255 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:51:16.269 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:51:16.803 I/SingerPrompter( 4548): EMBEDDED n°1, 525 ms, micro muet, sans un mot, arrêtée
+01-02 11:51:19.351 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:51:19.543 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:19.676 I/SingerPrompter( 4548): ligne 6 touchée
+01-02 11:51:19.871 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:51:19.871 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:51:20.463 I/SingerPrompter( 4548): EMBEDDED n°1, 591 ms, micro à 584, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:51:20.666 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:51:20.863 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:51:21.101 I/SingerPrompter( 4548): OFFLINE n°2, 434 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:51:21.364 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:51:26.163 I/SingerPrompter( 4548): ONLINE n°3, 4800 ms, micro à 295, sans un mot, son 0, au plus 3, 135 niveaux, arrêtée
+01-02 11:51:39.497 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:51:39.526 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:39.809 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:51:39.810 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:51:39.834 I/SingerPrompter( 4548): EMBEDDED n°1, 25 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:51:39.837 I/SingerPrompter( 4548): embarqué, en-US : le téléphone ne dit pas ce qu'il a (erreur 11)
+01-02 11:51:39.961 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:51:40.215 I/SingerPrompter( 4548): OFFLINE n°2, 255 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:51:40.501 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:51:47.785 I/SingerPrompter( 4548): ONLINE n°3, 7285 ms, micro à 111, sans un mot, son 0, au plus 3, 112 niveaux, arrêtée
+01-02 11:51:57.650 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:51:57.672 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:51:59.941 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:00.011 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:00.257 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:00.258 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:00.285 I/SingerPrompter( 4548): EMBEDDED n°1, 27 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:00.314 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:52:00.416 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:00.535 I/SingerPrompter( 4548): OFFLINE n°2, 119 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:00.793 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:52:03.087 I/SingerPrompter( 4548): ligne 3 touchée
+01-02 11:52:03.171 I/SingerPrompter( 4548): ONLINE n°3, 2378 ms, micro à 70, sans un mot, son -1, au plus 1, 51 niveaux, arrêtée
+01-02 11:52:09.151 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:09.725 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:09.806 I/SingerPrompter( 4548): ligne 10 touchée
+01-02 11:52:09.884 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:09.885 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:10.001 I/SingerPrompter( 4548): EMBEDDED n°1, 116 ms, micro à 115, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:52:10.002 I/SingerPrompter( 4548): embarqué, en-US : le téléphone ne dit pas ce qu'il a (erreur 11)
+01-02 11:52:10.075 I/SingerPrompter( 4548): paroles : 20 lignes, 82 mots, on part de la 8, suivi au rythme
+01-02 11:52:10.089 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:52:10.351 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:10.631 I/SingerPrompter( 4548): OFFLINE n°2, 281 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:10.883 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:52:15.970 I/SingerPrompter( 4548): paroles : 26 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:52:16.002 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:52:18.846 I/SingerPrompter( 4548): ONLINE n°3, 7964 ms, micro à 28, sans un mot, son 0, au plus 4, 200 niveaux, arrêtée
+01-02 11:52:19.065 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:19.280 I/SingerPrompter( 4548): ONLINE n°0, 8398 ms, micro à 28, sans un mot, son 0, au plus 4, 200 niveaux, arrêtée
+01-02 11:52:19.354 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:19.485 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:52:20.141 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:20.239 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 10, suivi au rythme
+01-02 11:52:24.121 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:24.255 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:25.507 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:25.528 I/SingerPrompter( 4548): paroles : 2 lignes, 4 mots, on part de la 1, suivi au rythme
+01-02 11:52:25.857 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:25.862 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:25.868 I/SingerPrompter( 4548): EMBEDDED n°1, 6 ms, micro muet, sans un mot, arrêtée
+01-02 11:52:27.834 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:27.989 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:28.211 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:28.212 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:28.232 I/SingerPrompter( 4548): EMBEDDED n°1, 21 ms, micro à 20, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:52:28.234 I/SingerPrompter( 4548): embarqué, en-US : le téléphone ne dit pas ce qu'il a (erreur 11)
+01-02 11:52:28.366 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:28.417 I/SingerPrompter( 4548): OFFLINE n°2, 51 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:28.670 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:52:32.164 I/SingerPrompter( 4548): ONLINE n°3, 3495 ms, micro à 81, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:52:33.272 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:33.340 I/SingerPrompter( 4548): ONLINE n°0, 4671 ms, micro à 81, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:52:34.388 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:34.426 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:34.695 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:34.898 I/SingerPrompter( 4548): OFFLINE n°1, 202 ms, micro muet, sans un mot, arrêtée
+01-02 11:52:35.038 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:35.363 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:35.497 I/SingerPrompter( 4548): OFFLINE n°1, 133 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:36.031 I/SingerPrompter( 4548): OFFLINE n°2, 407 ms, micro muet, sans un mot, arrêtée
+01-02 11:52:40.765 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:40.780 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:41.084 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:41.084 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:41.105 I/SingerPrompter( 4548): EMBEDDED n°1, 22 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:41.128 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:52:41.226 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:41.250 I/SingerPrompter( 4548): OFFLINE n°2, 23 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:41.508 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:52:45.755 I/SingerPrompter( 4548): ligne 9 touchée
+01-02 11:52:45.771 I/SingerPrompter( 4548): ligne 9 choisie en faisant défiler
+01-02 11:52:46.505 I/SingerPrompter( 4548): ONLINE n°3, 4997 ms, micro à 86, sans un mot, son 0, au plus 3, 181 niveaux, arrêtée
+01-02 11:52:49.308 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:49.355 I/SingerPrompter( 4548): paroles : 23 lignes, 84 mots, on part de la 9, suivi au rythme
+01-02 11:52:49.669 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:52:49.695 I/SingerPrompter( 4548): OFFLINE n°1, 26 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:49.836 I/SingerPrompter( 4548): OFFLINE n°2, 22 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:50.090 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:52:51.588 I/SingerPrompter( 4548): ONLINE n°3, 1497 ms, micro à 119, sans un mot, son -2, au plus -1, 6 niveaux, arrêtée
+01-02 11:52:54.490 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:54.544 I/SingerPrompter( 4548): paroles : 23 lignes, 84 mots, on part de la 1, suivi au rythme
+01-02 11:52:54.795 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:54.796 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:54.905 I/SingerPrompter( 4548): EMBEDDED n°1, 110 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:52:55.319 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:52:56.683 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:52:56.726 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:52:56.995 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:52:56.996 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:52:57.057 I/SingerPrompter( 4548): EMBEDDED n°1, 61 ms, micro muet, sans un mot, arrêtée
+01-02 11:53:01.272 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:01.303 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:01.390 I/SingerPrompter( 4548): ligne 6 touchée
+01-02 11:53:01.582 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:53:01.582 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:53:01.608 I/SingerPrompter( 4548): EMBEDDED n°1, 26 ms, micro à 25, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:53:01.610 I/SingerPrompter( 4548): embarqué, en-US : le téléphone ne dit pas ce qu'il a (erreur 11)
+01-02 11:53:01.730 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:01.750 I/SingerPrompter( 4548): OFFLINE n°2, 20 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:02.007 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:53:02.204 I/SingerPrompter( 4548): ONLINE n°3, 198 ms, micro à 67, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:53:03.723 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:03.752 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:03.839 I/SingerPrompter( 4548): ligne 6 touchée
+01-02 11:53:04.030 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:04.044 I/SingerPrompter( 4548): OFFLINE n°1, 15 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:04.344 I/SingerPrompter( 4548): OFFLINE n°2, 179 ms, micro à 34, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:53:04.596 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:53:04.659 I/SingerPrompter( 4548): ONLINE n°3, 62 ms, micro à 38, sans un mot, arrêtée
+01-02 11:53:06.122 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:06.158 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:06.223 I/SingerPrompter( 4548): ligne 6 touchée
+01-02 11:53:06.428 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:06.444 I/SingerPrompter( 4548): OFFLINE n°1, 16 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:07.054 I/SingerPrompter( 4548): OFFLINE n°2, 490 ms, micro à 22, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:53:13.793 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:13.845 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:14.105 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:53:14.105 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:53:14.132 I/SingerPrompter( 4548): EMBEDDED n°1, 28 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:14.149 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:53:14.149 I/SingerPrompter( 4548): embarqué : téléchargement de en-US demandé
+01-02 11:53:14.149 I/SingerPrompter( 4548): embarqué : téléchargement de en-US impossible (erreur 11)
+01-02 11:53:14.254 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:14.316 I/SingerPrompter( 4548): OFFLINE n°2, 63 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:14.569 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:53:30.154 I/SingerPrompter( 4548): ONLINE n°3, 15585 ms, micro à 97, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:53:30.291 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:30.292 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:30.315 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:30.393 I/SingerPrompter( 4548): OFFLINE n°1, 100 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:30.530 I/SingerPrompter( 4548): OFFLINE n°2, 16 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:30.780 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:53:35.439 I/SingerPrompter( 4548): ONLINE n°3, 4659 ms, micro à 29, sans un mot, son 0, au plus 2, 168 niveaux, arrêtée
+01-02 11:53:36.715 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:36.839 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:37.032 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:53:37.032 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:53:37.056 I/SingerPrompter( 4548): EMBEDDED n°1, 23 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:37.076 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:53:37.076 I/SingerPrompter( 4548): embarqué : téléchargement de en-US demandé
+01-02 11:53:37.177 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:37.262 I/SingerPrompter( 4548): OFFLINE n°2, 84 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:37.526 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:53:41.909 I/SingerPrompter( 4548): embarqué : téléchargement de en-US impossible (erreur 5)
+01-02 11:53:42.645 I/SingerPrompter( 4548): ONLINE n°3, 5118 ms, micro à 224, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:53:42.771 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:42.772 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:42.807 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:42.854 I/SingerPrompter( 4548): OFFLINE n°1, 81 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:42.994 I/SingerPrompter( 4548): OFFLINE n°2, 18 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:43.246 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:53:47.937 I/SingerPrompter( 4548): ONLINE n°3, 4692 ms, micro à 29, sans un mot, son 0, au plus 2, 172 niveaux, arrêtée
+01-02 11:53:49.823 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:53:49.896 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:53:50.162 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:53:50.163 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:53:50.190 I/SingerPrompter( 4548): EMBEDDED n°1, 27 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:50.206 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:53:50.314 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:53:50.346 I/SingerPrompter( 4548): OFFLINE n°2, 32 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:53:50.603 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:54:00.684 I/SingerPrompter( 4548): ONLINE n°3, 10082 ms, micro à 107, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:54:02.931 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:54:03.043 I/SingerPrompter( 4548): paroles : 600 lignes, 2400 mots, on part de la 1, suivi au rythme
+01-02 11:54:03.171 I/SingerPrompter( 4548): ligne 598 touchée
+01-02 11:54:03.701 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:54:03.703 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:54:03.834 I/SingerPrompter( 4548): EMBEDDED n°1, 131 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:04.040 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:54:04.213 I/SingerPrompter( 4548): OFFLINE n°2, 173 ms, micro muet, sans un mot, arrêtée
+01-02 11:54:06.855 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:54:07.190 I/SingerPrompter( 4548): paroles : 3000 lignes, 12000 mots, on part de la 1, suivi au rythme
+01-02 11:54:07.616 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:54:07.617 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:54:07.799 I/SingerPrompter( 4548): EMBEDDED n°1, 181 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:07.933 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:54:07.935 I/SingerPrompter( 4548): ligne 2998 touchée
+01-02 11:54:10.996 I/SingerPrompter( 4548): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:54:11.038 I/SingerPrompter( 4548): OFFLINE n°2, 3105 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:11.289 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:54:13.284 I/SingerPrompter( 4548): ONLINE n°3, 1996 ms, micro à 29, sans un mot, son -2, au plus -1, 5 niveaux, arrêtée
+01-02 11:54:28.696 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:54:28.706 I/SingerPrompter( 4548): paroles : 2 lignes, 4 mots, on part de la 1, suivi au rythme
+01-02 11:54:42.758 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:54:42.841 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:54:43.084 I/SingerPrompter( 4548): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:54:43.084 I/SingerPrompter( 4548): EMBEDDED en en-US : embarqué
+01-02 11:54:43.110 I/SingerPrompter( 4548): EMBEDDED n°1, 26 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:43.244 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:54:43.414 I/SingerPrompter( 4548): OFFLINE n°2, 169 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:43.669 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:54:44.987 I/SingerPrompter( 4548): ligne 7 touchée
+01-02 11:54:45.795 I/SingerPrompter( 4548): paroles : 20 lignes, 82 mots, on part de la 6, suivi au rythme
+01-02 11:54:45.803 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:54:49.106 I/SingerPrompter( 4548): paroles : 26 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:54:49.121 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:54:51.688 I/SingerPrompter( 4548): ONLINE n°3, 8019 ms, micro à 106, sans un mot, son -1, au plus 1, 49 niveaux, arrêtée
+01-02 11:54:52.505 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:54:52.506 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:54:52.533 I/SingerPrompter( 4548): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:54:52.607 I/SingerPrompter( 4548): OFFLINE n°1, 102 ms, micro muet, sans un mot, arrêtée
+01-02 11:54:52.757 I/SingerPrompter( 4548): chanson en en-US
+01-02 11:54:52.760 I/SingerPrompter( 4548): OFFLINE en en-US : com.google.android.tts
+01-02 11:54:52.863 I/SingerPrompter( 4548): paroles : 19 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:54:53.034 I/SingerPrompter( 4548): OFFLINE n°1, 275 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:53.331 I/SingerPrompter( 4548): OFFLINE n°2, 176 ms, micro à 90, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:54:53.582 I/SingerPrompter( 4548): ONLINE en en-US : com.google.android.tts
+01-02 11:54:54.470 I/SingerPrompter( 4548): ligne 13 touchée
+01-02 11:54:55.204 I/SingerPrompter( 4548): ONLINE n°3, 1622 ms, micro à 22, sans un mot, son -2, au plus -1, 17 niveaux, arrêtée
+01-02 11:54:55.321 I/SingerPrompter( 4548): chanson en fr-FR
+01-02 11:54:55.323 I/SingerPrompter( 4548): EMBEDDED en fr-FR : embarqué
+01-02 11:54:55.356 I/SingerPrompter( 4548): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:54:55.444 I/SingerPrompter( 4548): EMBEDDED n°1, 122 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:55.460 I/SingerPrompter( 4548): embarqué, fr-FR : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:54:55.566 I/SingerPrompter( 4548): OFFLINE en fr-FR : com.google.android.tts
+01-02 11:54:55.583 I/SingerPrompter( 4548): OFFLINE n°2, 17 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:54:55.833 I/SingerPrompter( 4548): ONLINE en fr-FR : com.google.android.tts
+01-02 11:54:56.138 I/SingerPrompter( 4548): ONLINE n°3, 305 ms, micro à 42, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
+01-02 11:55:22.584 I/SingerPrompter( 6577): chanson en en-US
+01-02 11:55:22.746 I/SingerPrompter( 6577): paroles : 23 lignes, 82 mots, on part de la 1, suivi au rythme
+01-02 11:55:22.926 I/SingerPrompter( 6577): services vocaux : com.google.android.as/AiAiSpeechRecognitionService, com.google.android.tts/GoogleTTSRecognitionService ; choisi : com.google.android.tts ; embarqué : oui ; par défaut : com.google.android.tts/GoogleTTSRecognitionService
+01-02 11:55:22.928 I/SingerPrompter( 6577): EMBEDDED en en-US : embarqué
+01-02 11:55:22.981 I/SingerPrompter( 6577): EMBEDDED n°1, 54 ms, micro à 40, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:55:23.010 I/SingerPrompter( 6577): embarqué, en-US : téléchargeable ; installées : aucune ; téléchargeables : 31 ; par internet : 0
+01-02 11:55:23.115 I/SingerPrompter( 6577): OFFLINE en en-US : com.google.android.tts
+01-02 11:55:23.210 I/SingerPrompter( 6577): OFFLINE n°2, 94 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:55:23.463 I/SingerPrompter( 6577): ONLINE en en-US : com.google.android.tts
+01-02 11:55:24.903 I/SingerPrompter( 6577): ligne 7 touchée
+01-02 11:55:25.870 I/SingerPrompter( 6577): paroles : 18 lignes, 82 mots, on part de la 5, suivi au rythme
+01-02 11:55:29.295 I/SingerPrompter( 6577): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:55:31.838 I/SingerPrompter( 6577): ONLINE n°3, 8376 ms, micro à 99, sans un mot, son -1, au plus 2, 53 niveaux, arrêtée
+01-02 11:55:32.788 I/SingerPrompter( 6577): chanson en en-US
+01-02 11:55:32.789 I/SingerPrompter( 6577): OFFLINE en en-US : com.google.android.tts
+01-02 11:55:32.829 I/SingerPrompter( 6577): paroles : 23 lignes, 82 mots, on part de la 7, suivi au rythme
+01-02 11:55:32.877 I/SingerPrompter( 6577): OFFLINE n°1, 89 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:55:33.143 I/SingerPrompter( 6577): chanson en en-US
+01-02 11:55:33.143 I/SingerPrompter( 6577): OFFLINE en en-US : com.google.android.tts
+01-02 11:55:33.259 I/SingerPrompter( 6577): paroles : 19 lignes, 59 mots, on part de la 1, suivi au rythme
+01-02 11:55:33.375 I/SingerPrompter( 6577): OFFLINE n°1, 231 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:55:33.662 I/SingerPrompter( 6577): OFFLINE n°2, 145 ms, micro à 94, sans un mot, son -2, au plus -2, 1 niveaux, erreur 13, moteur neuf
+01-02 11:55:33.914 I/SingerPrompter( 6577): ONLINE en en-US : com.google.android.tts
+01-02 11:55:34.920 I/SingerPrompter( 6577): ligne 13 touchée
+01-02 11:55:35.755 I/SingerPrompter( 6577): ONLINE n°3, 1841 ms, micro à 24, sans un mot, son -1, au plus 0, 28 niveaux, arrêtée
+01-02 11:55:35.922 I/SingerPrompter( 6577): chanson en fr-FR
+01-02 11:55:35.923 I/SingerPrompter( 6577): EMBEDDED en fr-FR : embarqué
+01-02 11:55:35.969 I/SingerPrompter( 6577): paroles : 19 lignes, 66 mots, on part de la 1, suivi au rythme
+01-02 11:55:36.036 I/SingerPrompter( 6577): EMBEDDED n°1, 113 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:55:36.040 I/SingerPrompter( 6577): embarqué, fr-FR : le téléphone ne dit pas ce qu'il a (erreur 11)
+01-02 11:55:36.157 I/SingerPrompter( 6577): OFFLINE en fr-FR : com.google.android.tts
+01-02 11:55:36.176 I/SingerPrompter( 6577): OFFLINE n°2, 19 ms, micro muet, sans un mot, erreur 13, moteur neuf
+01-02 11:55:36.427 I/SingerPrompter( 6577): ONLINE en fr-FR : com.google.android.tts
+01-02 11:55:36.970 I/SingerPrompter( 6577): ONLINE n°3, 544 ms, micro à 32, sans un mot, son -2, au plus -2, 1 niveaux, arrêtée
