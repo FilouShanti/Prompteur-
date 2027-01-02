@@ -1,0 +1,5 @@
+s05 English  RNB       extrait de 120 s à partir de 6 s : 246 mots chantés, 68 lignes de téléphone, voix isolée en 65 s
+s06 English  Pop       extrait de 120 s à partir de 7 s : 174 mots chantés, 53 lignes de téléphone, voix isolée en 64 s
+s07 English  RNB       extrait de 120 s à partir de 3 s : 290 mots chantés, 88 lignes de téléphone, voix isolée en 63 s
+s08 English  Hip-Hop   extrait de 120 s à partir de 13 s : 443 mots chantés, 131 lignes de téléphone, voix isolée en 63 s
+4 chansons prêtes
