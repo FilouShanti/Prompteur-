@@ -1,0 +1,15 @@
+[normal] banc, réglage 3, s00 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 3, 0 paquets de mots, 0 mots entendus
+[normal] banc, réglage 3, s01 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 77 paquets de mots, 38 mots entendus
+[normal] banc, réglage 3, s02 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 69 paquets de mots, 35 mots entendus
+[normal] banc, réglage 3, s03 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 93 paquets de mots, 39 mots entendus
+[normal] banc, réglage 3, s04 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 79 paquets de mots, 39 mots entendus
+[normal] banc, réglage 3, s05 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 53 paquets de mots, 22 mots entendus
+[normal] banc, réglage 3, s06 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 67 paquets de mots, 26 mots entendus
+[normal] banc, réglage 3, s07 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 44 paquets de mots, 21 mots entendus
+[normal] banc, réglage 3, s08 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 91 paquets de mots, 43 mots entendus
+[normal] banc, réglage 3, s09 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 2, 0 paquets de mots, 0 mots entendus
+[normal] banc, réglage 3, s10 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 207 paquets de mots, 98 mots entendus
+[normal] banc, réglage 3, s11 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 140 paquets de mots, 79 mots entendus
+[normal] banc, réglage 3, s12 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 15 paquets de mots, 7 mots entendus
+[normal] banc, réglage 3, s13 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 164 paquets de mots, 76 mots entendus
+[normal] banc, réglage 3, s14 : écoute ouverte 0.0 s après le son, écoutes lancées : ONLINE 1, 200 paquets de mots, 100 mots entendus
