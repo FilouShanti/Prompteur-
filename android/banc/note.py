@@ -266,17 +266,23 @@ def main():
             subprocess.run(['java', '-cp', cp, 'RejoueKt'] + todo, check=True, env={**env, 'PACED': paced, 'SUFFIX': name})
         print(f"\n== {tag} : ce que le moteur entend, puis la ligne allumée sans et avec le suivi au rythme (juste / une ligne de retard / perdu / en avance, en % du temps chanté)")
         print("   (son : secondes de son envoyées ; retenu : temps où le simulateur n'a pas pris le son ; attente : temps entre le départ du son et l'ouverture du micro ; retard : d'un mot sur sa fin chantée, médiane, puis dans la première et la seconde moitié ; écoutes : combien ont été lancées, et comment)")
-        print(f"{'':6}{'langue':9}{'son':>5} {'retenu':>6} {'attente':>7} {'mots':>5} {'retrouvés':>9} {'justes':>7} {'retard':>7} {'début':>6} {'fin':>6} {'trou':>5} {'trous>5s':>8}   {'sans le rythme':^19}   {'avec le rythme':^19}   écoutes")
+        print(f"{'':6}{'langue':9}{'son':>5} {'retenu':>6} {'attente':>7} {'mots':>5} {'retrouvés':>9} {'l appli compte':>16} {'justes':>7} {'retard':>7} {'début':>6} {'fin':>6} {'trou':>5} {'trous>5s':>8}   {'sans le rythme':^19}   {'avec le rythme':^19}   écoutes")
         by = {}
         short = dict(EMBEDDED='embarquée', OFFLINE='sans internet', ONLINE='par internet', PHONE='du téléphone')
         for key, s, h, path, sent_s, stretch, wait, ways in rows:
             f = {n: following(s, timeline(f"{path}.{n}")) for n in ('sans', 'avec')}
             cell = lambda r: ' '.join(f"{r[c]:3.0f}%" for c in ('ok', 'late1', 'lost', 'early')) if r else ' ' * 19
             how = ', '.join(f"{short.get(w, w)} {n}" for w, n in ways.items()) or 'aucune'
-            print(f"{key:6}{s['lang'][:8]:9}{sent_s:4.0f}s {stretch:5.1f}s {wait:6.1f}s {h['ref']:5d} {h['recall']*100:8.0f}% {h['precision']*100:6.0f}% {h['delay']:6.1f}s {h['delay1']:5.1f}s {h['delay2']:5.1f}s {h['hole']:4.0f}s {h['holes5']:7.0f}s   {cell(f['sans'])}   {cell(f['avec'])}   {how}")
+            # ce que l'appli compte elle-même : mots retrouvés sur mots chantés, entre deux mots confirmés
+            try: g, n = (int(x) for x in open(f"{path}.avec.compte").read().split())
+            except (OSError, ValueError): g, n = 0, 0
+            h['app'] = (g, n)
+            own = f"{100 * g / n:3.0f}% de {n:3d}" if n else '   aucun mot'
+            print(f"{key:6}{s['lang'][:8]:9}{sent_s:4.0f}s {stretch:5.1f}s {wait:6.1f}s {h['ref']:5d} {h['recall']*100:8.0f}% {own:>16} {h['precision']*100:6.0f}% {h['delay']:6.1f}s {h['delay1']:5.1f}s {h['delay2']:5.1f}s {h['hole']:4.0f}s {h['holes5']:7.0f}s   {cell(f['sans'])}   {cell(f['avec'])}   {how}")
             by.setdefault((s['lang'], key.endswith('m')), []).append((h, f))
         for (lang, mix), rs in sorted(by.items()):
-            print(f"-- {lang}, {'tout l orchestre' if mix else 'voix isolée'}, {len(rs)} chansons : mots retrouvés {mean([h['recall'] for h, _ in rs])*100:.0f} %, "
+            g, n = sum(h['app'][0] for h, _ in rs), sum(h['app'][1] for h, _ in rs)
+            print(f"-- {lang}, {'tout l orchestre' if mix else 'voix isolée'}, {len(rs)} chansons : mots retrouvés {mean([h['recall'] for h, _ in rs])*100:.0f} % (l'appli en compte {100 * g / max(1, n):.0f} % sur {n} mots), "
                   f"justes parmi les mots rendus {mean([h['precision'] for h, _ in rs])*100:.0f} %, retard médian {statistics.median([h['delay'] for h, _ in rs if h['delay'] == h['delay']] or [float('nan')]):.1f} s, "
                   f"temps dans des trous de plus de 5 s : {sum(h['holes5'] for h, _ in rs):.0f} s")
             for name in ('sans', 'avec'):

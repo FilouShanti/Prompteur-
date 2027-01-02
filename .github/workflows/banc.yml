@@ -4,7 +4,7 @@ name: Banc
 # puis ce que le suivi de l'appli en fait, avec et sans le suivi au rythme.
 # Ne tourne que sur les branches claude/banc**, jamais pour publier une version.
 # Rien des chansons n'est publié : ni son, ni paroles, ni mots entendus (pas de fichiers joints au passage, rien dans
-# ce journal). Seuls des nombres vont dans la branche « banc-resultats », écrasée à chaque passage.
+# ce journal). Seuls des nombres vont dans la branche « resultats-banc-<nom> », écrasée à chaque passage.
 on:
   push:
     branches: ['claude/banc**']
@@ -14,14 +14,6 @@ permissions:
 concurrency:
   group: banc-${{ github.ref }}
   cancel-in-progress: true
-env:
-  # Les chansons à préparer (s00 à s08 : anglais, s09 à s14 : français, s15 et s16 : allemand, s17 à s21 : espagnol),
-  # la durée de l'extrait en secondes, et les passages (voir android/banc/banc.sh).
-  CHANSONS: s00 s03
-  DUREE: 60
-  PASSAGES: >-
-    internet:3:en-US:s00,s03
-    embarquee:4:en-US:en-US=45,en-US=20,s00,s03
 jobs:
   banc:
     name: Chansons chantées sur un téléphone simulé
@@ -29,6 +21,18 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      - name: Plan of this branch
+        # Chaque branche claude/banc-<nom> a son plan dans android/banc/plans/banc-<nom>.env : les chansons à préparer
+        # (s00 à s08 : anglais, s09 à s14 : français, s15 et s16 : allemand, s17 à s21 : espagnol), la durée de
+        # l'extrait en secondes et les passages (voir android/banc/banc.sh). Plusieurs branches au même commit
+        # tournent ainsi en même temps, chacune avec son plan, et publient chacune dans sa branche de résultats.
+        run: |
+          nom="${GITHUB_REF_NAME#claude/}"
+          f="android/banc/plans/$nom.env"
+          [ -f "$f" ] || f=android/banc/plans/defaut.env
+          echo "plan : $f"
+          grep -E '^(CHANSONS|DUREE|PASSAGES)=' "$f" | tee -a "$GITHUB_ENV"
+          echo "RESULTATS=resultats-${nom//\//-}" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -74,13 +78,13 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -allow-host-audio -grpc 8554
           script: bash android/banc/banc.sh
-      - name: Publish the numbers on the banc-resultats branch
+      - name: Publish the numbers on the results branch
         if: always()
         run: |
-          cd banc
-          git init -q -b banc-resultats
+          mkdir -p banc && cd banc
+          git init -q -b "$RESULTATS"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Banc de ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" banc-resultats
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$RESULTATS"

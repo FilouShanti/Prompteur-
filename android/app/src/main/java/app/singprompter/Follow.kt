@@ -23,6 +23,8 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
     private var held = false
     private var wordAt = -1L   // heure du dernier mot arrivé du téléphone, reconnu ou non
     private var count = 0      // les mots entendus à ce moment-là
+    private var toldSung = 0   // ce qui a déjà été rendu par [score]
+    private var toldGot = 0
 
     /** Pour le journal, à l'ouverture de la chanson. */
     val opening = "paroles : ${lines.size} lignes, ${before[lines.size]} mots, on part de la ${start + 1}" + if (paced) ", suivi au rythme" else ""
@@ -69,6 +71,16 @@ class Follow(lines: List<String>, start: Int = 0, private val paced: Boolean = f
         if (lit <= line) return null
         line = lit; held = false
         return byPace()
+    }
+
+    /**
+     * Ce que le téléphone a entendu du chant depuis la dernière fois qu'on l'a demandé : combien de mots des paroles
+     * ont été chantés, et combien il en a retrouvé. L'écoute s'en sert pour savoir si sa façon d'écouter entend bien.
+     */
+    fun score(): Pair<Int, Int> {
+        val r = (tracker.got - toldGot) to (tracker.sung - toldSung)
+        toldGot = tracker.got; toldSung = tracker.sung
+        return r
     }
 
     /** Au rythme : l'écoute s'arrête. Le chanteur reprendra à la ligne qu'il voit allumée, et rien n'avance seul d'ici là. */

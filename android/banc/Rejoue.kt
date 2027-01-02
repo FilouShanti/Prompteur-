@@ -9,7 +9,8 @@ import java.io.File
  * Entrée, un fichier par chanson : « L<tab>une ligne des paroles », « H<tab>temps en ms<tab>mots entendus en tout<tab>
  * mots incertains<tab>les derniers mots, séparés par des espaces » (ce que l'écoute a donné au suivi, à cet instant de
  * la chanson), « E<tab>temps en ms » (fin de l'écoute).
- * Sortie, <fichier>.<SUFFIX> : « temps en s<tab>ligne allumée », une ligne par changement.
+ * Sortie, <fichier>.<SUFFIX> : « temps en s<tab>ligne allumée », une ligne par changement. Et <fichier>.<SUFFIX>.compte :
+ * « mots retrouvés<tab>mots chantés », ce que l'appli compte elle-même de ce que le téléphone entend.
  */
 fun main(args: Array<String>) {
     val paced = System.getenv("PACED") == "1"
@@ -34,12 +35,17 @@ fun main(args: Array<String>) {
         val last = maxOf(end, heard.lastOrNull()?.first ?: 0L)
         var t = 0L
         var k = 0
+        var got = 0; var sung = 0
         // comme dans l'appli : les mots arrivent quand ils arrivent, et la ligne allumée est recalculée tous les dixièmes de seconde
         while (t <= last + 100) {
-            while (k < heard.size && heard[k].first <= t) { follow.heard(heard[k].second, heard[k].first); see(heard[k].first); k++ }
+            while (k < heard.size && heard[k].first <= t) {
+                follow.heard(heard[k].second, heard[k].first); see(heard[k].first); k++
+                follow.score().let { got += it.first; sung += it.second }
+            }
             follow.tick(t); see(t)
             t += 100
         }
         File("$path.$suffix").writeText(out.toString())
+        File("$path.$suffix.compte").writeText("$got\t$sung\n")
     }
 }

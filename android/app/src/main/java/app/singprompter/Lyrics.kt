@@ -503,9 +503,44 @@ class Tracker(lines: List<String>, private val paced: Boolean = false) {
     private var sureN = -1           // son numéro parmi tous les mots entendus ; -1 tant qu'on ne le sait pas
     private var reach = 0            // de combien de mots le chanteur a sans doute avancé depuis, d'après son rythme
 
+    /**
+     * Ce que le téléphone entend du chant, mesuré d'un mot confirmé au suivant : [sung] mots des paroles ont été
+     * chantés entre les deux, dont [got] se retrouvent dans ce qu'il a rendu. C'est ce qui dit si une façon d'écouter
+     * entend bien ce chanteur-ci ([Listener.judge]).
+     */
+    var sung = 0
+        private set
+    var got = 0
+        private set
+    private var doneAt = -1          // le dernier mot des paroles déjà compté
+    private var doneN = -1           // et le numéro du mot entendu qui y tombait ; -1 tant qu'on ne le sait pas
+
+    /**
+     * Un mot vient d'être confirmé ([hit]) : compte ce que le téléphone a retrouvé des paroles depuis le précédent.
+     * Un saut de plus de [SKIP] mots ne compte pas : le chanteur a sans doute sauté un couplet.
+     */
+    private fun measure(heard: List<String>, first: Int, hit: Hit) {
+        val d = hit.at - doneAt
+        // le même endroit : les mots entendus en plus attendent le prochain mot confirmé
+        if (doneN >= 0 && d == 0) return
+        if (doneN >= 0 && d in 1..SKIP && hit.n > doneN) {
+            val from = maxOf(0, doneN + 1 - first); val to = minOf(hit.n - first, heard.size - 1)
+            // la plus longue suite de mots entendus qui se retrouvent, dans l'ordre, parmi les mots chantés
+            var prev = IntArray(d + 1)
+            for (i in from..to) {
+                val row = IntArray(d + 1)
+                for (j in 1..d) row[j] = if (sim(heard[i], toks[doneAt + j].w) > 0) prev[j - 1] + 1 else maxOf(prev[j], row[j - 1])
+                prev = row
+            }
+            sung += d; got += prev[d]
+        }
+        // le premier mot confirmé, un retour en arrière ou un saut : on repart de là, sans rien compter
+        doneAt = hit.at; doneN = hit.n
+    }
+
     fun jumpToLine(line: Int) {
         val k = toks.indexOfFirst { it.line >= line }
-        if (k >= 0) { pos = k; shown = toks[k].line; sureAt = k - 1; sureN = -1 }
+        if (k >= 0) { pos = k; shown = toks[k].line; sureAt = k - 1; sureN = -1; doneAt = k - 1; doneN = -1 }
     }
 
     private fun sim(a: String, b: String): Double {
@@ -617,12 +652,13 @@ class Tracker(lines: List<String>, private val paced: Boolean = false) {
         // L'écoute a repris après une pause : le compte des mots entendus repart de zéro, l'ancien ne dit plus rien.
         // Sans cela, tout paraissait très en avance sur le compte, et il fallait quatre mots d'affilée pour s'y retrouver.
         if (sureN >= 0 && total - 1 < sureN - RESTART) sureN = -1
+        if (doneN >= 0 && total - 1 < doneN - RESTART) doneN = -1
         val t = tail.coerceIn(0, heard.size)
         val first = total - heard.size
         val hit = find(heard.subList(0, heard.size - t), first)
         val sure = hit?.at
         val before = sureAt
-        if (hit != null) { pos = hit.at + 1; sureAt = hit.at; sureN = hit.n }
+        if (hit != null) { measure(heard, first, hit); pos = hit.at + 1; sureAt = hit.at; sureN = hit.n }
         val settled = sure?.let { lineAfter(it) }
         // Un mot incertain dit quelle ligne on chante. S'il finit sa ligne et que le téléphone a entendu autre chose
         // après lui, même sans le reconnaître, c'est que la voix est déjà plus loin : la ligne est finie.
@@ -655,5 +691,7 @@ class Tracker(lines: List<String>, private val paced: Boolean = false) {
         const val ONCE = 2 * NEAR
         /** Le téléphone peut retirer quelques mots ; si le compte recule de plus que ça, c'est qu'il est reparti de zéro. */
         const val RESTART = 10
+        /** Plus de mots que ça entre deux mots confirmés, une douzaine de lignes courtes : un couplet sauté, pas une écoute sourde. */
+        const val SKIP = 60
     }
 }
